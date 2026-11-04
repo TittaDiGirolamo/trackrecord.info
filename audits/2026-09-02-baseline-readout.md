@@ -231,3 +231,7 @@ Comparison headers on the screenshots match these cells: 25% is 8.3 points below
 - Conversion 75% and 100% in the later windows means a profile view mostly continued to a resolved detail. The left box stayed at 3–4. The last step is not the hole in those windows. Discovery remains the small number.
 
 Phase 2 remains **4/6, In progress**. The plan’s action range is 4–6. Closing at 4 is a written choice, not a consequence of this readout.
+
+## Phase 2 close — 2026-11-04
+
+Closed at **4 of 4–6**. Status in `NORTH_STAR.md`: No clear impact. Decision memo: `audits/2026-11-04-phase3-decision-memo.md`. Terminal state: maintenance mode. This section does not change the cells above.

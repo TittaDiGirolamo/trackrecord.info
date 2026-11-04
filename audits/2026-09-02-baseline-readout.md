@@ -202,3 +202,32 @@ Diagnostic, not the metric: `figure_selected` 2 uniques (Connor O'Halloran, Wayn
 Site-wide: 14 unique visitors, 14 visits, 21 pageviews, 1.5 views/visit, bounce 86%, duration 8s. Chart: 0 on 28–29 Sep, spike to 8 uniques on 30 Sep, then 2, 1, 2, 0, and a partial 5 Oct dotted point. Homepage `/` 14. `forecasters.html` 2, `predictions.html` 2, Connor profile 1, Rooney profile 1. No resolved-detail page in the visible top pages.
 
 Countries: Brazil 5, Turkey 2, United States 2, Algeria 1, Bulgaria 1, Canada 1, Japan 1, Netherlands 1. Browsers: Chrome 10, Safari 4. Brazil 5 lines up with the 30 Sep spike. Do not read country rows as completed lookups.
+
+## Phase 2 readout — 2026-11-04
+
+**Taken:** 2026-11-04 ~19:10–19:11 Europe/Amsterdam, from two operator screenshots of Plausible.  
+**Funnel:** `Completed Accountability Lookup` (2-step, sequential, other activity allowed).  
+**0 current visitors** on both screenshots.  
+**Not a demand claim. Not a Phase 2 close.**
+
+| Window | Days | profile_viewed unique | Last-step unique | Conversion |
+|--------|------|------------------------|------------------|------------|
+| 2026-10-06 – 2026-10-12 | 7 | 4 | **1** | 25% |
+| 2026-10-13 – 2026-10-19 | 7 | 3 | **1** | 33.3% |
+| 2026-10-20 – 2026-10-27 | 8 | 4 | **3** | 75% |
+| 2026-10-27 – 2026-11-04 | 9 | 3 | **3** | 100% |
+
+Comparison headers on the screenshots match these cells: 25% is 8.3 points below 33.3%; 75% is 25 points below 100%. Primary period is the left pair; comparison period is the right pair.
+
+### Reading rules
+
+- Do not add the last-step column. The third and fourth windows both include 2026-10-27.
+- Lengths are unequal. A 3 in 8 or 9 days is not the same unit as a 1 in 7 days.
+- Baseline remains 2 last-step uniques in 14 days: raw ~1/week, operator-adjusted ~0.5/week.
+- First two windows sit on the raw baseline. Later two are above it. That is not “sustained ≥ 3× baseline for ≥ 4 consecutive weeks.”
+- Operator visits inside these windows are not separable from the screenshots. 0 current visitors only says the operator was not on the site at the moment of the shot.
+- Sources (Direct, AI, Google, X, GitHub) were not in these screenshots. Action 3 (X, 2026-10-06) and Action 4 (network note, by 2026-10-15) cannot be credited or cleared from this readout.
+- Device rows are diagnostic only: 6–12 Oct showed Desktop 6 / Mobile 4; 20–27 Oct showed Desktop 7 / Mobile 1. Not the North Star.
+- Conversion 75% and 100% in the later windows means a profile view mostly continued to a resolved detail. The left box stayed at 3–4. The last step is not the hole in those windows. Discovery remains the small number.
+
+Phase 2 remains **4/6, In progress**. The plan’s action range is 4–6. Closing at 4 is a written choice, not a consequence of this readout.

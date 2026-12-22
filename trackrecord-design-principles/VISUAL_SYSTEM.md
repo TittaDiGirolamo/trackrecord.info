@@ -79,6 +79,8 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 
 **Unit-safe median:** one prominent median when the selection has one unit (`%` or `bps`); per-metric medians when units are mixed. **Never combine % and bps into one median.**
 
+**Profile median readout:** the median(s) in the profile header track record (static and live-filtered) use the same label-over-value family as the scorecard Guidance/Result readout — never a wrapping prose line. One white cell per unit (`bg-white rounded-2xl p-3.5`, no borders) inside the `bg-slate-100` card: label `text-xs text-slate-500` (short metric name + `median`, parentheticals such as `(US GAAP)` dropped; `Median deviation` when the selection has one unit), value `text-base font-medium text-slate-900 tabular-nums mt-0.5`. Two units → `grid grid-cols-2 gap-3 mt-4`; one unit → single cell (`max-w-[12rem]`). Homepage executive cards keep their compact `label · within/total · med value` rows (no extra height).
+
 ---
 
 ## 5. Page layouts
@@ -93,7 +95,7 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 7. Count footnote + footer.
 
 ### Executive profile (`/people/`)
-Back link · `Executive profile` eyebrow · `rounded-3xl` header card (badge, name, role, stacked outcome bar `h-3`, counts, unit-safe median) · filter pills · statement scorecards · per-metric blocks · `Follow <name>` signup (Formspree, `source=profile`) · footer.
+Back link · `Executive profile` eyebrow · `rounded-3xl` header card (avatar, name, role, company pill, stacked outcome bar `h-3`, counts, median readout grid) · per-metric blocks · filter pills · statement scorecards · `Follow <name>` signup (Formspree, `source=profile`) · `Roster added: <date>` metadata note (`text-xs text-slate-500`, bottom of page, right above the footer) · footer. **`Roster added` never appears in the profile hero card** — it stays on the page for anti-selection-bias transparency, but as bottom metadata.
 
 ### Statement page (`/statements/`)
 Back link · status-tinted scorecard (badge, person, status pill, quote, source link ↗, range bar, Guidance/Result readout) · borderless detail table with labelled dates · `Verification` section · footnote.

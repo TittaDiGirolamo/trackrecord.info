@@ -7,6 +7,7 @@ Aligned 1-to-1 with trackrecord-design-principles/DESIGN-PRINCIPLES.md and VISUA
 from __future__ import annotations
 
 import hashlib
+import re
 import html
 import json
 import statistics
@@ -540,7 +541,24 @@ def track_summary_html(label: str, w: int, a: int, b: int, pend: int, uns: int, 
           <div class="mt-2 flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">{w}/{w + a + b}</span><span class="text-sm font-normal text-slate-600">within range</span></div>
           <div class="mt-3">{stacked_bar(w, a, b, "h-3")}</div>
           <p class="mt-3 text-sm font-normal text-slate-600 tabular-nums">{" · ".join(parts)}</p>
-          <p class="mt-1 text-sm font-normal text-slate-600 tabular-nums">{medians_html}</p>"""
+          {medians_html}"""
+
+
+def median_readout_html(cells: list[tuple[str, str]], empty: str = "No resolved ranged first guidance yet") -> str:
+    """Scorecard-style label-over-value readout (same family as Guidance / Result). One cell per unit; never mixes % and bps."""
+    if not cells:
+        return f'<p class="mt-4 text-sm font-normal text-slate-600">{esc(empty)}</p>'
+    cols = "grid-cols-2" if len(cells) > 1 else "grid-cols-1 max-w-[12rem]"
+    inner = "".join(
+        f'<div class="bg-white rounded-2xl p-3.5"><p class="text-xs font-normal text-slate-500">{esc(lbl)}</p>'
+        f'<p class="text-base font-medium text-slate-900 tabular-nums mt-0.5">{esc(val)}</p></div>'
+        for lbl, val in cells
+    )
+    return f'<div class="mt-4 grid {cols} gap-3">{inner}</div>'
+
+
+def short_metric_label(label: str) -> str:
+    return re.sub(r"\s*\([^)]*\)", "", label).strip()
 
 
 def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = False) -> str:
@@ -735,14 +753,17 @@ STMT_JS = r"""  <script>
           if (byUnit[it.unit].groups.indexOf(it.metric) === -1) byUnit[it.unit].groups.push(it.metric);
         });
         units.sort();
-        var med, medCls = 'mt-1 text-sm font-normal text-slate-600 tabular-nums';
+        var cell = function (lbl, val) {
+          return '<div class="bg-white rounded-2xl p-3.5"><p class="text-xs font-normal text-slate-500">' + esc(lbl) + '</p>' +
+            '<p class="text-base font-medium text-slate-900 tabular-nums mt-0.5">' + esc(val) + '</p></div>';
+        };
+        var medHtml;
         if (!units.length) {
-          med = 'No resolved ranged first guidance in this selection';
+          medHtml = '<p class="mt-4 text-sm font-normal text-slate-600">No resolved ranged first guidance in this selection</p>';
         } else if (units.length === 1) {
-          med = 'Median deviation: ' + fmt(median(byUnit[units[0]].vals), units[0]);
-          medCls = 'mt-1 text-sm font-medium text-slate-900 tabular-nums';
+          medHtml = '<div class="mt-4 grid grid-cols-1 max-w-[12rem] gap-3">' + cell('Median deviation', fmt(median(byUnit[units[0]].vals), units[0])) + '</div>';
         } else {
-          med = units.map(function (u) { return byUnit[u].groups.join(' / ') + ' med ' + fmt(median(byUnit[u].vals), u); }).join(' · ');
+          medHtml = '<div class="mt-4 grid grid-cols-2 gap-3">' + units.map(function (u) { return cell(byUnit[u].groups.join(' / ') + ' median', fmt(median(byUnit[u].vals), u)); }).join('') + '</div>';
         }
         var labels = [];
         DIMS.forEach(function (d) { active[d].forEach(function (v) { labels.push(v); }); });
@@ -754,7 +775,7 @@ STMT_JS = r"""  <script>
           '<span class="text-sm font-normal text-slate-600">within range</span></div>' +
           '<div class="mt-3">' + stacked(w, a, b, 'h-3') + '</div>' +
           '<p class="mt-3 text-sm font-normal text-slate-600 tabular-nums">' + parts.join(' · ') + '</p>' +
-          '<p class="' + medCls + '">' + esc(med) + '</p>';
+          medHtml;
       }
       function setExtra(open) {
         if (!extraRow || !extraBtn) return;
@@ -1221,10 +1242,10 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
       </section>"""
 
     items = [statement_item(r) for r in p_recs]
-    default_medians = " · ".join(f'{m["metric_label"]}: median {m["median"]}' for m in stats["metrics"]) or "No resolved ranged first guidance yet"
+    default_medians = median_readout_html([(f'{short_metric_label(m["metric_label"])} median', m["median"]) for m in stats["metrics"]])
     track_html = track_summary_html(
         "Overall track record (first guidance)",
-        c["Within range"], c["Above range"], c["Below range"], c["Pending"], c["Unscored"], esc(default_medians),
+        c["Within range"], c["Above range"], c["Below range"], c["Pending"], c["Unscored"], default_medians,
     )
 
     metric_cards = []
@@ -1264,7 +1285,6 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(person["current_company"])}</span>
-            <span class="text-sm tabular-nums text-slate-500">Roster added: {esc(format_date(person["roster_added_date"]))}</span>
           </div>
         </div>
         <div id="tr-summary" class="max-w-xl" aria-live="polite">
@@ -1332,6 +1352,8 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         </form>
         <p id="follow-status" class="text-sm font-normal hidden" role="status" aria-live="polite"></p>
       </section>
+
+      <p class="mt-10 text-xs font-normal text-slate-500 tabular-nums">Roster added: {esc(format_date(person["roster_added_date"]))}</p>
     </div>"""
 
     script = """  <script>

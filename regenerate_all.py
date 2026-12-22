@@ -63,6 +63,34 @@ PLAUSIBLE_SNIPPET = """  <script async src="https://plausible.io/js/pa-MQu87Y2Wz
   </script>"""
 
 
+# Confirmed earnings dates from official company IR calendars only. Never add an
+# expected or estimated date here; companies without a confirmed date show
+# "date not yet announced".
+SCHEDULED_CHECKS = {
+    ("ASML", "Q4 2026"): ("2027-01-27", "https://investor.asml.com/events/event-details/q4-and-full-year-2026-financial-results"),
+}
+
+
+def next_check_html(records: list[dict]) -> str:
+    pend = [r for r in records if r.get("outcome") == "Pending" and r.get("period_type") == "quarterly"]
+    if not pend:
+        return ""
+    best = None
+    for r in pend:
+        key = (r["company"], r["period"])
+        d = SCHEDULED_CHECKS.get(key, (None, None))
+        cand = (d[0] is None, d[0] or r.get("period_end_date") or "", r["company"], r["period"], d[1])
+        if best is None or cand < best:
+            best = cand
+    unconfirmed, date, company, period, url = best
+    label = f"{esc(company)} {esc(period)}"
+    if unconfirmed:
+        when = "date not yet announced"
+    else:
+        when = f'on <a href="{esc(url)}" target="_blank" rel="noopener" class="text-emerald-700 hover:text-emerald-800 transition-colors">{esc(format_date(date))}</a>'
+    return f'<p class="mt-3 text-sm font-normal text-slate-600" data-next-check>Next scheduled check: <span class="text-slate-900">{label}</span> {when}</p>'
+
+
 def esc(value: object) -> str:
     return html.escape("" if value is None else str(value), quote=True)
 
@@ -1012,6 +1040,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         <div class="text-sm font-normal text-emerald-600 mb-2">Earnings alerts</div>
         <h2 class="text-2xl font-normal text-slate-900">Get notified when new guidance is scored</h2>
         <p class="mt-2 text-sm text-slate-600 max-w-xl">Receive a short email when new quarterly guidance from tracked executives is logged and resolved. Primary filings only, no commentary.</p>
+        {next_check_html(records)}
         <form id="home-follow-form" action="https://formspree.io/f/xjgznjrr" method="POST" class="mt-6 flex flex-col sm:flex-row gap-3 max-w-xl">
           <input type="email" name="email" required placeholder="you@domain.com" aria-label="Email address" class="flex-1 bg-white rounded-2xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600">
           <input type="hidden" name="person_id" value="all">
@@ -1336,6 +1365,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
           <p class="mt-2 text-sm font-normal text-slate-600 leading-relaxed">
             Get notified when new quarterly or annual guidance is logged or resolved for {esc(person["name"])}. No spam, no investment advice.
           </p>
+          {next_check_html([r for r in records if pid in r.get("person_ids", [])])}
         </div>
         <form id="follow-form" action="https://formspree.io/f/xjgznjrr" method="POST" class="flex flex-col sm:flex-row gap-3">
           <input type="email" name="email" required placeholder="you@domain.com" aria-label="Email address" class="flex-1 px-4 py-3 rounded-2xl bg-white text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">

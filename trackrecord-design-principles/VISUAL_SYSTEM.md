@@ -117,6 +117,13 @@ No second typeface · no weight 600/700 · no mono · no grey borders/rules · n
 
 ---
 
+## 7b. Next scheduled check
+
+- One line under the intro of every email-alert block (homepage `Earnings alerts`, profile `Follow <name>`): `Next scheduled check: <Company> <Period> on 27 January 2027`.
+- `text-sm font-normal text-slate-600`, company + period in `text-slate-900`, the date links to the official IR event page (`text-emerald-700`).
+- Only dates confirmed on the company's own IR calendar go into `SCHEDULED_CHECKS` in `regenerate_all.py`. No confirmed date yet: show `date not yet announced`. Never estimates.
+- Profiles use that person's pending quarterly guidance; the homepage uses the nearest confirmed check across all records. No pending guidance: no line.
+
 ## 8. Default vs. exception
 
 **Default — apply without asking:** anything covered above, applied to new companies, people, metrics, quarters or statement pages; new filter values within existing dimensions; bug fixes that bring a page back in line with this file.

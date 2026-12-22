@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Verification suite for Trackrecord.info Release 1."""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+FORBIDDEN_TERMS = [
+    "sandbagging",
+    "overpromising",
+    "pilot companies",
+    "pilot company",
+]
+
+
+class LinkCollector(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.hrefs: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "a":
+            for k, v in attrs:
+                if k == "href" and v:
+                    self.hrefs.append(v)
+
+
+def load_jsonl(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def main() -> int:
+    errors: list[str] = []
+    people = load_jsonl(REPO_ROOT / "data" / "people.jsonl")
+    records = load_jsonl(REPO_ROOT / "data" / "guidance_v1.jsonl")
+
+    if len(people) != 5:
+        errors.append(f"Expected 5 people, got {len(people)}")
+    if len(records) != 55:
+        errors.append(f"Expected 55 records, got {len(records)}")
+    unique_ids = {r["record_id"] for r in records}
+    if len(unique_ids) != 55:
+        errors.append(f"Expected 55 unique record_ids, got {len(unique_ids)}")
+
+    # Required files
+    required = [
+        REPO_ROOT / "index.html",
+        REPO_ROOT / "methodology.html",
+        REPO_ROOT / "archive" / "wc2026" / "index.html",
+        REPO_ROOT / "archive" / "wc2026" / "predictions.html",
+        REPO_ROOT / "archive" / "wc2026" / "forecasters.html",
+    ]
+    required.extend(REPO_ROOT / "people" / f"{p['person_id']}.html" for p in people)
+    required.extend(REPO_ROOT / "statements" / f"{r['record_id']}.html" for r in records)
+
+    for path in required:
+        if not path.exists():
+            errors.append(f"Missing required file: {path.relative_to(REPO_ROOT)}")
+
+    # Inspect all generated public HTML files
+    public_pages = [
+        REPO_ROOT / "index.html",
+        REPO_ROOT / "methodology.html",
+        REPO_ROOT / "archive" / "wc2026" / "index.html",
+        *sorted((REPO_ROOT / "people").glob("*.html")),
+        *sorted((REPO_ROOT / "statements").glob("*.html")),
+    ]
+
+    broken_links = 0
+    for page in public_pages:
+        text = page.read_text(encoding="utf-8")
+        lower = text.lower()
+        rel = page.relative_to(REPO_ROOT)
+
+        # Basic HTML validity
+        if "<!DOCTYPE html>" not in text or "</html>" not in text:
+            errors.append(f"Malformed HTML in {rel}")
+
+        # Forbidden terms check (note: methodology.html explains "no Close miss", so check Close miss everywhere else)
+        for term in FORBIDDEN_TERMS:
+            if term in lower:
+                errors.append(f"Forbidden term '{term}' found in {rel}")
+        if "close miss" in lower:
+            errors.append(f"Forbidden term 'close miss' found in {rel}")
+
+        # Visual system font-weight discipline
+        if "font-semibold" in text or "font-bold" in text:
+            errors.append(f"Disallowed font-semibold/font-bold in {rel}")
+
+        # Check internal links
+        parser = LinkCollector()
+        parser.feed(text)
+        for href in parser.hrefs:
+            if href.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            target_path = href.split("#", 1)[0].split("?", 1)[0]
+            if not target_path:
+                continue
+            if target_path.startswith("/"):
+                fs_target = REPO_ROOT / target_path.lstrip("/")
+            else:
+                fs_target = page.parent / target_path
+            if fs_target.is_dir():
+                fs_target = fs_target / "index.html"
+            if not fs_target.exists():
+                broken_links += 1
+                errors.append(f"Broken internal link in {rel}: {href}")
+
+    # Homepage deduplicated total check
+    idx_text = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+    expected_resolved = sum(1 for r in records if r["outcome"] != "Pending")
+    expected_pending = sum(1 for r in records if r["outcome"] == "Pending")
+    expected_summary = f"{len(unique_ids)} unique records ({expected_resolved} resolved, {expected_pending} pending)"
+    if expected_summary not in idx_text:
+        errors.append(f"Homepage missing exact deduplicated count: '{expected_summary}'")
+
+    # Person pages: Formspree + UTM + person_id
+    for p in people:
+        ptext = (REPO_ROOT / "people" / f"{p['person_id']}.html").read_text(encoding="utf-8")
+        for token in ["https://formspree.io/f/xjgznjrr", 'name="person_id"', 'name="utm_source"', 'name="utm_medium"', 'name="utm_campaign"']:
+            if token not in ptext:
+                errors.append(f"Missing {token} on people/{p['person_id']}.html")
+
+    # Statement pages: Plausible statement_opened event
+    for r in records:
+        stext = (REPO_ROOT / "statements" / f"{r['record_id']}.html").read_text(encoding="utf-8")
+        if "window.plausible('statement_opened'" not in stext:
+            errors.append(f"Missing Plausible statement_opened event on statements/{r['record_id']}.html")
+
+    if errors:
+        print("VERIFICATION FAILED:")
+        for e in errors:
+            print("  -", e)
+        return 1
+
+    print(
+        f"VERIFICATION PASSED: {len(public_pages)} public HTML pages checked, "
+        f"55 unique records, 0 broken internal links, 0 forbidden terms, 0 double-counting."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

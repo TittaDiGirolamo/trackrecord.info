@@ -1,695 +1,277 @@
 <!DOCTYPE html>
 <html lang="en" class="overflow-x-hidden">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trackrecord.info • Verify public predictions</title>
-    <meta name="description" content="Trackrecord.info systematically compares public predictions against real-world outcomes and publishes transparent, auditable accuracy metrics. Search public figures and major-event predictions.">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://trackrecord.info/">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://trackrecord.info/">
-    <meta property="og:title" content="Trackrecord.info • Verify public predictions">
-    <meta property="og:description" content="Systematically compare public predictions against real-world outcomes. Transparent accuracy metrics for public figures and major events.">
-    <meta property="og:site_name" content="Trackrecord.info">
-    <meta property="og:locale" content="en_US">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Trackrecord.info • Verify public predictions">
-    <meta name="twitter:description" content="Systematically compare public predictions against real-world outcomes. Transparent accuracy metrics for public figures and major events.">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap');
-        body, h1, h2, h3, h4, h5, h6, a, button, input, p, span, div {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-        }
-        .honeypot {
-            position: absolute;
-            left: -9999px;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-        }
-        .form-submitting button {
-            opacity: 0.8;
-            cursor: not-allowed;
-        }
-    </style>
-
-	<!-- Google tag (gtag.js) -->
-	<script async src="https://www.googletagmanager.com/gtag/js?id=G-9WXVR9NY9S"></script>
-	<script>
-	  window.dataLayer = window.dataLayer || [];
-	  function gtag(){dataLayer.push(arguments);}
-	  gtag('js', new Date());
-
-	  gtag('config', 'G-9WXVR9NY9S');
-	</script>
-
-    <!-- Privacy-respecting analytics (Plausible) — custom-events snippet, same family as profiles/details -->
-    <script async src="https://plausible.io/js/pa-MQu87Y2WzO-sB_YzB2L-N.js"></script>
-    <script>
-      window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
-      plausible.init()
-    </script>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trackrecord.info • Verify executive guidance against reported results</title>
+  <meta name="description" content="People-first corporate guidance tracker comparing official financial ranges issued by named executives against reported outcomes from primary filings.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://trackrecord.info/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trackrecord.info/">
+  <meta property="og:title" content="Trackrecord.info • Verify executive guidance against reported results">
+  <meta property="og:description" content="People-first corporate guidance tracker comparing official financial ranges issued by named executives against reported outcomes from primary filings.">
+  <meta property="og:site_name" content="Trackrecord.info">
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    html, body { overflow-x: hidden; width: 100%; max-width: 100%; }
-  </style>
-</head>
-<body class="bg-white text-slate-900 overflow-x-hidden max-w-full">
-
-    <!-- Temporary focus banner -->
-    <div id="temporary-banner" role="status" aria-live="polite" class="bg-amber-50">
-        <div class="max-w-5xl mx-auto px-6 py-3 flex items-center justify-between text-sm">
-            <div class="flex items-center gap-x-3 text-amber-800">
-                <i class="fa-solid fa-info-circle text-amber-500"></i>
-                <div>
-                    Temporary focus on prominent voices making FIFA World Cup 2026 predictions.
-                    Full methodology and reversion plan documented in
-                    <a href="https://github.com/TittaDiGirolamo/trackrecord.info/blob/main/METHODOLOGY.md" class="underline hover:text-amber-900">METHODOLOGY.md</a>.
-                    Re-evaluation: 2026-08-01.
-                </div>
-            </div>
-            <button onclick="dismissTemporaryBanner()" aria-label="Close banner" class="text-amber-600 hover:text-amber-800 text-2xl leading-none px-2 flex-shrink-0">×</button>
-        </div>
-    </div>
-
-    <!-- Success banner -->
-    <div id="success-banner" role="status" aria-live="polite" class="hidden fixed top-0 left-0 right-0 z-[9999] bg-emerald-50">
-        <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-x-3">
-                <div class="text-emerald-600 text-2xl">✓</div>
-                <div>
-                    <span class="font-medium text-emerald-800">Thank you!</span>
-                    <span class="text-emerald-700"> You're now on the list. We'll keep you updated.</span>
-                </div>
-            </div>
-            <button onclick="hideSuccessBanner()" aria-label="Close success message" class="text-emerald-600 hover:text-emerald-800 text-3xl leading-none px-3 py-1">×</button>
-        </div>
-    </div>
-
-    <!-- Navigation – regular weight logo and links, minimal separation -->
-    <nav id="main-nav" class="bg-white sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="flex items-center justify-between h-16 md:h-20">
-                <div class="flex items-center gap-x-2.5">
-                    <div class="w-7 h-7 bg-slate-900 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <span class="text-white text-sm font-normal tracking-tight">T</span>
-                    </div>
-                    <a href="index.html" class="font-normal text-slate-900">Trackrecord.info</a>
-                </div>
-
-                <div class="hidden md:flex items-center gap-x-8">
-                    <a href="forecasters.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Forecasters</a>
-                    <a href="predictions.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Predictions</a>
-                    <a href="https://github.com/TittaDiGirolamo/trackrecord.info/blob/main/METHODOLOGY.md" target="_blank" rel="noopener noreferrer" class="font-normal text-slate-600 hover:text-slate-900 transition-colors inline-flex items-center gap-1">Methodology <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-70"></i></a>
-                </div>
-
-                <div class="flex items-center gap-x-3">
-                    <a href="https://x.com/titta_girolamo" class="hidden sm:flex items-center gap-x-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">
-                        <i class="fa-brands fa-x-twitter"></i>
-                        <span>Follow</span>
-                    </a>
-                    <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-700 hover:text-slate-900 focus:outline-none" aria-label="Toggle menu" aria-expanded="false">
-                        <i class="fa-solid fa-bars text-2xl"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div id="mobile-menu" class="hidden md:hidden py-4">
-                <div class="flex flex-col gap-y-4">
-                    <a href="forecasters.html" class="font-normal text-slate-600 hover:text-slate-900 px-2 py-1">Forecasters</a>
-                    <a href="predictions.html" class="font-normal text-slate-600 hover:text-slate-900 px-2 py-1">Predictions</a>
-                    <a href="https://github.com/TittaDiGirolamo/trackrecord.info/blob/main/METHODOLOGY.md" target="_blank" rel="noopener noreferrer" class="font-normal text-slate-600 hover:text-slate-900 px-2 py-1 inline-flex items-center gap-1">Methodology <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-70"></i></a>
-                    <div class="pt-4 flex flex-col gap-y-3">
-                        <a href="https://x.com/titta_girolamo" class="flex items-center gap-x-2 px-2 py-1 text-slate-700 hover:text-slate-900">
-                            <i class="fa-brands fa-x-twitter"></i> Follow on X
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Hero -->
-    <div class="bg-slate-100"><div class="max-w-5xl mx-auto px-6 pt-16 pb-12">
-        <div class="max-w-3xl">
-            <div class="inline-flex items-center gap-x-2 px-3 py-1 bg-white rounded-full text-xs font-normal mb-6">
-                <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
-                <span class="text-slate-600">v0.9</span>
-            </div>
-            <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight mb-6 text-slate-900">
-                Verify public predictions against real-world outcomes
-            </h1>
-            <p class="max-w-lg text-lg text-slate-600 leading-relaxed mb-8">
-                Trackrecord.info aims to systematically compare public predictions against actual outcomes and publishes transparent accuracy metrics that reveal who truly gets it right over time.
-            </p>
-
-            <div class="relative max-w-xl" id="hero-search-wrapper">
-                <i class="fa-solid fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
-                <input type="text"
-                       id="hero-prediction-search"
-                       placeholder="Search a public figure… e.g. Sutton, Marcotti, Richards"
-                       class="w-full pl-14 pr-5 py-4 rounded-3xl text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
-                       autocomplete="off"
-                       aria-label="Search public figures and predictors"
-                       aria-describedby="hero-search-help">
-                <div id="hero-search-suggestions" class="hidden absolute z-50 mt-2 w-full bg-white shadow-xl max-h-80 overflow-auto text-sm rounded-2xl">
-                </div>
-            </div>
-            <p id="hero-search-help" class="mt-3 text-sm text-slate-500">
-                Type a name to see matching tracked public figures. Select a suggestion or press Enter.
-            </p>
-        </div>
-    </div>
-    </div>
-
-    <!-- Scorecards -->
-    <!-- HOMEPAGE_SCORECARDS_START -->
-<div class="max-w-7xl mx-auto px-6 py-12 overflow-x-hidden">
-    <div class="mb-8">
-        <div class="text-sm font-normal text-emerald-600 mb-2">Live rankings</div>
-        <h2 class="text-2xl md:text-3xl font-medium tracking-tight mb-6 text-slate-900">Top 3 Forecasters</h2>
-        <p class="mt-2 text-slate-600">Based on all resolved predictions (minimum 2). Higher Brier Index is better.</p>
-        <p class="mt-1 text-xs text-slate-400">As of 2026-08-31 · Pure mean Brier backend</p>
-    </div>
-    <div class="w-full max-w-full overflow-x-auto overscroll-x-contain pb-4 snap-x snap-mandatory md:overflow-visible md:pb-0">
-      <div class="flex gap-6 md:grid md:grid-cols-3">
-        
-        <a href="forecasters/connor-o-halloran.html" class="block bg-slate-100 rounded-3xl p-8 min-w-[280px] snap-center flex-shrink-0 md:min-w-0 hover:bg-slate-50 transition-colors" onclick="if(window.plausible){plausible('figure_selected',{props:{figure_id:'connor-o-halloran'}})}">
-            <div class="flex items-center gap-x-4 mb-6">
-                <div class="w-12 h-12 bg-teal-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl">CO</div>
-                <div>
-                    <div class="font-medium text-xl text-slate-900">Connor O'Halloran</div>
-                    <div class="text-sm text-slate-500">Public Forecaster</div>
-                </div>
-            </div>
-            <div>
-                <div class="text-sm text-slate-500">Brier Index</div>
-                <div class="flex items-baseline gap-x-1">
-                    <span class="text-6xl font-medium text-slate-900">83.5</span>
-                    <span class="text-xl font-normal text-slate-900">/100</span>
-                </div>
-                <div class="text-sm text-emerald-600 mt-1">As of 2026-08-31 · n = 2</div>
-            </div>
-        </a>
-        <a href="forecasters/wayne-rooney.html" class="block bg-slate-100 rounded-3xl p-8 min-w-[280px] snap-center flex-shrink-0 md:min-w-0 hover:bg-slate-50 transition-colors" onclick="if(window.plausible){plausible('figure_selected',{props:{figure_id:'wayne-rooney'}})}">
-            <div class="flex items-center gap-x-4 mb-6">
-                <div class="w-12 h-12 bg-cyan-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl">WR</div>
-                <div>
-                    <div class="font-medium text-xl text-slate-900">Wayne Rooney</div>
-                    <div class="text-sm text-slate-500">Public Forecaster</div>
-                </div>
-            </div>
-            <div>
-                <div class="text-sm text-slate-500">Brier Index</div>
-                <div class="flex items-baseline gap-x-1">
-                    <span class="text-6xl font-medium text-slate-900">82.0</span>
-                    <span class="text-xl font-normal text-slate-900">/100</span>
-                </div>
-                <div class="text-sm text-emerald-600 mt-1">As of 2026-08-31 · n = 2</div>
-            </div>
-        </a>
-        <a href="forecasters/tom-hamilton.html" class="block bg-slate-100 rounded-3xl p-8 min-w-[280px] snap-center flex-shrink-0 md:min-w-0 hover:bg-slate-50 transition-colors" onclick="if(window.plausible){plausible('figure_selected',{props:{figure_id:'tom-hamilton'}})}">
-            <div class="flex items-center gap-x-4 mb-6">
-                <div class="w-12 h-12 bg-amber-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl">TH</div>
-                <div>
-                    <div class="font-medium text-xl text-slate-900">Tom Hamilton</div>
-                    <div class="text-sm text-slate-500">Public Forecaster</div>
-                </div>
-            </div>
-            <div>
-                <div class="text-sm text-slate-500">Brier Index</div>
-                <div class="flex items-baseline gap-x-1">
-                    <span class="text-6xl font-medium text-slate-900">81.0</span>
-                    <span class="text-xl font-normal text-slate-900">/100</span>
-                </div>
-                <div class="text-sm text-emerald-600 mt-1">As of 2026-08-31 · n = 2</div>
-            </div>
-        </a>
-      </div>
-    </div>
-</div>
-<!-- HOMEPAGE_SCORECARDS_END -->
-
-    <!-- Recent and notable claims – status-tinted cards, CTA grey -->
-    <div class="bg-white">
-        <div class="max-w-7xl mx-auto px-6 py-14">
-            <div class="mb-8">
-                <div class="text-sm font-normal text-emerald-600 mb-2">High-visibility predictions</div>
-                <h2 class="text-2xl md:text-3xl font-medium tracking-tight mb-6 text-slate-900">Notable claims</h2>
-                <p class="mt-2 text-slate-600 max-w-2xl">Concrete tracked predictions drawn from the public record. Status is determined solely by primary evidence against pre-defined resolution criteria.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-                <!-- True → green -->
-                <a href="predictions/pred-2026-06-10-richards-spain-winner.html" class="block bg-emerald-50 hover:opacity-90 rounded-2xl p-6 transition-opacity">
-                    <div class="flex items-start justify-between gap-4 mb-3">
-                        <div class="text-sm font-normal text-slate-500">Micah Richards</div>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">True</span>
-                    </div>
-                    <p class="text-slate-900 font-normal leading-snug mb-3">
-                        “Spain will win the 2026 FIFA World Cup.”
-                    </p>
-                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-emerald-700">
-                        <span>Published: June 2026 · Resolved: July 2026</span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200/80 text-slate-700">Winner</span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200/80 text-slate-700">Spain</span>
-                    </div>
-                </a>
-
-                <!-- True → green -->
-                <a href="predictions/pred-2026-06-10-sutton-argentina-group.html" class="block bg-emerald-50 hover:opacity-90 rounded-2xl p-6 transition-opacity">
-                    <div class="flex items-start justify-between gap-4 mb-3">
-                        <div class="text-sm font-normal text-slate-500">Chris Sutton</div>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">True</span>
-                    </div>
-                    <p class="text-slate-900 font-normal leading-snug mb-3">
-                        “Argentina finishes first in its group at the 2026 FIFA World Cup.”
-                    </p>
-                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-emerald-700">
-                        <span>Published: June 2026 · Resolved: July 2026</span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200/80 text-slate-700">Group J</span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200/80 text-slate-700">Argentina</span>
-                    </div>
-                </a>
-
-                <!-- False → red -->
-                <a href="predictions/pred-2026-06-04-klement-portugal-england-sf.html" class="block bg-rose-50 hover:opacity-90 rounded-2xl p-6 transition-opacity">
-                    <div class="flex items-start justify-between gap-4 mb-3">
-                        <div class="text-sm font-normal text-slate-500">Joachim Klement</div>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">False</span>
-                    </div>
-                    <p class="text-slate-900 font-normal leading-snug mb-3">
-                        “Portugal defeats England in the semifinals of the 2026 FIFA World Cup.”
-                    </p>
-                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-rose-800">
-                        <span>Published: June 2026 · Resolved: July 2026</span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200/80 text-slate-700">Semifinals</span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200/80 text-slate-700">Portugal</span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200/80 text-slate-700">England</span>
-                    </div>
-                </a>
-
-                <!-- CTA → grey (not status-coloured) -->
-                <a href="predictions.html" class="block bg-slate-100 hover:bg-slate-200 rounded-2xl p-6 transition-colors flex flex-col justify-center">
-                    <div class="text-slate-800 font-medium mb-1">View the full public record</div>
-                    <p class="text-sm text-slate-600">All tracked predictions, resolution criteria, primary evidence and scores are available on the predictions page.</p>
-                    <div class="mt-3 text-sm font-normal text-slate-700">Open predictions →</div>
-                </a>
-
-            </div>
-            <p class="mt-6 text-xs text-slate-400">
-                Data source: predictions_v2.jsonl and resolved_details.jsonl (last major resolution batch 2026-07-21).
-            </p>
-        </div>
-    </div>
-
-    <!-- Process -->
-    <div class="max-w-5xl mx-auto px-6 py-16">
-        <div class="max-w-3xl">
-            <div class="text-sm font-normal text-emerald-600 mb-4">How it works</div>
-            <h2 class="text-2xl md:text-3xl font-medium tracking-tight mb-6 text-slate-900">Transparent process</h2>
-
-            <!-- Tabs -->
-            <div class="flex gap-3 mb-8">
-                <button id="tab-logging" class="inline-flex items-center px-4 py-2 rounded-full text-sm font-normal bg-slate-100 text-slate-800 transition-colors">
-                    Logging
-                </button>
-                <button id="tab-resolving" class="inline-flex items-center px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">
-                    Resolving
-                </button>
-            </div>
-
-            <!-- Panel: Logging -->
-            <div id="panel-logging" class="grid gap-4">
-                <div class="rounded-3xl p-6">
-                    <div class="flex items-start gap-x-4">
-                        <div class="flex-shrink-0 w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-medium text-xl tabular-nums">1</div>
-                        <div class="flex-1">
-                            <div class="font-medium text-lg text-slate-900">Prediction is logged</div>
-                            <div class="text-sm text-slate-600 mt-1">A public prediction is recorded with its source, timestamp and resolution criteria. It enters the dataset as pending.</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="rounded-3xl p-6">
-                    <div class="flex items-start gap-x-4">
-                        <div class="flex-shrink-0 w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-medium text-xl tabular-nums">2</div>
-                        <div class="flex-1">
-                            <div class="font-medium text-lg text-slate-900">Human review</div>
-                            <div class="text-sm text-slate-600 mt-1">A human checks that the prediction is unambiguous, has a clear time horizon and can be resolved against primary evidence.</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="rounded-3xl p-6">
-                    <div class="flex items-start gap-x-4">
-                        <div class="flex-shrink-0 w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-medium text-xl tabular-nums">3</div>
-                        <div class="flex-1">
-                            <div class="font-medium text-lg text-slate-900">Published</div>
-                            <div class="text-sm text-slate-600 mt-1">The prediction becomes part of the permanent public record and is visible on the site while it awaits resolution.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Panel: Resolving (hidden by default) -->
-            <div id="panel-resolving" class="grid gap-4 hidden">
-                <div class="rounded-3xl p-6">
-                    <div class="flex items-start gap-x-4">
-                        <div class="flex-shrink-0 w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-medium text-xl tabular-nums">1</div>
-                        <div class="flex-1">
-                            <div class="font-medium text-lg text-slate-900">Actual result</div>
-                            <div class="text-sm text-slate-600 mt-1">When the time horizon is reached, the real-world outcome is established from primary or official sources.</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="rounded-3xl p-6">
-                    <div class="flex items-start gap-x-4">
-                        <div class="flex-shrink-0 w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-medium text-xl tabular-nums">2</div>
-                        <div class="flex-1">
-                            <div class="font-medium text-lg text-slate-900">Human review</div>
-                            <div class="text-sm text-slate-600 mt-1">A human verifies the outcome against the original resolution criteria and records the rationale.</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="rounded-3xl p-6">
-                    <div class="flex items-start gap-x-4">
-                        <div class="flex-shrink-0 w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-medium text-xl tabular-nums">3</div>
-                        <div class="flex-1">
-                            <div class="font-medium text-lg text-slate-900">Published</div>
-                            <div class="text-sm text-slate-600 mt-1">The resolved prediction and its score become permanent public record. Forecaster metrics update automatically.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <p class="mt-6 text-sm text-slate-500">
-                Full details in
-                <a href="https://github.com/TittaDiGirolamo/trackrecord.info/blob/main/METHODOLOGY.md" class="underline hover:text-emerald-600">METHODOLOGY.md</a>.
-                Everything is designed for transparency and repeatability.
-            </p>
-        </div>
-    </div>
-
-    <script>
-      (function () {
-        const tabLogging = document.getElementById('tab-logging');
-        const tabResolving = document.getElementById('tab-resolving');
-        const panelLogging = document.getElementById('panel-logging');
-        const panelResolving = document.getElementById('panel-resolving');
-
-        function activate(activeTab, activePanel) {
-          // Reset both tabs
-          tabLogging.className = 'inline-flex items-center px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors';
-          tabResolving.className = 'inline-flex items-center px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors';
-          // Activate chosen tab (soft grey background)
-          activeTab.className = 'inline-flex items-center px-4 py-2 rounded-full text-sm font-normal bg-slate-100 text-slate-800 transition-colors';
-          // Show the right panel
-          panelLogging.classList.add('hidden');
-          panelResolving.classList.add('hidden');
-          activePanel.classList.remove('hidden');
-        }
-
-        tabLogging.addEventListener('click', function () { activate(tabLogging, panelLogging); });
-        tabResolving.addEventListener('click', function () { activate(tabResolving, panelResolving); });
-      })();
-    </script>
-
-    <!-- Stay updated – softer button -->
-    <div class="bg-slate-100">
-        <div class="max-w-5xl mx-auto px-6 py-16">
-            <div class="max-w-2xl mb-8">
-                <div class="text-sm font-normal text-emerald-600 mb-4">The mission</div>
-                <h2 class="text-2xl md:text-3xl font-medium mb-4 text-slate-900">Most public predictions disappear without accountability</h2>
-                <p class="text-slate-600 text-lg max-w-xl">Trackrecord.info aims to create a permanent, transparent record so that everyone can see who gets it right over time. Follow along for updates and new forecasters.</p>
-            </div>
-            <div class="max-w-md">
-                <form id="stay-updated-form" class="space-y-4">
-                    <div>
-                        <label for="stay-name" class="block text-sm font-normal text-slate-700 mb-1.5">Your name</label>
-                        <input type="text" id="stay-name" name="name" required
-                               class="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-400 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors">
-                    </div>
-                    <div>
-                        <label for="stay-email" class="block text-sm font-normal text-slate-700 mb-1.5">Email address</label>
-                        <input type="email" id="stay-email" name="email" required
-                               class="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-400 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors">
-                    </div>
-                    <div class="honeypot">
-                        <label for="website2">Website</label>
-                        <input type="text" id="website2" name="website" tabindex="-1" autocomplete="off">
-                    </div>
-                    <button type="submit" id="stay-submit-btn"
-                            class="w-full px-4 py-3 bg-slate-500 hover:bg-slate-400 text-white font-normal rounded-2xl transition-all text-sm active:scale-[0.985] flex items-center justify-center gap-x-2">
-                        <span id="stay-btn-text">Signal my interest</span>
-                    </button>
-                    <p class="text-xs text-slate-500 text-center">We’ll only email you when we have meaningful updates.</p>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="bg-white">
-        <div class="max-w-5xl mx-auto px-6 py-12 text-sm">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-y-6">
-                <div class="text-slate-500">
-                    © 2026 Trackrecord.info. Built in public.
-                </div>
-                <div class="flex items-center gap-x-6 text-slate-500 text-xs">
-                    <a href="https://github.com/TittaDiGirolamo/trackrecord.info/blob/main/METHODOLOGY.md" class="hover:text-slate-900">Methodology</a>
-                    <a href="https://github.com/TittaDiGirolamo/trackrecord.info" class="hover:text-slate-900">GitHub</a>
-                    <a href="https://x.com/titta_girolamo" class="hover:text-slate-900">X</a>
-                </div>
-                <div class="text-xs text-slate-400">
-                    Early public preview • Data as of 2026-07-22
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        function initializeMobileMenu() {
-            const mobileBtn = document.getElementById('mobile-menu-btn');
-            const mobileMenu = document.getElementById('mobile-menu');
-            if (mobileBtn && mobileMenu) {
-                mobileBtn.addEventListener('click', () => {
-                    const isHidden = mobileMenu.classList.contains('hidden');
-                    mobileMenu.classList.toggle('hidden');
-                    mobileBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
-                    const icon = mobileBtn.querySelector('i');
-                    if (icon) {
-                        icon.classList.toggle('fa-bars');
-                        icon.classList.toggle('fa-xmark');
-                    }
-                });
-            }
-            document.addEventListener('keydown', (e) => {
-                const currentMenu = document.getElementById('mobile-menu');
-                const currentBtn = document.getElementById('mobile-menu-btn');
-                if (e.key === 'Escape' && currentMenu && !currentMenu.classList.contains('hidden')) {
-                    currentMenu.classList.add('hidden');
-                    if (currentBtn) currentBtn.setAttribute('aria-expanded', 'false');
-                    const icon = currentBtn ? currentBtn.querySelector('i') : null;
-                    if (icon) {
-                        icon.classList.remove('fa-xmark');
-                        icon.classList.add('fa-bars');
-                    }
-                }
-            });
-        }
-
-        let isSubmitting = false;
-        function showSuccessBanner() {
-            const banner = document.getElementById('success-banner');
-            if (banner) {
-                banner.classList.remove('hidden');
-                banner.classList.add('block');
-                document.body.style.paddingTop = '64px';
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                setTimeout(hideSuccessBanner, 8000);
-            }
-        }
-        function hideSuccessBanner() {
-            const banner = document.getElementById('success-banner');
-            if (banner) {
-                banner.classList.remove('block');
-                banner.classList.add('hidden');
-                document.body.style.paddingTop = '0';
-            }
-        }
-        async function handleFormSubmit(form, submitBtn, btnTextElement) {
-            if (isSubmitting) return;
-            isSubmitting = true;
-            const honeypot = form.querySelector('input[name="website"]');
-            if (honeypot && honeypot.value.trim() !== '') {
-                form.reset();
-                isSubmitting = false;
-                return;
-            }
-            const originalText = btnTextElement.textContent;
-            submitBtn.disabled = true;
-            form.classList.add('form-submitting');
-            btnTextElement.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sending...`;
-            const formData = new FormData(form);
-            try {
-                const response = await fetch('https://formspree.io/f/xjgznjrr', {
-                    method: 'POST',
-                    body: formData,
-                    headers: { 'Accept': 'application/json' }
-                });
-                if (response.ok) {
-                    showSuccessBanner();
-                    form.reset();
-                } else {
-                    alert('Submission failed. Please try again.');
-                }
-            } catch (error) {
-                alert('Connection error. Please check your internet and try again.');
-            } finally {
-                submitBtn.disabled = false;
-                form.classList.remove('form-submitting');
-                btnTextElement.textContent = originalText;
-                isSubmitting = false;
-            }
-        }
-        function dismissTemporaryBanner() {
-            const banner = document.getElementById('temporary-banner');
-            if (banner) banner.style.display = 'none';
-        }
-
-        let FORECASTERS = []; // [{name, slug, url}]
-
-        async function loadForecastersIndex() {
-            try {
-                const res = await fetch('forecasters_index.json', { cache: 'no-cache' });
-                if (!res.ok) throw new Error('index fetch failed');
-                const data = await res.json();
-                FORECASTERS = (data.forecasters || []).map(f => ({
-                    name: f.name,
-                    slug: f.slug,
-                    url: f.url || ('forecasters/' + f.slug + '.html')
-                }));
-            } catch (err) {
-                console.warn('Could not load forecasters_index.json', err);
-                FORECASTERS = [];
-            }
-        }
-
-        function profileUrl(f) {
-            // Prefer relative path so it works on GitHub Pages and local file preview
-            if (f.slug) return 'forecasters/' + f.slug + '.html';
-            if (f.url) return f.url.replace(/^\//, '');
-            return 'forecasters.html';
-        }
-
-        function debounce(fn, delay) {
-            let timer = null;
-            return function (...args) {
-                clearTimeout(timer);
-                timer = setTimeout(() => fn.apply(this, args), delay);
-            };
-        }
-
-        function createSearchHandler(inputId, suggestionsId, wrapperId) {
-            const input = document.getElementById(inputId);
-            const suggestionsContainer = document.getElementById(suggestionsId);
-            const wrapper = document.getElementById(wrapperId);
-            if (!input || !suggestionsContainer || !wrapper) return;
-
-            function showSuggestions(filtered) {
-                suggestionsContainer.innerHTML = '';
-                if (filtered.length === 0) {
-                    const noResult = document.createElement('div');
-                    noResult.className = 'px-5 py-3 text-slate-500 text-sm';
-                    noResult.textContent = 'No matches. Browse all forecasters.';
-                    noResult.style.cursor = 'pointer';
-                    noResult.onclick = () => { window.location.href = 'forecasters.html'; };
-                    suggestionsContainer.appendChild(noResult);
-                } else {
-                    filtered.forEach(f => {
-                        const item = document.createElement('div');
-                        item.className = 'px-5 py-3 hover:bg-emerald-50 cursor-pointer text-sm flex items-center gap-x-2';
-                        item.innerHTML = '<i class="fa-solid fa-user text-emerald-600 w-4"></i> <span></span>';
-                        item.querySelector('span').textContent = f.name;
-                        item.onclick = () => {
-    suggestionsContainer.classList.add('hidden');
-    input.value = f.name;
-    if (window.plausible) {
-        window.plausible('Search', { props: { query: f.name } });
-        if (f.slug) {
-            window.plausible('figure_selected', { props: { figure_id: f.slug } });
-        }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap');
+    body, h1, h2, h3, h4, a, button, input, p, span, div, td, th, li {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-    window.location.href = profileUrl(f);
-};
-                        suggestionsContainer.appendChild(item);
-                    });
-                }
-                suggestionsContainer.classList.remove('hidden');
-            }
+    .honeypot {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+  </style>
+  <script async src="https://plausible.io/js/pa-MQu87Y2WzO-sB_YzB2L-N.js"></script>
+  <script>
+    window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+    plausible.init()
+  </script>
 
-            const filterAndShow = debounce(function () {
-                const query = input.value.toLowerCase().trim();
-                if (query.length < 1) {
-                    suggestionsContainer.classList.add('hidden');
-                    return;
-                }
-                const filtered = FORECASTERS.filter(f => f.name.toLowerCase().includes(query));
-                showSuggestions(filtered);
-            }, 160);
+</head>
+<body class="bg-white text-slate-800 font-normal antialiased">
+  <header class="max-w-5xl mx-auto px-6 py-6">
+    <div class="flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5">
+        <span class="w-7 h-7 bg-slate-900 rounded-lg inline-flex items-center justify-center text-white text-xs font-medium">TR</span>
+        <span class="text-lg font-normal tracking-tight text-slate-900">Trackrecord.info</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-sm" aria-label="Primary">
+        <a href="/" class="font-normal text-slate-900 transition-colors">People</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Methodology</a><a href="/archive/wc2026/" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Archive</a>
+        <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="font-normal text-slate-600 hover:text-slate-900 transition-colors inline-flex items-center">Follow on X<svg class="w-3.5 h-3.5 ml-1 inline-block shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h7v7M13 3L6 10" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </nav>
+      <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900" aria-label="Toggle menu" aria-expanded="false">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden mt-4 pt-2 space-y-1 text-sm">
+      <a href="/" class="block py-2 font-normal text-slate-900 transition-colors">People</a><a href="/methodology.html" class="block py-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">Methodology</a><a href="/archive/wc2026/" class="block py-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">Archive</a>
+      <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="block py-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">Follow on X</a>
+    </div>
+  </header>
 
-            input.addEventListener('input', filterAndShow);
-            document.addEventListener('click', (e) => {
-                if (!wrapper.contains(e.target)) suggestionsContainer.classList.add('hidden');
-            });
-            input.addEventListener('focus', () => {
-                if (input.value.trim() === '') showSuggestions(FORECASTERS.slice(0, 12));
-                else filterAndShow();
-            });
-            input.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    suggestionsContainer.classList.add('hidden');
-                    const val = input.value.trim().toLowerCase();
-                    if (window.plausible) window.plausible('Search', { props: { query: val || '(empty)' } });
-                    if (!val) {
-                        window.location.href = 'forecasters.html';
-                        return;
-                    }
-                    // Exact match first, then first partial match
-                    const exact = FORECASTERS.find(f => f.name.toLowerCase() === val);
-                    const partial = FORECASTERS.find(f => f.name.toLowerCase().includes(val));
-                    const hit = exact || partial;
-                    if (hit && hit.slug && window.plausible) {
-                        window.plausible('figure_selected', { props: { figure_id: hit.slug } });
-                    }
-                    window.location.href = hit ? profileUrl(hit) : 'forecasters.html';
-                }
-            });
+  <main class="max-w-5xl mx-auto px-6 pb-20">
+    <section class="pt-10 pb-12 max-w-3xl space-y-5">
+      <div class="inline-flex items-center gap-x-2 px-3 py-1 rounded-full text-xs font-normal bg-slate-50 text-slate-600">
+        <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+        <span>People-first corporate guidance tracker</span>
+      </div>
+      <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight text-slate-900">
+        Verify executive guidance against reported results
+      </h1>
+      <p class="text-lg font-normal text-slate-600 leading-relaxed">
+        Trackrecord.info logs official financial guidance issued by named executives and compares every forecast against reported outcomes from primary filings — showing whether results landed within, above, or below management's stated range.
+      </p>
+      <div class="flex flex-wrap items-center gap-6 pt-1 text-sm">
+        <a href="/methodology.html" class="font-normal text-emerald-700 hover:text-emerald-800 transition-colors">Read methodology →</a>
+        <span id="site-totals" class="font-mono text-slate-500">
+          5 executives · 55 unique records (46 resolved, 9 pending)
+        </span>
+      </div>
+    </section>
+
+    <section class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-sm font-normal text-emerald-600 mb-1">Tracked executives</p>
+          <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">People</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by company">
+          <button type="button" data-filter="all" class="company-filter-btn px-3.5 py-1.5 rounded-full text-sm font-normal bg-slate-900 text-white transition-colors">All companies</button><button type="button" data-filter="nvidia" class="company-filter-btn px-3.5 py-1.5 rounded-full text-sm font-normal bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">NVIDIA</button><button type="button" data-filter="asml" class="company-filter-btn px-3.5 py-1.5 rounded-full text-sm font-normal bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">ASML</button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-5" id="people-grid">
+      <a href="/people/colette-kress.html" data-companies="nvidia" class="person-card block p-6 rounded-2xl bg-slate-50 hover:bg-slate-100/80 transition-colors space-y-5">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-medium tracking-tight text-slate-900">Colette Kress</h2>
+            <p class="mt-1 text-sm font-normal text-slate-600">Interim CEO, EVP &amp; CFO</p>
+          </div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">NVIDIA</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">10 within range</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-sky-600 text-white">12 above range</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">2 below range</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">3 pending</span>
+          
+        </div>
+
+        <div class="space-y-1.5 pt-1">
+          <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Revenue</span><span class="font-mono text-slate-900">0/8 within · med +4.84%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">GAAP gross margin</span><span class="font-mono text-slate-900">5/8 within · med +10 bps</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Non-GAAP gross margin</span><span class="font-mono text-slate-900">5/8 within · med +5 bps</span></div>
+        </div>
+
+        <p class="text-xs text-slate-400 font-mono">
+          27 first-guidance records · View profile →
+        </p>
+      </a>      <a href="/people/jensen-huang.html" data-companies="nvidia" class="person-card block p-6 rounded-2xl bg-slate-50 hover:bg-slate-100/80 transition-colors space-y-5">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-medium tracking-tight text-slate-900">Jensen Huang</h2>
+            <p class="mt-1 text-sm font-normal text-slate-600">Founder &amp; CEO (through Q3 FY27 guidance)</p>
+          </div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">NVIDIA</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">10 within range</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-sky-600 text-white">12 above range</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">2 below range</span>
+          
+          
+        </div>
+
+        <div class="space-y-1.5 pt-1">
+          <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Revenue</span><span class="font-mono text-slate-900">0/8 within · med +4.84%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">GAAP gross margin</span><span class="font-mono text-slate-900">5/8 within · med +10 bps</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Non-GAAP gross margin</span><span class="font-mono text-slate-900">5/8 within · med +5 bps</span></div>
+        </div>
+
+        <p class="text-xs text-slate-400 font-mono">
+          24 first-guidance records · View profile →
+        </p>
+      </a>      <a href="/people/roger-dassen.html" data-companies="asml" class="person-card block p-6 rounded-2xl bg-slate-50 hover:bg-slate-100/80 transition-colors space-y-5">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-medium tracking-tight text-slate-900">Roger Dassen</h2>
+            <p class="mt-1 text-sm font-normal text-slate-600">EVP &amp; CFO</p>
+          </div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">ASML</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">11 within range</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-sky-600 text-white">7 above range</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">0 below range</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">4 pending</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">1 unscored</span>
+        </div>
+
+        <div class="space-y-1.5 pt-1">
+          <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Total net sales (US GAAP)</span><span class="font-mono text-slate-900">7/9 within · med +2.29%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Gross margin (US GAAP)</span><span class="font-mono text-slate-900">4/9 within · med +150 bps</span></div>
+        </div>
+
+        <p class="text-xs text-slate-400 font-mono">
+          23 first-guidance records · 5 revision(s) · View profile →
+        </p>
+      </a>      <a href="/people/christophe-fouquet.html" data-companies="asml" class="person-card block p-6 rounded-2xl bg-slate-50 hover:bg-slate-100/80 transition-colors space-y-5">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-medium tracking-tight text-slate-900">Christophe Fouquet</h2>
+            <p class="mt-1 text-sm font-normal text-slate-600">President &amp; CEO</p>
+          </div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">ASML</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">11 within range</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-sky-600 text-white">7 above range</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">0 below range</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">4 pending</span>
+          
+        </div>
+
+        <div class="space-y-1.5 pt-1">
+          <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Total net sales (US GAAP)</span><span class="font-mono text-slate-900">7/9 within · med +2.29%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Gross margin (US GAAP)</span><span class="font-mono text-slate-900">4/9 within · med +150 bps</span></div>
+        </div>
+
+        <p class="text-xs text-slate-400 font-mono">
+          22 first-guidance records · 5 revision(s) · View profile →
+        </p>
+      </a>      <a href="/people/peter-wennink.html" data-companies="asml" class="person-card block p-6 rounded-2xl bg-slate-50 hover:bg-slate-100/80 transition-colors space-y-5">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-medium tracking-tight text-slate-900">Peter Wennink</h2>
+            <p class="mt-1 text-sm font-normal text-slate-600">Former President &amp; CEO (until April 2024)</p>
+          </div>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">ASML</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">0 within range</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-sky-600 text-white">0 above range</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">0 below range</span>
+          
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">1 unscored</span>
+        </div>
+
+        <div class="space-y-1.5 pt-1">
+          <p class="text-sm text-slate-500">No ranged resolved first-guidance records yet (see qualitative/revision records on profile).</p>
+        </div>
+
+        <p class="text-xs text-slate-400 font-mono">
+          1 first-guidance records · View profile →
+        </p>
+      </a>
+      </div>
+
+      <p class="text-xs text-slate-400">
+        Headline profile counts reflect first-guidance ranged outcomes only; revised guidance is shown alongside on each profile. Site and company totals deduplicate shared Company Outlook records by record ID so no quarter is counted twice.
+      </p>
+    </section>
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-6 py-10 text-xs text-slate-400 space-y-2">
+    <p>Data source: <span class="font-mono">data/people.jsonl</span> and <span class="font-mono">data/guidance_v1.jsonl</span> (primary company filings and official earnings releases).</p>
+    <p class="flex flex-wrap gap-x-5 gap-y-1">
+      <a href="/methodology.html" class="text-slate-500 hover:text-slate-900 transition-colors">Methodology</a>
+      <a href="/archive/wc2026/" class="text-slate-500 hover:text-slate-900 transition-colors">World Cup 2026 archive</a>
+      <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:text-slate-900 transition-colors">Follow on X</a>
+    </p>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      if (btn && menu) {
+        btn.addEventListener('click', function () {
+          var open = menu.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', String(!open));
+        });
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      var SUMMARY = {"all": {"total": 55, "resolved": 46, "pending": 9, "first_ranged": 42}, "nvidia": {"total": 27, "resolved": 24, "pending": 3, "first_ranged": 24}, "asml": {"total": 28, "resolved": 22, "pending": 6, "first_ranged": 18}};
+      var buttons = document.querySelectorAll('.company-filter-btn');
+      var cards = document.querySelectorAll('.person-card');
+      var totalsEl = document.getElementById('site-totals');
+
+      function applyFilter(slug) {
+        var visiblePeople = 0;
+        cards.forEach(function (card) {
+          var companies = (card.getAttribute('data-companies') || '').split(',');
+          var show = slug === 'all' || companies.indexOf(slug) !== -1;
+          card.classList.toggle('hidden', !show);
+          if (show) visiblePeople += 1;
+        });
+        buttons.forEach(function (btn) {
+          var active = btn.getAttribute('data-filter') === slug;
+          btn.className = active
+            ? 'company-filter-btn px-3.5 py-1.5 rounded-full text-sm font-normal bg-slate-900 text-white transition-colors'
+            : 'company-filter-btn px-3.5 py-1.5 rounded-full text-sm font-normal bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors';
+        });
+        var s = SUMMARY[slug] || SUMMARY.all;
+        if (totalsEl) {
+          totalsEl.textContent = visiblePeople + ' executive' + (visiblePeople === 1 ? '' : 's') +
+            ' · ' + s.total + ' unique records (' + s.resolved + ' resolved, ' + s.pending + ' pending)';
         }
+      }
 
-        window.onload = async function() {
-            initializeMobileMenu();
-            const stayForm = document.getElementById('stay-updated-form');
-            const stayBtn = document.getElementById('stay-submit-btn');
-            const stayBtnText = document.getElementById('stay-btn-text');
-            if (stayForm && stayBtn && stayBtnText) {
-                stayForm.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    handleFormSubmit(stayForm, stayBtn, stayBtnText);
-                });
-            }
-            await loadForecastersIndex();
-            createSearchHandler('hero-prediction-search', 'hero-search-suggestions', 'hero-search-wrapper');
-        };
-    </script>
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFilter(btn.getAttribute('data-filter'));
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

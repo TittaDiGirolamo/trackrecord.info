@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" class="overflow-x-hidden">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Methodology • Trackrecord.info</title>
+  <meta name="description" content="How Trackrecord.info attributes and scores corporate financial guidance issued by named executives against primary filings.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://trackrecord.info/methodology.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trackrecord.info/methodology.html">
+  <meta property="og:title" content="Methodology • Trackrecord.info">
+  <meta property="og:description" content="How Trackrecord.info attributes and scores corporate financial guidance issued by named executives against primary filings.">
+  <meta property="og:site_name" content="Trackrecord.info">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap');
+    body, h1, h2, h3, h4, a, button, input, p, span, div, td, th, li {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .honeypot {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+  </style>
+  <script async src="https://plausible.io/js/pa-MQu87Y2WzO-sB_YzB2L-N.js"></script>
+  <script>
+    window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+    plausible.init()
+  </script>
+
+</head>
+<body class="bg-white text-slate-800 font-normal antialiased">
+  <header class="max-w-5xl mx-auto px-6 py-6">
+    <div class="flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5">
+        <span class="w-7 h-7 bg-slate-900 rounded-lg inline-flex items-center justify-center text-white text-xs font-medium">TR</span>
+        <span class="text-lg font-normal tracking-tight text-slate-900">Trackrecord.info</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-sm" aria-label="Primary">
+        <a href="/" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">People</a><a href="/methodology.html" class="font-normal text-slate-900 transition-colors">Methodology</a><a href="/archive/wc2026/" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Archive</a>
+        <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="font-normal text-slate-600 hover:text-slate-900 transition-colors inline-flex items-center">Follow on X<svg class="w-3.5 h-3.5 ml-1 inline-block shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h7v7M13 3L6 10" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </nav>
+      <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900" aria-label="Toggle menu" aria-expanded="false">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden mt-4 pt-2 space-y-1 text-sm">
+      <a href="/" class="block py-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">People</a><a href="/methodology.html" class="block py-2 font-normal text-slate-900 transition-colors">Methodology</a><a href="/archive/wc2026/" class="block py-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">Archive</a>
+      <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="block py-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">Follow on X</a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-6 pb-20">
+    <section class="pt-10 pb-8 max-w-3xl space-y-4">
+      <p class="text-sm font-normal text-emerald-600">Methodology · v1.0</p>
+      <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight text-slate-900">
+        How we track corporate guidance
+      </h1>
+      <p class="text-lg font-normal text-slate-600 leading-relaxed">
+        Clear, auditable rules for attributing official financial guidance to named executives and scoring each forecast against primary filings.
+      </p>
+    </section>
+
+    <section class="max-w-3xl space-y-9 pt-2">
+      <article class="space-y-2">
+        <h2 class="text-xl font-medium tracking-tight text-slate-900">1. Scope &amp; primary sources</h2>
+        <p class="text-base font-normal text-slate-800 leading-relaxed">Trackrecord.info tracks official financial guidance issued by named executives at major public companies and compares each forecast against the audited or reported actual outcome. Every record is sourced from primary filings: official earnings press releases, CFO commentary, SEC/regulatory filings (such as Form 8-K and Form 6-K), or verbatim earnings-call transcripts.</p>
+      </article>      <article class="space-y-2">
+        <h2 class="text-xl font-medium tracking-tight text-slate-900">2. People-first attribution</h2>
+        <p class="text-base font-normal text-slate-800 leading-relaxed">Every record is anchored to one or more named executives (person_ids &gt;= 1, with no arbitrary upper cap) along with their company and role on the issue date. Official quarterly or annual outlook tables are tagged Company Outlook (CFO + CEO) and attributed to the executive owners of the outlook. Guidance given only in Q&amp;A, interviews, or individual remarks is tagged Individual statement and attributed only to the speaker. Attribution is locked to the issue date and never shifts after a leadership change. In the data model, each company-period-metric forecast is stored once (one unique record_id) and linked to each attributed executive; site-wide and company-filtered totals deduplicate by record_id so no forecast is counted twice.</p>
+      </article>      <article class="space-y-2">
+        <h2 class="text-xl font-medium tracking-tight text-slate-900">3. Mandatory core metrics &amp; anti-selection-bias</h2>
+        <p class="text-base font-normal text-slate-800 leading-relaxed">For every tracked executive roster, mandatory core metrics are logged for every consecutive period without exception (for example, quarterly revenue, GAAP gross margin, and non-GAAP gross margin at NVIDIA; quarterly and annual total net sales and US GAAP gross margin at ASML). GAAP is always kept as a mandatory anchor metric whenever a company guides both GAAP and non-GAAP. Additional statements are logged only when they specify an explicit figure or range and a fixed period.</p>
+      </article>      <article class="space-y-2">
+        <h2 class="text-xl font-medium tracking-tight text-slate-900">4. First and last guidance per period</h2>
+        <p class="text-base font-normal text-slate-800 leading-relaxed">For each period and metric we record the first formal guidance (guidance_version: first). Only a new quantitative figure or range issued before the period closes is recorded as last guidance (guidance_version: last, linked via supersedes_id). Only first guidance counts in headline profile scores; last guidance is displayed alongside as revision context so management cannot erase an initial miss by nudging guidance late in the period. A mid-period filing such as a Form 8-K that warns of a charge without issuing a revised range is logged under mid_quarter_disclosure and does not replace the original guidance.</p>
+      </article>      <article class="space-y-2">
+        <h2 class="text-xl font-medium tracking-tight text-slate-900">5. Outcome rules (strict range boundaries)</h2>
+        <p class="text-base font-normal text-slate-800 leading-relaxed">Every resolved ranged record has exactly one factual outcome relative to management&#x27;s stated range: Within range, Above range, or Below range. Open periods are marked Pending. We do not use a soft near-miss or tolerance band outside management&#x27;s range, because widening a guidance band would reward management twice. Instead, every record displays the exact deviation from the midpoint (in % for amounts, in basis points for margins) right next to the company&#x27;s stated band width (for example ±2%, ±3%, or ±50 bps). External shocks are never excluded from the outcome; they are documented factually in the verification note.</p>
+      </article>      <article class="space-y-2">
+        <h2 class="text-xl font-medium tracking-tight text-slate-900">6. Point and qualitative guidance</h2>
+        <p class="text-base font-normal text-slate-800 leading-relaxed">When management issues a point estimate without a formal band (such as &#x27;around 57%&#x27;) or a qualitative directional statement (such as &#x27;similar to 2023&#x27;), we log the statement verbatim and show the actual outcome and deviation where measurable, but assign Unscored (point) or Unscored (qualitative). These records are never forced into an arbitrary range and do not enter the ranged Within/Above/Below counts.</p>
+      </article>      <article class="space-y-2">
+        <h2 class="text-xl font-medium tracking-tight text-slate-900">7. Profile summaries</h2>
+        <p class="text-base font-normal text-slate-800 leading-relaxed">Executive profiles lead with outcome counts per metric (for example, 5/8 within range) and the median deviation from midpoint. We never lead with raw averages alone, so a single extreme quarter cannot distort an executive&#x27;s long-term pattern.</p>
+      </article>      <article class="space-y-2">
+        <h2 class="text-xl font-medium tracking-tight text-slate-900">8. Backfilled vs. pre-committed records (no Brier score)</h2>
+        <p class="text-base font-normal text-slate-800 leading-relaxed">Periods added after their results were already public are permanently labeled Backfilled. Guidance logged before the results release is labeled Pre-committed. We do not publish Brier scores or probabilistic calibration scores on range-based corporate guidance, because management states numerical ranges rather than probability distributions, and we never apply probabilistic scores to backfilled periods.</p>
+      </article>      <article class="space-y-2">
+        <h2 class="text-xl font-medium tracking-tight text-slate-900">9. Accounting definitions &amp; the yardstick rule</h2>
+        <p class="text-base font-normal text-slate-800 leading-relaxed">Outcomes are scored on the as-reported accounting definition under which the guidance was issued. Resolved records are never rescored retroactively if a company later recasts comparative figures. When a company changes a non-GAAP or accounting definition, or discontinues a previously tracked reporting metric, the affected records and executive profiles carry a visible Definition change or Reporting scope notice explaining what changed. Resolved records are immutable except for documented factual corrections.</p>
+      </article>      <article class="space-y-2">
+        <h2 class="text-xl font-medium tracking-tight text-slate-900">10. Limitations</h2>
+        <p class="text-base font-normal text-slate-800 leading-relaxed">Guidance outcomes describe how reported results compared with management&#x27;s stated ranges. They do not measure stock returns, business quality, or strategy, and they are not investment advice.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-6 py-10 text-xs text-slate-400 space-y-2">
+    <p>Data source: <span class="font-mono">data/people.jsonl</span> and <span class="font-mono">data/guidance_v1.jsonl</span> (primary company filings and official earnings releases).</p>
+    <p class="flex flex-wrap gap-x-5 gap-y-1">
+      <a href="/methodology.html" class="text-slate-500 hover:text-slate-900 transition-colors">Methodology</a>
+      <a href="/archive/wc2026/" class="text-slate-500 hover:text-slate-900 transition-colors">World Cup 2026 archive</a>
+      <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:text-slate-900 transition-colors">Follow on X</a>
+    </p>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      if (btn && menu) {
+        btn.addEventListener('click', function () {
+          var open = menu.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', String(!open));
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>

@@ -540,6 +540,9 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="people-grid">
 {"".join(cards_html)}
       </div>
+      <div id="cap-toggle-wrap" class="mt-8 hidden">
+        <button type="button" id="cap-toggle" class="bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full px-5 py-2.5 text-sm font-normal transition-colors" aria-expanded="false">Show all {len(people)} executives</button>
+      </div>
       <p id="search-empty" class="hidden mt-6 text-slate-600 font-normal">No tracked executives match your search. <button type="button" id="search-reset" class="text-emerald-700 hover:text-emerald-800 transition-colors">Clear search</button></p>
 
       <p class="mt-8 text-xs text-slate-400">
@@ -557,17 +560,27 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
       var emptyEl = document.getElementById('search-empty');
       var resetEl = document.getElementById('search-reset');
       var currentSlug = 'all';
+      var CAP = 3;
+      var expanded = false;
+      var capWrap = document.getElementById('cap-toggle-wrap');
+      var capBtn = document.getElementById('cap-toggle');
 
       function applyFilter(slug) {{
         currentSlug = slug;
         var q = searchEl ? searchEl.value.trim().toLowerCase() : '';
         var terms = q ? q.split(/\\s+/) : [];
         var visiblePeople = 0;
+        var matches = 0;
+        var capped = slug === 'all' && terms.length === 0 && !expanded;
         cards.forEach(function (card) {{
           var companies = (card.getAttribute('data-companies') || '').split(',');
           var hay = card.getAttribute('data-search') || '';
           var show = (slug === 'all' || companies.indexOf(slug) !== -1) &&
             terms.every(function (t) {{ return hay.indexOf(t) !== -1; }});
+          if (show) {{
+            matches += 1;
+            if (capped && matches > CAP) show = false;
+          }}
           card.classList.toggle('hidden', !show);
           if (show) visiblePeople += 1;
         }});
@@ -578,6 +591,13 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
             : 'company-filter-btn inline-flex items-center px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors';
         }});
         if (emptyEl) emptyEl.classList.toggle('hidden', visiblePeople !== 0);
+        var unfiltered = slug === 'all' && terms.length === 0;
+        if (capWrap) capWrap.classList.toggle('hidden', !(unfiltered && cards.length > CAP));
+        if (capBtn) {{
+          capBtn.textContent = expanded ? 'Show top ' + CAP : 'Show all ' + cards.length + ' executives';
+          capBtn.setAttribute('aria-expanded', String(expanded));
+        }}
+        visiblePeople = matches;
         var s = SUMMARY[slug] || SUMMARY.all;
         if (totalsEl) {{
           totalsEl.textContent = visiblePeople + ' executive' + (visiblePeople === 1 ? '' : 's') +
@@ -590,6 +610,11 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
           applyFilter(btn.getAttribute('data-filter'));
         }});
       }});
+      if (capBtn) capBtn.addEventListener('click', function () {{
+        expanded = !expanded;
+        applyFilter(currentSlug);
+      }});
+      applyFilter('all');
       if (searchEl) {{
         searchEl.addEventListener('input', function () {{ applyFilter(currentSlug); }});
         searchEl.addEventListener('keydown', function (e) {{
@@ -917,6 +942,55 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
     )
 
 
+def render_range_bar(record: dict) -> str:
+    """Zero-JS pure-CSS range bar for resolved ranged records (VISUAL_SYSTEM.md palette)."""
+    if record["outcome"] not in RANGED_OUTCOMES:
+        return ""
+    try:
+        low = float(record["guidance_low"])
+        high = float(record["guidance_high"])
+        actual = float(record["actual_value"])
+    except (TypeError, ValueError, KeyError):
+        return ""
+    if high < low:
+        low, high = high, low
+    lo_v = min(low, actual)
+    hi_v = max(high, actual)
+    span = hi_v - lo_v
+    if span <= 0:
+        span = abs(hi_v) * 0.02 or 1.0
+    pad = span * 0.12
+    s_min = lo_v - pad
+    s_max = hi_v + pad
+    total = s_max - s_min
+
+    def pct(v: float) -> float:
+        return round(max(0.0, min(100.0, (v - s_min) / total * 100)), 2)
+
+    band_left = pct(low)
+    band_width = max(round(pct(high) - band_left, 2), 1.0)
+    dot = pct(actual)
+    dot_cls = {
+        "Within range": "bg-emerald-600",
+        "Above range": "bg-slate-700",
+        "Below range": "bg-rose-600",
+    }[record["outcome"]]
+    return f"""      <section class="mt-10 space-y-3" aria-label="Guidance range versus reported actual">
+        <p class="text-sm font-normal text-emerald-600">Guidance vs. actual</p>
+        <div class="relative h-3.5 flex items-center">
+          <div class="bg-slate-200 rounded-full h-2 relative w-full">
+            <div class="bg-emerald-200/90 rounded-full h-2 absolute top-0" style="left: {band_left}%; width: {band_width}%;"></div>
+          </div>
+          <div class="w-3.5 h-3.5 rounded-full {dot_cls} absolute ring-2 ring-white" style="left: calc({dot}% - 0.4375rem);" title="Reported actual"></div>
+        </div>
+        <div class="flex flex-wrap justify-between gap-x-6 gap-y-1 text-xs font-mono text-slate-500">
+          <span>Guidance band: {esc(record["guidance_text"])}</span>
+          <span>Actual: {esc(record["actual_text"])} ({esc(record["deviation_text"])})</span>
+        </div>
+      </section>
+"""
+
+
 def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by: dict[str, list[str]]) -> str:
     rid = record["record_id"]
     exec_names = " & ".join(ex["name"] for ex in record["executives_at_issue"])
@@ -1020,6 +1094,7 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
 {outcome_block}
       </section>
 
+{render_range_bar(record)}
       <section class="mt-10 space-y-4">
         <p class="text-sm font-normal text-emerald-600">Guidance details</p>
         <table class="w-full text-left text-sm font-normal text-slate-800">

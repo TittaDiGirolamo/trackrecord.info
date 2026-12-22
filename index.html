@@ -1,695 +1,699 @@
 <!DOCTYPE html>
 <html lang="en" class="overflow-x-hidden">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trackrecord.info • Verify public predictions</title>
-    <meta name="description" content="Trackrecord.info systematically compares public predictions against real-world outcomes and publishes transparent, auditable accuracy metrics. Search public figures and major-event predictions.">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://trackrecord.info/">
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://trackrecord.info/">
-    <meta property="og:title" content="Trackrecord.info • Verify public predictions">
-    <meta property="og:description" content="Systematically compare public predictions against real-world outcomes. Transparent accuracy metrics for public figures and major events.">
-    <meta property="og:site_name" content="Trackrecord.info">
-    <meta property="og:locale" content="en_US">
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Trackrecord.info • Verify public predictions">
-    <meta name="twitter:description" content="Systematically compare public predictions against real-world outcomes. Transparent accuracy metrics for public figures and major events.">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap');
-        body, h1, h2, h3, h4, h5, h6, a, button, input, p, span, div {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-        }
-        .honeypot {
-            position: absolute;
-            left: -9999px;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-        }
-        .form-submitting button {
-            opacity: 0.8;
-            cursor: not-allowed;
-        }
-    </style>
-
-	<!-- Google tag (gtag.js) -->
-	<script async src="https://www.googletagmanager.com/gtag/js?id=G-9WXVR9NY9S"></script>
-	<script>
-	  window.dataLayer = window.dataLayer || [];
-	  function gtag(){dataLayer.push(arguments);}
-	  gtag('js', new Date());
-
-	  gtag('config', 'G-9WXVR9NY9S');
-	</script>
-
-    <!-- Privacy-respecting analytics (Plausible) — custom-events snippet, same family as profiles/details -->
-    <script async src="https://plausible.io/js/pa-MQu87Y2WzO-sB_YzB2L-N.js"></script>
-    <script>
-      window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
-      plausible.init()
-    </script>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trackrecord.info • Verify executive guidance against reported results</title>
+  <meta name="description" content="People-first corporate guidance tracker comparing official financial ranges issued by named executives against reported outcomes from primary filings.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://trackrecord.info/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://trackrecord.info/">
+  <meta property="og:title" content="Trackrecord.info • Verify executive guidance against reported results">
+  <meta property="og:description" content="People-first corporate guidance tracker comparing official financial ranges issued by named executives against reported outcomes from primary filings.">
+  <meta property="og:site_name" content="Trackrecord.info">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Trackrecord.info • Verify executive guidance against reported results">
+  <meta name="twitter:description" content="People-first corporate guidance tracker comparing official financial ranges issued by named executives against reported outcomes from primary filings.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    html, body { overflow-x: hidden; width: 100%; max-width: 100%; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap');
+    body, h1, h2, h3, h4, h5, h6, a, button, input, p, span, div, td, th, li {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    html, body {
+      overflow-x: hidden;
+      width: 100%;
+      max-width: 100%;
+    }
+    .honeypot {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
   </style>
+  <script async src="https://plausible.io/js/pa-MQu87Y2WzO-sB_YzB2L-N.js"></script>
+  <script>
+    window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+    plausible.init()
+  </script>
+
 </head>
-<body class="bg-white text-slate-900 overflow-x-hidden max-w-full">
-
-    <!-- Temporary focus banner -->
-    <div id="temporary-banner" role="status" aria-live="polite" class="bg-amber-50">
-        <div class="max-w-5xl mx-auto px-6 py-3 flex items-center justify-between text-sm">
-            <div class="flex items-center gap-x-3 text-amber-800">
-                <i class="fa-solid fa-info-circle text-amber-500"></i>
-                <div>
-                    Temporary focus on prominent voices making FIFA World Cup 2026 predictions.
-                    Full methodology and reversion plan documented in
-                    <a href="https://github.com/TittaDiGirolamo/trackrecord.info/blob/main/METHODOLOGY.md" class="underline hover:text-amber-900">METHODOLOGY.md</a>.
-                    Re-evaluation: 2026-08-01.
-                </div>
-            </div>
-            <button onclick="dismissTemporaryBanner()" aria-label="Close banner" class="text-amber-600 hover:text-amber-800 text-2xl leading-none px-2 flex-shrink-0">×</button>
+<body class="bg-white text-slate-900 font-normal overflow-x-hidden max-w-full">
+  <nav id="main-nav" class="bg-white sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <div class="flex items-center gap-x-2.5">
+          <div class="w-7 h-7 bg-slate-900 rounded-lg flex items-center justify-center flex-shrink-0">
+            <span class="text-white text-sm font-normal tracking-tight">T</span>
+          </div>
+          <a href="/" class="text-lg font-normal tracking-tight text-slate-900">Trackrecord.info</a>
         </div>
-    </div>
-
-    <!-- Success banner -->
-    <div id="success-banner" role="status" aria-live="polite" class="hidden fixed top-0 left-0 right-0 z-[9999] bg-emerald-50">
-        <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-x-3">
-                <div class="text-emerald-600 text-2xl">✓</div>
-                <div>
-                    <span class="font-medium text-emerald-800">Thank you!</span>
-                    <span class="text-emerald-700"> You're now on the list. We'll keep you updated.</span>
-                </div>
-            </div>
-            <button onclick="hideSuccessBanner()" aria-label="Close success message" class="text-emerald-600 hover:text-emerald-800 text-3xl leading-none px-3 py-1">×</button>
+        <div class="hidden md:flex items-center gap-x-8">
+          <a href="/" class="font-normal text-slate-900">People</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Methodology</a><a href="/archive/wc2026/" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Archive</a>
         </div>
-    </div>
-
-    <!-- Navigation – regular weight logo and links, minimal separation -->
-    <nav id="main-nav" class="bg-white sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="flex items-center justify-between h-16 md:h-20">
-                <div class="flex items-center gap-x-2.5">
-                    <div class="w-7 h-7 bg-slate-900 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <span class="text-white text-sm font-normal tracking-tight">T</span>
-                    </div>
-                    <a href="index.html" class="font-normal text-slate-900">Trackrecord.info</a>
-                </div>
-
-                <div class="hidden md:flex items-center gap-x-8">
-                    <a href="forecasters.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Forecasters</a>
-                    <a href="predictions.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Predictions</a>
-                    <a href="https://github.com/TittaDiGirolamo/trackrecord.info/blob/main/METHODOLOGY.md" target="_blank" rel="noopener noreferrer" class="font-normal text-slate-600 hover:text-slate-900 transition-colors inline-flex items-center gap-1">Methodology <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-70"></i></a>
-                </div>
-
-                <div class="flex items-center gap-x-3">
-                    <a href="https://x.com/titta_girolamo" class="hidden sm:flex items-center gap-x-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">
-                        <i class="fa-brands fa-x-twitter"></i>
-                        <span>Follow</span>
-                    </a>
-                    <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-700 hover:text-slate-900 focus:outline-none" aria-label="Toggle menu" aria-expanded="false">
-                        <i class="fa-solid fa-bars text-2xl"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div id="mobile-menu" class="hidden md:hidden py-4">
-                <div class="flex flex-col gap-y-4">
-                    <a href="forecasters.html" class="font-normal text-slate-600 hover:text-slate-900 px-2 py-1">Forecasters</a>
-                    <a href="predictions.html" class="font-normal text-slate-600 hover:text-slate-900 px-2 py-1">Predictions</a>
-                    <a href="https://github.com/TittaDiGirolamo/trackrecord.info/blob/main/METHODOLOGY.md" target="_blank" rel="noopener noreferrer" class="font-normal text-slate-600 hover:text-slate-900 px-2 py-1 inline-flex items-center gap-1">Methodology <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-70"></i></a>
-                    <div class="pt-4 flex flex-col gap-y-3">
-                        <a href="https://x.com/titta_girolamo" class="flex items-center gap-x-2 px-2 py-1 text-slate-700 hover:text-slate-900">
-                            <i class="fa-brands fa-x-twitter"></i> Follow on X
-                        </a>
-                    </div>
-                </div>
-            </div>
+        <div class="flex items-center gap-x-3">
+          <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="hidden sm:flex items-center gap-x-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">
+            <i class="fa-brands fa-x-twitter"></i>
+            <span>Follow</span>
+          </a>
+          <button id="mobile-menu-btn" type="button" class="md:hidden p-2 text-slate-700 hover:text-slate-900 focus:outline-none" aria-label="Toggle menu" aria-expanded="false">
+            <i class="fa-solid fa-bars text-2xl"></i>
+          </button>
         </div>
-    </nav>
-
-    <!-- Hero -->
-    <div class="bg-slate-100"><div class="max-w-5xl mx-auto px-6 pt-16 pb-12">
-        <div class="max-w-3xl">
-            <div class="inline-flex items-center gap-x-2 px-3 py-1 bg-white rounded-full text-xs font-normal mb-6">
-                <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
-                <span class="text-slate-600">v0.9</span>
-            </div>
-            <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight mb-6 text-slate-900">
-                Verify public predictions against real-world outcomes
-            </h1>
-            <p class="max-w-lg text-lg text-slate-600 leading-relaxed mb-8">
-                Trackrecord.info aims to systematically compare public predictions against actual outcomes and publishes transparent accuracy metrics that reveal who truly gets it right over time.
-            </p>
-
-            <div class="relative max-w-xl" id="hero-search-wrapper">
-                <i class="fa-solid fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
-                <input type="text"
-                       id="hero-prediction-search"
-                       placeholder="Search a public figure… e.g. Sutton, Marcotti, Richards"
-                       class="w-full pl-14 pr-5 py-4 rounded-3xl text-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
-                       autocomplete="off"
-                       aria-label="Search public figures and predictors"
-                       aria-describedby="hero-search-help">
-                <div id="hero-search-suggestions" class="hidden absolute z-50 mt-2 w-full bg-white shadow-xl max-h-80 overflow-auto text-sm rounded-2xl">
-                </div>
-            </div>
-            <p id="hero-search-help" class="mt-3 text-sm text-slate-500">
-                Type a name to see matching tracked public figures. Select a suggestion or press Enter.
-            </p>
+      </div>
+      <div id="mobile-menu" class="hidden md:hidden py-4">
+        <div class="flex flex-col gap-y-4">
+          <a href="/" class="font-normal text-slate-900 px-2 py-1">People</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors px-2 py-1">Methodology</a><a href="/archive/wc2026/" class="font-normal text-slate-600 hover:text-slate-900 transition-colors px-2 py-1">Archive</a>
+          <div class="pt-2 flex flex-col gap-y-3">
+            <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="flex items-center gap-x-2 px-2 py-1 text-slate-700 hover:text-slate-900">
+              <i class="fa-brands fa-x-twitter"></i> Follow on X
+            </a>
+          </div>
         </div>
-    </div>
-    </div>
-
-    <!-- Scorecards -->
-    <!-- HOMEPAGE_SCORECARDS_START -->
-<div class="max-w-7xl mx-auto px-6 py-12 overflow-x-hidden">
-    <div class="mb-8">
-        <div class="text-sm font-normal text-emerald-600 mb-2">Live rankings</div>
-        <h2 class="text-2xl md:text-3xl font-medium tracking-tight mb-6 text-slate-900">Top 3 Forecasters</h2>
-        <p class="mt-2 text-slate-600">Based on all resolved predictions (minimum 2). Higher Brier Index is better.</p>
-        <p class="mt-1 text-xs text-slate-400">As of 2026-08-31 · Pure mean Brier backend</p>
-    </div>
-    <div class="w-full max-w-full overflow-x-auto overscroll-x-contain pb-4 snap-x snap-mandatory md:overflow-visible md:pb-0">
-      <div class="flex gap-6 md:grid md:grid-cols-3">
-        
-        <a href="forecasters/connor-o-halloran.html" class="block bg-slate-100 rounded-3xl p-8 min-w-[280px] snap-center flex-shrink-0 md:min-w-0 hover:bg-slate-50 transition-colors" onclick="if(window.plausible){plausible('figure_selected',{props:{figure_id:'connor-o-halloran'}})}">
-            <div class="flex items-center gap-x-4 mb-6">
-                <div class="w-12 h-12 bg-teal-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl">CO</div>
-                <div>
-                    <div class="font-medium text-xl text-slate-900">Connor O'Halloran</div>
-                    <div class="text-sm text-slate-500">Public Forecaster</div>
-                </div>
-            </div>
-            <div>
-                <div class="text-sm text-slate-500">Brier Index</div>
-                <div class="flex items-baseline gap-x-1">
-                    <span class="text-6xl font-medium text-slate-900">83.5</span>
-                    <span class="text-xl font-normal text-slate-900">/100</span>
-                </div>
-                <div class="text-sm text-emerald-600 mt-1">As of 2026-08-31 · n = 2</div>
-            </div>
-        </a>
-        <a href="forecasters/wayne-rooney.html" class="block bg-slate-100 rounded-3xl p-8 min-w-[280px] snap-center flex-shrink-0 md:min-w-0 hover:bg-slate-50 transition-colors" onclick="if(window.plausible){plausible('figure_selected',{props:{figure_id:'wayne-rooney'}})}">
-            <div class="flex items-center gap-x-4 mb-6">
-                <div class="w-12 h-12 bg-cyan-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl">WR</div>
-                <div>
-                    <div class="font-medium text-xl text-slate-900">Wayne Rooney</div>
-                    <div class="text-sm text-slate-500">Public Forecaster</div>
-                </div>
-            </div>
-            <div>
-                <div class="text-sm text-slate-500">Brier Index</div>
-                <div class="flex items-baseline gap-x-1">
-                    <span class="text-6xl font-medium text-slate-900">82.0</span>
-                    <span class="text-xl font-normal text-slate-900">/100</span>
-                </div>
-                <div class="text-sm text-emerald-600 mt-1">As of 2026-08-31 · n = 2</div>
-            </div>
-        </a>
-        <a href="forecasters/tom-hamilton.html" class="block bg-slate-100 rounded-3xl p-8 min-w-[280px] snap-center flex-shrink-0 md:min-w-0 hover:bg-slate-50 transition-colors" onclick="if(window.plausible){plausible('figure_selected',{props:{figure_id:'tom-hamilton'}})}">
-            <div class="flex items-center gap-x-4 mb-6">
-                <div class="w-12 h-12 bg-amber-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl">TH</div>
-                <div>
-                    <div class="font-medium text-xl text-slate-900">Tom Hamilton</div>
-                    <div class="text-sm text-slate-500">Public Forecaster</div>
-                </div>
-            </div>
-            <div>
-                <div class="text-sm text-slate-500">Brier Index</div>
-                <div class="flex items-baseline gap-x-1">
-                    <span class="text-6xl font-medium text-slate-900">81.0</span>
-                    <span class="text-xl font-normal text-slate-900">/100</span>
-                </div>
-                <div class="text-sm text-emerald-600 mt-1">As of 2026-08-31 · n = 2</div>
-            </div>
-        </a>
       </div>
     </div>
-</div>
-<!-- HOMEPAGE_SCORECARDS_END -->
+  </nav>
 
-    <!-- Recent and notable claims – status-tinted cards, CTA grey -->
-    <div class="bg-white">
-        <div class="max-w-7xl mx-auto px-6 py-14">
-            <div class="mb-8">
-                <div class="text-sm font-normal text-emerald-600 mb-2">High-visibility predictions</div>
-                <h2 class="text-2xl md:text-3xl font-medium tracking-tight mb-6 text-slate-900">Notable claims</h2>
-                <p class="mt-2 text-slate-600 max-w-2xl">Concrete tracked predictions drawn from the public record. Status is determined solely by primary evidence against pre-defined resolution criteria.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-                <!-- True → green -->
-                <a href="predictions/pred-2026-06-10-richards-spain-winner.html" class="block bg-emerald-50 hover:opacity-90 rounded-2xl p-6 transition-opacity">
-                    <div class="flex items-start justify-between gap-4 mb-3">
-                        <div class="text-sm font-normal text-slate-500">Micah Richards</div>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">True</span>
-                    </div>
-                    <p class="text-slate-900 font-normal leading-snug mb-3">
-                        “Spain will win the 2026 FIFA World Cup.”
-                    </p>
-                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-emerald-700">
-                        <span>Published: June 2026 · Resolved: July 2026</span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200/80 text-slate-700">Winner</span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200/80 text-slate-700">Spain</span>
-                    </div>
-                </a>
-
-                <!-- True → green -->
-                <a href="predictions/pred-2026-06-10-sutton-argentina-group.html" class="block bg-emerald-50 hover:opacity-90 rounded-2xl p-6 transition-opacity">
-                    <div class="flex items-start justify-between gap-4 mb-3">
-                        <div class="text-sm font-normal text-slate-500">Chris Sutton</div>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">True</span>
-                    </div>
-                    <p class="text-slate-900 font-normal leading-snug mb-3">
-                        “Argentina finishes first in its group at the 2026 FIFA World Cup.”
-                    </p>
-                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-emerald-700">
-                        <span>Published: June 2026 · Resolved: July 2026</span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200/80 text-slate-700">Group J</span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200/80 text-slate-700">Argentina</span>
-                    </div>
-                </a>
-
-                <!-- False → red -->
-                <a href="predictions/pred-2026-06-04-klement-portugal-england-sf.html" class="block bg-rose-50 hover:opacity-90 rounded-2xl p-6 transition-opacity">
-                    <div class="flex items-start justify-between gap-4 mb-3">
-                        <div class="text-sm font-normal text-slate-500">Joachim Klement</div>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">False</span>
-                    </div>
-                    <p class="text-slate-900 font-normal leading-snug mb-3">
-                        “Portugal defeats England in the semifinals of the 2026 FIFA World Cup.”
-                    </p>
-                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-rose-800">
-                        <span>Published: June 2026 · Resolved: July 2026</span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200/80 text-slate-700">Semifinals</span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200/80 text-slate-700">Portugal</span>
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200/80 text-slate-700">England</span>
-                    </div>
-                </a>
-
-                <!-- CTA → grey (not status-coloured) -->
-                <a href="predictions.html" class="block bg-slate-100 hover:bg-slate-200 rounded-2xl p-6 transition-colors flex flex-col justify-center">
-                    <div class="text-slate-800 font-medium mb-1">View the full public record</div>
-                    <p class="text-sm text-slate-600">All tracked predictions, resolution criteria, primary evidence and scores are available on the predictions page.</p>
-                    <div class="mt-3 text-sm font-normal text-slate-700">Open predictions →</div>
-                </a>
-
-            </div>
-            <p class="mt-6 text-xs text-slate-400">
-                Data source: predictions_v2.jsonl and resolved_details.jsonl (last major resolution batch 2026-07-21).
-            </p>
-        </div>
-    </div>
-
-    <!-- Process -->
-    <div class="max-w-5xl mx-auto px-6 py-16">
-        <div class="max-w-3xl">
-            <div class="text-sm font-normal text-emerald-600 mb-4">How it works</div>
-            <h2 class="text-2xl md:text-3xl font-medium tracking-tight mb-6 text-slate-900">Transparent process</h2>
-
-            <!-- Tabs -->
-            <div class="flex gap-3 mb-8">
-                <button id="tab-logging" class="inline-flex items-center px-4 py-2 rounded-full text-sm font-normal bg-slate-100 text-slate-800 transition-colors">
-                    Logging
-                </button>
-                <button id="tab-resolving" class="inline-flex items-center px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">
-                    Resolving
-                </button>
-            </div>
-
-            <!-- Panel: Logging -->
-            <div id="panel-logging" class="grid gap-4">
-                <div class="rounded-3xl p-6">
-                    <div class="flex items-start gap-x-4">
-                        <div class="flex-shrink-0 w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-medium text-xl tabular-nums">1</div>
-                        <div class="flex-1">
-                            <div class="font-medium text-lg text-slate-900">Prediction is logged</div>
-                            <div class="text-sm text-slate-600 mt-1">A public prediction is recorded with its source, timestamp and resolution criteria. It enters the dataset as pending.</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="rounded-3xl p-6">
-                    <div class="flex items-start gap-x-4">
-                        <div class="flex-shrink-0 w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-medium text-xl tabular-nums">2</div>
-                        <div class="flex-1">
-                            <div class="font-medium text-lg text-slate-900">Human review</div>
-                            <div class="text-sm text-slate-600 mt-1">A human checks that the prediction is unambiguous, has a clear time horizon and can be resolved against primary evidence.</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="rounded-3xl p-6">
-                    <div class="flex items-start gap-x-4">
-                        <div class="flex-shrink-0 w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-medium text-xl tabular-nums">3</div>
-                        <div class="flex-1">
-                            <div class="font-medium text-lg text-slate-900">Published</div>
-                            <div class="text-sm text-slate-600 mt-1">The prediction becomes part of the permanent public record and is visible on the site while it awaits resolution.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Panel: Resolving (hidden by default) -->
-            <div id="panel-resolving" class="grid gap-4 hidden">
-                <div class="rounded-3xl p-6">
-                    <div class="flex items-start gap-x-4">
-                        <div class="flex-shrink-0 w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-medium text-xl tabular-nums">1</div>
-                        <div class="flex-1">
-                            <div class="font-medium text-lg text-slate-900">Actual result</div>
-                            <div class="text-sm text-slate-600 mt-1">When the time horizon is reached, the real-world outcome is established from primary or official sources.</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="rounded-3xl p-6">
-                    <div class="flex items-start gap-x-4">
-                        <div class="flex-shrink-0 w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-medium text-xl tabular-nums">2</div>
-                        <div class="flex-1">
-                            <div class="font-medium text-lg text-slate-900">Human review</div>
-                            <div class="text-sm text-slate-600 mt-1">A human verifies the outcome against the original resolution criteria and records the rationale.</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="rounded-3xl p-6">
-                    <div class="flex items-start gap-x-4">
-                        <div class="flex-shrink-0 w-12 h-12 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center font-medium text-xl tabular-nums">3</div>
-                        <div class="flex-1">
-                            <div class="font-medium text-lg text-slate-900">Published</div>
-                            <div class="text-sm text-slate-600 mt-1">The resolved prediction and its score become permanent public record. Forecaster metrics update automatically.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <p class="mt-6 text-sm text-slate-500">
-                Full details in
-                <a href="https://github.com/TittaDiGirolamo/trackrecord.info/blob/main/METHODOLOGY.md" class="underline hover:text-emerald-600">METHODOLOGY.md</a>.
-                Everything is designed for transparency and repeatability.
-            </p>
-        </div>
-    </div>
-
-    <script>
-      (function () {
-        const tabLogging = document.getElementById('tab-logging');
-        const tabResolving = document.getElementById('tab-resolving');
-        const panelLogging = document.getElementById('panel-logging');
-        const panelResolving = document.getElementById('panel-resolving');
-
-        function activate(activeTab, activePanel) {
-          // Reset both tabs
-          tabLogging.className = 'inline-flex items-center px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors';
-          tabResolving.className = 'inline-flex items-center px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors';
-          // Activate chosen tab (soft grey background)
-          activeTab.className = 'inline-flex items-center px-4 py-2 rounded-full text-sm font-normal bg-slate-100 text-slate-800 transition-colors';
-          // Show the right panel
-          panelLogging.classList.add('hidden');
-          panelResolving.classList.add('hidden');
-          activePanel.classList.remove('hidden');
-        }
-
-        tabLogging.addEventListener('click', function () { activate(tabLogging, panelLogging); });
-        tabResolving.addEventListener('click', function () { activate(tabResolving, panelResolving); });
-      })();
-    </script>
-
-    <!-- Stay updated – softer button -->
+  <main>
     <div class="bg-slate-100">
-        <div class="max-w-5xl mx-auto px-6 py-16">
-            <div class="max-w-2xl mb-8">
-                <div class="text-sm font-normal text-emerald-600 mb-4">The mission</div>
-                <h2 class="text-2xl md:text-3xl font-medium mb-4 text-slate-900">Most public predictions disappear without accountability</h2>
-                <p class="text-slate-600 text-lg max-w-xl">Trackrecord.info aims to create a permanent, transparent record so that everyone can see who gets it right over time. Follow along for updates and new forecasters.</p>
-            </div>
-            <div class="max-w-md">
-                <form id="stay-updated-form" class="space-y-4">
-                    <div>
-                        <label for="stay-name" class="block text-sm font-normal text-slate-700 mb-1.5">Your name</label>
-                        <input type="text" id="stay-name" name="name" required
-                               class="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-400 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors">
-                    </div>
-                    <div>
-                        <label for="stay-email" class="block text-sm font-normal text-slate-700 mb-1.5">Email address</label>
-                        <input type="email" id="stay-email" name="email" required
-                               class="w-full px-4 py-3 bg-white text-slate-900 placeholder-slate-400 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors">
-                    </div>
-                    <div class="honeypot">
-                        <label for="website2">Website</label>
-                        <input type="text" id="website2" name="website" tabindex="-1" autocomplete="off">
-                    </div>
-                    <button type="submit" id="stay-submit-btn"
-                            class="w-full px-4 py-3 bg-slate-500 hover:bg-slate-400 text-white font-normal rounded-2xl transition-all text-sm active:scale-[0.985] flex items-center justify-center gap-x-2">
-                        <span id="stay-btn-text">Signal my interest</span>
-                    </button>
-                    <p class="text-xs text-slate-500 text-center">We’ll only email you when we have meaningful updates.</p>
-                </form>
-            </div>
+      <div class="max-w-5xl mx-auto px-6 pt-16 pb-12">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-x-2 whitespace-nowrap px-3 py-1 bg-white rounded-full text-xs font-normal text-slate-600 mb-6">
+            <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+            <span>v1.0 · People-first corporate guidance</span>
+          </div>
+          <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight mb-6 text-slate-900">
+            Verify executive guidance against reported results
+          </h1>
+          <p class="max-w-xl text-lg font-normal text-slate-600 leading-relaxed mb-8">
+            Trackrecord.info logs official financial guidance issued by named executives and compares every forecast against reported outcomes from primary filings — showing whether results landed within, above, or below management's stated range.
+          </p>
+          <div class="relative max-w-xl mb-3" id="hero-search-wrapper">
+            <i class="fa-solid fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true"></i>
+            <input type="search" id="hero-search" placeholder="Search an executive… e.g. Huang, Kress, ASML" class="w-full pl-14 pr-5 py-4 rounded-3xl text-lg font-normal text-slate-900 placeholder-slate-400 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" autocomplete="off" aria-label="Search executives by name, company, role or metric" aria-describedby="hero-search-help">
+          </div>
+          <p id="hero-search-help" class="mb-8 text-sm font-normal text-slate-500">Type a name, company, role or metric to filter the tracked executives below.</p>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a href="/methodology.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors">Read methodology →</a>
+            <span id="site-totals" class="text-sm tabular-nums text-slate-500">
+              5 executives · 55 unique records (46 resolved, 9 pending)
+            </span>
+          </div>
         </div>
+      </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="bg-white">
-        <div class="max-w-5xl mx-auto px-6 py-12 text-sm">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-y-6">
-                <div class="text-slate-500">
-                    © 2026 Trackrecord.info. Built in public.
-                </div>
-                <div class="flex items-center gap-x-6 text-slate-500 text-xs">
-                    <a href="https://github.com/TittaDiGirolamo/trackrecord.info/blob/main/METHODOLOGY.md" class="hover:text-slate-900">Methodology</a>
-                    <a href="https://github.com/TittaDiGirolamo/trackrecord.info" class="hover:text-slate-900">GitHub</a>
-                    <a href="https://x.com/titta_girolamo" class="hover:text-slate-900">X</a>
-                </div>
-                <div class="text-xs text-slate-400">
-                    Early public preview • Data as of 2026-07-22
-                </div>
-            </div>
+    <div class="max-w-7xl mx-auto px-6 py-12">
+      <div class="flex flex-wrap items-end justify-between gap-6 mb-8">
+        <div>
+          <div class="text-sm font-normal text-emerald-600 mb-2">Tracked executives</div>
+          <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">People</h2>
+          <p class="mt-2 text-slate-600 font-normal">Headline counts show first-guidance ranged outcomes only. Select an executive to inspect every filing and revision.</p>
         </div>
-    </footer>
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by company">
+          <button type="button" data-filter="all" class="company-filter-btn inline-flex items-center whitespace-nowrap shrink-0 px-4 py-2 rounded-full text-sm font-normal bg-slate-100 text-slate-900 transition-colors">All companies</button><button type="button" data-filter="nvidia" class="company-filter-btn inline-flex items-center whitespace-nowrap shrink-0 px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">NVIDIA</button><button type="button" data-filter="asml" class="company-filter-btn inline-flex items-center whitespace-nowrap shrink-0 px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">ASML</button>
+        </div>
+      </div>
 
-    <script>
-        function initializeMobileMenu() {
-            const mobileBtn = document.getElementById('mobile-menu-btn');
-            const mobileMenu = document.getElementById('mobile-menu');
-            if (mobileBtn && mobileMenu) {
-                mobileBtn.addEventListener('click', () => {
-                    const isHidden = mobileMenu.classList.contains('hidden');
-                    mobileMenu.classList.toggle('hidden');
-                    mobileBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
-                    const icon = mobileBtn.querySelector('i');
-                    if (icon) {
-                        icon.classList.toggle('fa-bars');
-                        icon.classList.toggle('fa-xmark');
-                    }
-                });
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="people-grid">
+        <a href="/people/colette-kress.html" data-companies="nvidia" data-search="colette kress interim ceo, evp &amp; cfo nvidia nvidia revenue gaap gross margin non-gaap gross margin nvidia" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
+          <div class="space-y-6">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-x-4 min-w-0">
+                <div class="w-12 h-12 bg-cyan-700 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">CK</div>
+                <div class="min-w-0">
+                  <div class="font-medium text-xl text-slate-900 truncate">Colette Kress</div>
+                  <div class="text-sm font-normal text-slate-500 truncate">Interim CEO, EVP &amp; CFO</div>
+                </div>
+              </div>
+              <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">NVIDIA</span>
+            </div>
+
+            <div>
+              <div class="text-xs font-normal text-slate-500 mb-1">First-guidance ranged outcomes</div>
+              <div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900">10/24</span><span class="text-sm font-normal text-slate-600">within range</span></div>
+              <div class="mt-3"><div class="h-2 rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true"><div class="bg-emerald-600 h-full" style="width: 41.67%;"></div><div class="bg-slate-300 h-full" style="width: 50.0%;"></div><div class="bg-rose-600 h-full" style="width: 8.33%;"></div></div></div>
+              <div class="text-xs tabular-nums text-slate-500 mt-1.5">12 above · 2 below · 3 pending</div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Revenue</span><span class="tabular-nums text-slate-800">0/8 · med +4.84%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">GAAP gross margin</span><span class="tabular-nums text-slate-800">5/8 · med +10 bps</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Non-GAAP gross margin</span><span class="tabular-nums text-slate-800">5/8 · med +5 bps</span></div>
+            </div>
+          </div>
+
+          <div class="text-xs tabular-nums text-slate-400">
+            27 first-guidance records · View profile →
+          </div>
+        </a>        <a href="/people/jensen-huang.html" data-companies="nvidia" data-search="jensen huang founder &amp; ceo (through q3 fy27 guidance) nvidia nvidia revenue gaap gross margin non-gaap gross margin nvidia" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
+          <div class="space-y-6">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-x-4 min-w-0">
+                <div class="w-12 h-12 bg-violet-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">JH</div>
+                <div class="min-w-0">
+                  <div class="font-medium text-xl text-slate-900 truncate">Jensen Huang</div>
+                  <div class="text-sm font-normal text-slate-500 truncate">Founder &amp; CEO (through Q3 FY27 guidance)</div>
+                </div>
+              </div>
+              <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">NVIDIA</span>
+            </div>
+
+            <div>
+              <div class="text-xs font-normal text-slate-500 mb-1">First-guidance ranged outcomes</div>
+              <div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900">10/24</span><span class="text-sm font-normal text-slate-600">within range</span></div>
+              <div class="mt-3"><div class="h-2 rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true"><div class="bg-emerald-600 h-full" style="width: 41.67%;"></div><div class="bg-slate-300 h-full" style="width: 50.0%;"></div><div class="bg-rose-600 h-full" style="width: 8.33%;"></div></div></div>
+              <div class="text-xs tabular-nums text-slate-500 mt-1.5">12 above · 2 below</div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Revenue</span><span class="tabular-nums text-slate-800">0/8 · med +4.84%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">GAAP gross margin</span><span class="tabular-nums text-slate-800">5/8 · med +10 bps</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Non-GAAP gross margin</span><span class="tabular-nums text-slate-800">5/8 · med +5 bps</span></div>
+            </div>
+          </div>
+
+          <div class="text-xs tabular-nums text-slate-400">
+            24 first-guidance records · View profile →
+          </div>
+        </a>        <a href="/people/roger-dassen.html" data-companies="asml" data-search="roger dassen evp &amp; cfo asml asml total net sales (us gaap) gross margin (us gaap) asml" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
+          <div class="space-y-6">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-x-4 min-w-0">
+                <div class="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">RD</div>
+                <div class="min-w-0">
+                  <div class="font-medium text-xl text-slate-900 truncate">Roger Dassen</div>
+                  <div class="text-sm font-normal text-slate-500 truncate">EVP &amp; CFO</div>
+                </div>
+              </div>
+              <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">ASML</span>
+            </div>
+
+            <div>
+              <div class="text-xs font-normal text-slate-500 mb-1">First-guidance ranged outcomes</div>
+              <div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900">11/18</span><span class="text-sm font-normal text-slate-600">within range</span></div>
+              <div class="mt-3"><div class="h-2 rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true"><div class="bg-emerald-600 h-full" style="width: 61.11%;"></div><div class="bg-slate-300 h-full" style="width: 38.89%;"></div></div></div>
+              <div class="text-xs tabular-nums text-slate-500 mt-1.5">7 above · 0 below · 4 pending · 1 unscored</div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Total net sales (US GAAP)</span><span class="tabular-nums text-slate-800">7/9 · med +2.29%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Gross margin (US GAAP)</span><span class="tabular-nums text-slate-800">4/9 · med +150 bps</span></div>
+            </div>
+          </div>
+
+          <div class="text-xs tabular-nums text-slate-400">
+            23 first-guidance records · 5 revision(s) · View profile →
+          </div>
+        </a>        <a href="/people/christophe-fouquet.html" data-companies="asml" data-search="christophe fouquet president &amp; ceo asml asml total net sales (us gaap) gross margin (us gaap) asml" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
+          <div class="space-y-6">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-x-4 min-w-0">
+                <div class="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">CF</div>
+                <div class="min-w-0">
+                  <div class="font-medium text-xl text-slate-900 truncate">Christophe Fouquet</div>
+                  <div class="text-sm font-normal text-slate-500 truncate">President &amp; CEO</div>
+                </div>
+              </div>
+              <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">ASML</span>
+            </div>
+
+            <div>
+              <div class="text-xs font-normal text-slate-500 mb-1">First-guidance ranged outcomes</div>
+              <div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900">11/18</span><span class="text-sm font-normal text-slate-600">within range</span></div>
+              <div class="mt-3"><div class="h-2 rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true"><div class="bg-emerald-600 h-full" style="width: 61.11%;"></div><div class="bg-slate-300 h-full" style="width: 38.89%;"></div></div></div>
+              <div class="text-xs tabular-nums text-slate-500 mt-1.5">7 above · 0 below · 4 pending</div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Total net sales (US GAAP)</span><span class="tabular-nums text-slate-800">7/9 · med +2.29%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Gross margin (US GAAP)</span><span class="tabular-nums text-slate-800">4/9 · med +150 bps</span></div>
+            </div>
+          </div>
+
+          <div class="text-xs tabular-nums text-slate-400">
+            22 first-guidance records · 5 revision(s) · View profile →
+          </div>
+        </a>        <a href="/people/peter-wennink.html" data-companies="asml" data-search="peter wennink former president &amp; ceo (until april 2024) asml asml asml" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
+          <div class="space-y-6">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-x-4 min-w-0">
+                <div class="w-12 h-12 bg-fuchsia-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">PW</div>
+                <div class="min-w-0">
+                  <div class="font-medium text-xl text-slate-900 truncate">Peter Wennink</div>
+                  <div class="text-sm font-normal text-slate-500 truncate">Former President &amp; CEO (until April 2024)</div>
+                </div>
+              </div>
+              <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">ASML</span>
+            </div>
+
+            <div>
+              <div class="text-xs font-normal text-slate-500 mb-1">First-guidance ranged outcomes</div>
+              <div class="text-xl font-medium text-slate-700">No ranged outcomes yet</div>
+              <div class="mt-3"><div class="h-2 rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true"></div></div>
+              <div class="text-xs tabular-nums text-slate-500 mt-1.5">1 unscored</div>
+            </div>
+
+            <div class="space-y-1.5">
+              <p class="text-sm font-normal text-slate-500">Qualitative and revision records listed on profile.</p>
+            </div>
+          </div>
+
+          <div class="text-xs tabular-nums text-slate-400">
+            1 first-guidance records · View profile →
+          </div>
+        </a>
+      </div>
+      <div id="cap-toggle-wrap" class="mt-8 hidden">
+        <button type="button" id="cap-toggle" class="whitespace-nowrap bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full px-5 py-2.5 text-sm font-normal transition-colors" aria-expanded="false">Show all 5 executives</button>
+      </div>
+      <p id="search-empty" class="hidden mt-6 text-slate-600 font-normal">No tracked executives match your search. <button type="button" id="search-reset" class="text-emerald-700 hover:text-emerald-800 transition-colors">Clear search</button></p>
+
+      <p class="mt-8 text-xs text-slate-400">
+        Headline profile counts reflect first-guidance ranged outcomes only; revised guidance is shown alongside on each profile. Site and company totals deduplicate shared Company Outlook records by record ID so no quarter is counted twice.
+      </p>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-12" id="latest-statements" data-stmt-root>
+      <div class="mb-6">
+        <div class="text-sm font-normal text-emerald-600 mb-2">Latest statements</div>
+        <h2 class="text-2xl md:text-3xl font-normal tracking-tight text-slate-900">Recently scored guidance</h2>
+      </div>
+      <div id="stmt-filter" class="space-y-3 mb-4">
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-dim="company" data-val="NVIDIA" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">NVIDIA</button><button type="button" data-dim="company" data-val="ASML" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">ASML</button><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="outcome" data-val="Within range" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Within range</button><button type="button" data-dim="outcome" data-val="Above range" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Above range</button><button type="button" data-dim="outcome" data-val="Below range" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Below range</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">2026</button><button type="button" data-dim="year" data-val="2025" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">2025</button>
+          <button type="button" id="stmt-extra-toggle" data-label="People, roles &amp; quarters" class="inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-emerald-700 hover:text-emerald-800 transition-colors" aria-expanded="false">+ People, roles &amp; quarters</button>
+          <button type="button" id="stmt-clear" class="hidden inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-slate-600 hover:text-slate-900 transition-colors">Clear filters</button>
+        </div>
+        <div id="stmt-extra" class="hidden flex flex-wrap gap-1.5">
+          <button type="button" data-dim="people" data-val="Christophe Fouquet" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Christophe Fouquet</button><button type="button" data-dim="people" data-val="Colette Kress" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Colette Kress</button><button type="button" data-dim="people" data-val="Jensen Huang" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Jensen Huang</button><button type="button" data-dim="people" data-val="Roger Dassen" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Roger Dassen</button><button type="button" data-dim="roles" data-val="CEO" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">CEO</button><button type="button" data-dim="roles" data-val="CFO" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">CFO</button><button type="button" data-dim="quarter" data-val="Q1" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Q1</button><button type="button" data-dim="quarter" data-val="Q2" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Q2</button><button type="button" data-dim="quarter" data-val="Q3" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Q3</button><button type="button" data-dim="quarter" data-val="Q4" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Q4</button><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">FY</button><button type="button" data-dim="year" data-val="2024" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">2024</button>
+        </div>
+      </div>
+      <p id="stmt-note" class="mb-6 text-xs text-slate-400">Showing 3 varied highlights of 42 scored statements — tap any topic pill to filter</p>
+      <div id="stmt-grid" class="grid md:grid-cols-3 gap-6">
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-nvda-fy27-q3-gaap-gm.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">NVIDIA Q3 FY27 · GAAP gross margin</a></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="company" data-val="NVIDIA" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">NVIDIA</button><button type="button" data-dim="people" data-val="Colette Kress" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Colette Kress</button><button type="button" data-dim="people" data-val="Jensen Huang" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Jensen Huang</button><button type="button" data-dim="roles" data-val="CFO" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">CFO</button><button type="button" data-dim="roles" data-val="CEO" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">CEO</button><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="quarter" data-val="Q3" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q3</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 62.03%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-slate-900 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 90.32%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">74.0% ± 50 bps</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">74.8% (+80 bps)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-nvda-fy27-q3-gaap-gm.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-nvda-fy27-q3-revenue.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">NVIDIA Q3 FY27 · Revenue</a></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="company" data-val="NVIDIA" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">NVIDIA</button><button type="button" data-dim="people" data-val="Colette Kress" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Colette Kress</button><button type="button" data-dim="people" data-val="Jensen Huang" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Jensen Huang</button><button type="button" data-dim="roles" data-val="CFO" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">CFO</button><button type="button" data-dim="roles" data-val="CEO" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">CEO</button><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="Q3" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q3</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 34.82%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-slate-900 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 90.32%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">$108.0B ± 2%</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">$115.844B (+7.26%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-nvda-fy27-q3-revenue.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2026-q3-sales.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q3 2026 · Total net sales (US GAAP)</a></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="company" data-val="ASML" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">ASML</button><button type="button" data-dim="people" data-val="Roger Dassen" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Roger Dassen</button><button type="button" data-dim="people" data-val="Christophe Fouquet" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Christophe Fouquet</button><button type="button" data-dim="roles" data-val="CFO" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">CFO</button><button type="button" data-dim="roles" data-val="CEO" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">CEO</button><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="Q3" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q3</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 80.64%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-emerald-700 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 63.06%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">€11.0B–€12.0B (±4.3%)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">€11.662B (+1.41%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2026-q3-sales.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+      </div>
+      <div id="stmt-more-wrap" class="hidden mt-6">
+        <button type="button" id="stmt-more" class="whitespace-nowrap bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full px-5 py-2.5 text-sm font-normal transition-colors"></button>
+      </div>
+      <p id="stmt-empty" class="hidden mt-2 text-slate-600 font-normal">No scored statements match these topics. <button type="button" class="stmt-clear-inline text-emerald-700 hover:text-emerald-800 transition-colors">Clear filters</button></p>
+      <script type="application/json" id="stmt-data">{"card_dims":["company","people","roles","metric","quarter","year"],"defaults":[0,2,4],"home":true,"items":[{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":62.03,"company":"NVIDIA","defchange":false,"devnum":80,"dl":90.32,"guidance":"74.0% ± 50 bps","id":"guid-nvda-fy27-q3-gaap-gm","metric":"Gross margin","metric_label":"GAAP gross margin","outcome":"Above range","outcome_label":"Above range","people":["Colette Kress","Jensen Huang"],"quarter":"Q3","ranged":true,"result":"74.8% (+80 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q3 FY27 · GAAP gross margin","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":57.6,"company":"NVIDIA","defchange":false,"devnum":90,"dl":90.32,"guidance":"74.0% ± 50 bps","id":"guid-nvda-fy27-q3-nongaap-gm","metric":"Gross margin","metric_label":"Non-GAAP gross margin","outcome":"Above range","outcome_label":"Above range","people":["Colette Kress","Jensen Huang"],"quarter":"Q3","ranged":true,"result":"74.9% (+90 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q3 FY27 · Non-GAAP gross margin","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":34.82,"company":"NVIDIA","defchange":false,"devnum":7.26,"dl":90.32,"guidance":"$108.0B ± 2%","id":"guid-nvda-fy27-q3-revenue","metric":"Revenue / Sales","metric_label":"Revenue","outcome":"Above range","outcome_label":"Above range","people":["Colette Kress","Jensen Huang"],"quarter":"Q3","ranged":true,"result":"$115.844B (+7.26%)","roles":["CFO","CEO"],"title":"NVIDIA Q3 FY27 · Revenue","unit":"percent","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":64.51,"company":"ASML","defchange":false,"devnum":150,"dl":90.32,"guidance":"55%–57% (±100 bps)","id":"guid-asml-2026-q3-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Above range","outcome_label":"Above range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q3","ranged":true,"result":"57.5% (+150 bps)","roles":["CFO","CEO"],"title":"ASML Q3 2026 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":1.41,"dl":63.06,"guidance":"€11.0B–€12.0B (±4.3%)","id":"guid-asml-2026-q3-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q3","ranged":true,"result":"€11.662B (+1.41%)","roles":["CFO","CEO"],"title":"ASML Q3 2026 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"NVIDIA","defchange":false,"devnum":10,"dl":58.06,"guidance":"74.9% ± 50 bps","id":"guid-nvda-fy27-q2-gaap-gm","metric":"Gross margin","metric_label":"GAAP gross margin","outcome":"Within range","outcome_label":"Within range","people":["Colette Kress","Jensen Huang"],"quarter":"Q2","ranged":true,"result":"75% (+10 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q2 FY27 · GAAP gross margin","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"NVIDIA","defchange":false,"devnum":0,"dl":50.0,"guidance":"75.0% ± 50 bps","id":"guid-nvda-fy27-q2-nongaap-gm","metric":"Gross margin","metric_label":"Non-GAAP gross margin","outcome":"Within range","outcome_label":"Within range","people":["Colette Kress","Jensen Huang"],"quarter":"Q2","ranged":true,"result":"75% (0 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q2 FY27 · Non-GAAP gross margin","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":41.69,"company":"NVIDIA","defchange":false,"devnum":5.74,"dl":90.32,"guidance":"$91.0B ± 2%","id":"guid-nvda-fy27-q2-revenue","metric":"Revenue / Sales","metric_label":"Revenue","outcome":"Above range","outcome_label":"Above range","people":["Colette Kress","Jensen Huang"],"quarter":"Q2","ranged":true,"result":"$96.221B (+5.74%)","roles":["CFO","CEO"],"title":"NVIDIA Q2 FY27 · Revenue","unit":"percent","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":26.88,"company":"ASML","defchange":false,"devnum":250,"dl":90.32,"guidance":"51%–52% (±50 bps)","id":"guid-asml-2026-q2-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Above range","outcome_label":"Above range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q2","ranged":true,"result":"54% (+250 bps)","roles":["CFO","CEO"],"title":"ASML Q2 2026 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":52.25,"company":"ASML","defchange":false,"devnum":7.2,"dl":90.32,"guidance":"€8.4B–€9.0B (±3.4%)","id":"guid-asml-2026-q2-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Above range","outcome_label":"Above range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q2","ranged":true,"result":"€9.326B (+7.20%)","roles":["CFO","CEO"],"title":"ASML Q2 2026 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"NVIDIA","defchange":false,"devnum":0,"dl":50.0,"guidance":"74.9% ± 50 bps","id":"guid-nvda-fy27-q1-gaap-gm","metric":"Gross margin","metric_label":"GAAP gross margin","outcome":"Within range","outcome_label":"Within range","people":["Colette Kress","Jensen Huang"],"quarter":"Q1","ranged":true,"result":"74.9% (0 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q1 FY27 · GAAP gross margin","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"NVIDIA","defchange":true,"devnum":0,"dl":50.0,"guidance":"75.0% ± 50 bps","id":"guid-nvda-fy27-q1-nongaap-gm","metric":"Gross margin","metric_label":"Non-GAAP gross margin","outcome":"Within range","outcome_label":"Within range","people":["Colette Kress","Jensen Huang"],"quarter":"Q1","ranged":true,"result":"75% (0 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q1 FY27 · Non-GAAP gross margin","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":48.62,"company":"NVIDIA","defchange":false,"devnum":4.63,"dl":90.32,"guidance":"$78.0B ± 2%","id":"guid-nvda-fy27-q1-revenue","metric":"Revenue / Sales","metric_label":"Revenue","outcome":"Above range","outcome_label":"Above range","people":["Colette Kress","Jensen Huang"],"quarter":"Q1","ranged":true,"result":"$81.615B (+4.63%)","roles":["CFO","CEO"],"title":"NVIDIA Q1 FY27 · Revenue","unit":"percent","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":100,"dl":90.32,"guidance":"51%–53% (±100 bps)","id":"guid-asml-2026-q1-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q1","ranged":true,"result":"53% (+100 bps)","roles":["CFO","CEO"],"title":"ASML Q1 2026 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":2.54,"dl":75.0,"guidance":"€8.2B–€8.9B (±4.1%)","id":"guid-asml-2026-q1-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q1","ranged":true,"result":"€8.767B (+2.54%)","roles":["CFO","CEO"],"title":"ASML Q1 2026 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"NVIDIA","defchange":false,"devnum":20,"dl":66.13,"guidance":"74.8% ± 50 bps","id":"guid-nvda-fy26-q4-gaap-gm","metric":"Gross margin","metric_label":"GAAP gross margin","outcome":"Within range","outcome_label":"Within range","people":["Colette Kress","Jensen Huang"],"quarter":"Q4","ranged":true,"result":"75% (+20 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q4 FY26 · GAAP gross margin","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"NVIDIA","defchange":false,"devnum":20,"dl":66.13,"guidance":"75.0% ± 50 bps","id":"guid-nvda-fy26-q4-nongaap-gm","metric":"Gross margin","metric_label":"Non-GAAP gross margin","outcome":"Within range","outcome_label":"Within range","people":["Colette Kress","Jensen Huang"],"quarter":"Q4","ranged":true,"result":"75.2% (+20 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q4 FY26 · Non-GAAP gross margin","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":47.36,"company":"NVIDIA","defchange":false,"devnum":4.81,"dl":90.32,"guidance":"$65.0B ± 2%","id":"guid-nvda-fy26-q4-revenue","metric":"Revenue / Sales","metric_label":"Revenue","outcome":"Above range","outcome_label":"Above range","people":["Colette Kress","Jensen Huang"],"quarter":"Q4","ranged":true,"result":"$68.127B (+4.81%)","roles":["CFO","CEO"],"title":"NVIDIA Q4 FY26 · Revenue","unit":"percent","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":20,"dl":58.06,"guidance":"51%–53% (±100 bps)","id":"guid-asml-2025-q4-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q4","ranged":true,"result":"52.2% (+20 bps)","roles":["CFO","CEO"],"title":"ASML Q4 2025 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":2.29,"dl":79.3,"guidance":"€9.2B–€9.8B (±3.2%)","id":"guid-asml-2025-q4-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q4","ranged":true,"result":"€9.718B (+2.29%)","roles":["CFO","CEO"],"title":"ASML Q4 2025 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":80,"dl":82.26,"guidance":"51%–53% (±100 bps)","id":"guid-asml-fy2025-gm-first","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"FY","ranged":true,"result":"52.8% (+80 bps)","roles":["CFO","CEO"],"title":"ASML FY 2025 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":0.51,"dl":52.69,"guidance":"€30.0B–€35.0B (±7.7%)","id":"guid-asml-fy2025-sales-first","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"FY","ranged":true,"result":"€32.667B (+0.51%)","roles":["CFO","CEO"],"title":"ASML FY 2025 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"NVIDIA","defchange":false,"devnum":10,"dl":58.06,"guidance":"73.3% ± 50 bps","id":"guid-nvda-fy26-q3-gaap-gm","metric":"Gross margin","metric_label":"GAAP gross margin","outcome":"Within range","outcome_label":"Within range","people":["Colette Kress","Jensen Huang"],"quarter":"Q3","ranged":true,"result":"73.4% (+10 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q3 FY26 · GAAP gross margin","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"NVIDIA","defchange":false,"devnum":10,"dl":58.06,"guidance":"73.5% ± 50 bps","id":"guid-nvda-fy26-q3-nongaap-gm","metric":"Gross margin","metric_label":"Non-GAAP gross margin","outcome":"Within range","outcome_label":"Within range","people":["Colette Kress","Jensen Huang"],"quarter":"Q3","ranged":true,"result":"73.6% (+10 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q3 FY26 · Non-GAAP gross margin","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":42.63,"company":"NVIDIA","defchange":false,"devnum":5.57,"dl":90.32,"guidance":"$54.0B ± 2%","id":"guid-nvda-fy26-q3-revenue","metric":"Revenue / Sales","metric_label":"Revenue","outcome":"Above range","outcome_label":"Above range","people":["Colette Kress","Jensen Huang"],"quarter":"Q3","ranged":true,"result":"$57.006B (+5.57%)","roles":["CFO","CEO"],"title":"NVIDIA Q3 FY26 · Revenue","unit":"percent","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":60,"dl":74.19,"guidance":"50%–52% (±100 bps)","id":"guid-asml-2025-q3-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q3","ranged":true,"result":"51.6% (+60 bps)","roles":["CFO","CEO"],"title":"ASML Q3 2025 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":-1.75,"dl":28.39,"guidance":"€7.4B–€7.9B (±3.3%)","id":"guid-asml-2025-q3-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q3","ranged":true,"result":"€7.516B (-1.75%)","roles":["CFO","CEO"],"title":"ASML Q3 2025 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":73.31,"company":"NVIDIA","defchange":false,"devnum":60,"dl":90.32,"guidance":"71.8% ± 50 bps","id":"guid-nvda-fy26-q2-gaap-gm","metric":"Gross margin","metric_label":"GAAP gross margin","outcome":"Above range","outcome_label":"Above range","people":["Colette Kress","Jensen Huang"],"quarter":"Q2","ranged":true,"result":"72.4% (+60 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q2 FY26 · GAAP gross margin","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":67.2,"company":"NVIDIA","defchange":false,"devnum":70,"dl":90.32,"guidance":"72.0% ± 50 bps","id":"guid-nvda-fy26-q2-nongaap-gm","metric":"Gross margin","metric_label":"Non-GAAP gross margin","outcome":"Above range","outcome_label":"Above range","people":["Colette Kress","Jensen Huang"],"quarter":"Q2","ranged":true,"result":"72.7% (+70 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q2 FY26 · Non-GAAP gross margin","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":54.92,"company":"NVIDIA","defchange":false,"devnum":3.87,"dl":90.32,"guidance":"$45.0B ± 2%","id":"guid-nvda-fy26-q2-revenue","metric":"Revenue / Sales","metric_label":"Revenue","outcome":"Above range","outcome_label":"Above range","people":["Colette Kress","Jensen Huang"],"quarter":"Q2","ranged":true,"result":"$46.743B (+3.87%)","roles":["CFO","CEO"],"title":"NVIDIA Q2 FY26 · Revenue","unit":"percent","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":65.39,"company":"ASML","defchange":false,"devnum":220,"dl":90.32,"guidance":"50%–53% (±150 bps)","id":"guid-asml-2025-q2-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Above range","outcome_label":"Above range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q2","ranged":true,"result":"53.7% (+220 bps)","roles":["CFO","CEO"],"title":"ASML Q2 2025 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":3.25,"dl":89.03,"guidance":"€7.2B–€7.7B (±3.4%)","id":"guid-asml-2025-q2-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q2","ranged":true,"result":"€7.692B (+3.25%)","roles":["CFO","CEO"],"title":"ASML Q2 2025 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":82.71,"bw":7.61,"company":"NVIDIA","defchange":false,"devnum":-1010,"dl":9.68,"guidance":"70.6% ± 50 bps","id":"guid-nvda-fy26-q1-gaap-gm","metric":"Gross margin","metric_label":"GAAP gross margin","outcome":"Below range","outcome_label":"Below range","people":["Colette Kress","Jensen Huang"],"quarter":"Q1","ranged":true,"result":"60.5% (-1,010 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q1 FY26 · GAAP gross margin","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":82.64,"bw":7.68,"company":"NVIDIA","defchange":false,"devnum":-1000,"dl":9.68,"guidance":"71.0% ± 50 bps","id":"guid-nvda-fy26-q1-nongaap-gm","metric":"Gross margin","metric_label":"Non-GAAP gross margin","outcome":"Below range","outcome_label":"Below range","people":["Colette Kress","Jensen Huang"],"quarter":"Q1","ranged":true,"result":"61% (-1,000 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q1 FY26 · Non-GAAP gross margin","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":72.17,"company":"NVIDIA","defchange":false,"devnum":2.47,"dl":90.32,"guidance":"$43.0B ± 2%","id":"guid-nvda-fy26-q1-revenue","metric":"Revenue / Sales","metric_label":"Revenue","outcome":"Above range","outcome_label":"Above range","people":["Colette Kress","Jensen Huang"],"quarter":"Q1","ranged":true,"result":"$44.062B (+2.47%)","roles":["CFO","CEO"],"title":"NVIDIA Q1 FY26 · Revenue","unit":"percent","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":40.32,"company":"ASML","defchange":false,"devnum":150,"dl":90.32,"guidance":"52%–53% (±50 bps)","id":"guid-asml-2025-q1-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Above range","outcome_label":"Above range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q1","ranged":true,"result":"54% (+150 bps)","roles":["CFO","CEO"],"title":"ASML Q1 2025 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":-0.1,"dl":48.71,"guidance":"€7.5B–€8.0B (±3.2%)","id":"guid-asml-2025-q1-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q1","ranged":true,"result":"€7.742B (-0.10%)","roles":["CFO","CEO"],"title":"ASML Q1 2025 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"NVIDIA","defchange":false,"devnum":0,"dl":50.0,"guidance":"73.0% ± 50 bps","id":"guid-nvda-fy25-q4-gaap-gm","metric":"Gross margin","metric_label":"GAAP gross margin","outcome":"Within range","outcome_label":"Within range","people":["Colette Kress","Jensen Huang"],"quarter":"Q4","ranged":true,"result":"73% (0 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q4 FY25 · GAAP gross margin","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"NVIDIA","defchange":false,"devnum":0,"dl":50.0,"guidance":"73.5% ± 50 bps","id":"guid-nvda-fy25-q4-nongaap-gm","metric":"Gross margin","metric_label":"Non-GAAP gross margin","outcome":"Within range","outcome_label":"Within range","people":["Colette Kress","Jensen Huang"],"quarter":"Q4","ranged":true,"result":"73.5% (0 bps)","roles":["CFO","CEO"],"title":"NVIDIA Q4 FY25 · Non-GAAP gross margin","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":46.87,"company":"NVIDIA","defchange":false,"devnum":4.88,"dl":90.32,"guidance":"$37.5B ± 2%","id":"guid-nvda-fy25-q4-revenue","metric":"Revenue / Sales","metric_label":"Revenue","outcome":"Above range","outcome_label":"Above range","people":["Colette Kress","Jensen Huang"],"quarter":"Q4","ranged":true,"result":"$39.331B (+4.88%)","roles":["CFO","CEO"],"title":"NVIDIA Q4 FY25 · Revenue","unit":"percent","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":29.87,"company":"ASML","defchange":false,"devnum":220,"dl":90.32,"guidance":"49%–50% (±50 bps)","id":"guid-asml-2024-q4-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Above range","outcome_label":"Above range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q4","ranged":true,"result":"51.7% (+220 bps)","roles":["CFO","CEO"],"title":"ASML Q4 2024 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2024"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":69.67,"company":"ASML","defchange":false,"devnum":2.92,"dl":90.32,"guidance":"€8.8B–€9.2B (±2.2%)","id":"guid-asml-2024-q4-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Above range","outcome_label":"Above range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q4","ranged":true,"result":"€9.263B (+2.92%)","roles":["CFO","CEO"],"title":"ASML Q4 2024 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2024"}],"max_shown":6,"show_attr":false}</script>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-12">
+      <section class="bg-slate-100 rounded-3xl p-8 md:p-10" id="earnings-alerts">
+        <div class="text-sm font-normal text-emerald-600 mb-2">Earnings alerts</div>
+        <h2 class="text-2xl font-normal text-slate-900">Get notified when new guidance is scored</h2>
+        <p class="mt-2 text-sm text-slate-600 max-w-xl">Receive a short email when new quarterly guidance from tracked executives is logged and resolved. Primary filings only, no commentary.</p>
+        <form id="home-follow-form" action="https://formspree.io/f/xjgznjrr" method="POST" class="mt-6 flex flex-col sm:flex-row gap-3 max-w-xl">
+          <input type="email" name="email" required placeholder="you@domain.com" aria-label="Email address" class="flex-1 bg-white rounded-2xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <input type="hidden" name="person_id" value="all">
+          <input type="hidden" name="source" value="homepage">
+          <input type="hidden" name="page" value="homepage">
+          <input type="hidden" name="source_page" id="home-field-source-page" value="/">
+          <input type="hidden" name="utm_source" id="home-field-utm-source" value="">
+          <input type="hidden" name="utm_medium" id="home-field-utm-medium" value="">
+          <input type="hidden" name="utm_campaign" id="home-field-utm-campaign" value="">
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="honeypot" aria-hidden="true">
+          <button type="submit" id="home-follow-submit" class="bg-slate-500 hover:bg-slate-400 text-white rounded-2xl px-6 py-3 text-sm font-normal transition-colors">Notify me</button>
+        </form>
+        <p id="home-follow-status" class="mt-3 text-sm font-normal hidden" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-12">
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="p-6 rounded-3xl">
+          <div class="font-medium text-lg text-slate-900">Primary filings only</div>
+          <p class="mt-1 text-sm font-normal text-slate-600 leading-relaxed">Every guidance band and reported result links straight to official SEC filings and company releases.</p>
+        </div>
+        <div class="p-6 rounded-3xl">
+          <div class="font-medium text-lg text-slate-900">Attributed to the person</div>
+          <p class="mt-1 text-sm font-normal text-slate-600 leading-relaxed">Statements stay locked to the named executives who issued them on the issue date, not just the ticker.</p>
+        </div>
+        <div class="p-6 rounded-3xl">
+          <div class="font-medium text-lg text-slate-900">Exact deviations, no spin</div>
+          <p class="mt-1 text-sm font-normal text-slate-600 leading-relaxed">Three-way range outcomes paired with exact percentage or basis-point deviations and visible definition changes.</p>
+        </div>
+      </div>
+      <div class="mt-4 px-6">
+        <a href="/methodology.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors">Read full methodology →</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-white">
+    <div class="max-w-5xl mx-auto px-6 py-12 text-sm space-y-4">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-y-4">
+        <div class="text-slate-500">
+          © 2026 Trackrecord.info. Built in public.
+        </div>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-slate-500 text-xs">
+          <a href="/methodology.html" class="hover:text-slate-900 transition-colors">Methodology</a>
+          <a href="/archive/wc2026/" class="hover:text-slate-900 transition-colors">World Cup 2026 archive</a>
+          <a href="https://github.com/TittaDiGirolamo/trackrecord.info" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 transition-colors">GitHub</a>
+          <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 transition-colors">X</a>
+        </div>
+      </div>
+      <p class="text-xs text-slate-400">
+        Data source: <span class="tabular-nums">data/people.jsonl</span> and <span class="tabular-nums">data/guidance_v1.jsonl</span> (primary company filings and official earnings releases).
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      if (btn && menu) {
+        btn.addEventListener('click', function () {
+          var open = !menu.classList.contains('hidden');
+          menu.classList.toggle('hidden', open);
+          btn.setAttribute('aria-expanded', String(!open));
+          var icon = btn.querySelector('i');
+          if (icon) {
+            icon.className = open ? 'fa-solid fa-bars text-2xl' : 'fa-solid fa-xmark text-2xl';
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+            menu.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false');
+            var icon = btn.querySelector('i');
+            if (icon) icon.className = 'fa-solid fa-bars text-2xl';
+          }
+        });
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      var SUMMARY = {"all": {"total": 55, "resolved": 46, "pending": 9, "first_ranged": 42}, "nvidia": {"total": 27, "resolved": 24, "pending": 3, "first_ranged": 24}, "asml": {"total": 28, "resolved": 22, "pending": 6, "first_ranged": 18}};
+      var buttons = document.querySelectorAll('.company-filter-btn');
+      var cards = document.querySelectorAll('.person-card');
+      var totalsEl = document.getElementById('site-totals');
+      var searchEl = document.getElementById('hero-search');
+      var emptyEl = document.getElementById('search-empty');
+      var resetEl = document.getElementById('search-reset');
+      var currentSlug = 'all';
+      var CAP = 3;
+      var expanded = false;
+      var capWrap = document.getElementById('cap-toggle-wrap');
+      var capBtn = document.getElementById('cap-toggle');
+
+      function applyFilter(slug) {
+        currentSlug = slug;
+        var q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+        var terms = q ? q.split(/\s+/) : [];
+        var visiblePeople = 0;
+        var matches = 0;
+        var capped = slug === 'all' && terms.length === 0 && !expanded;
+        cards.forEach(function (card) {
+          var companies = (card.getAttribute('data-companies') || '').split(',');
+          var hay = card.getAttribute('data-search') || '';
+          var show = (slug === 'all' || companies.indexOf(slug) !== -1) &&
+            terms.every(function (t) { return hay.indexOf(t) !== -1; });
+          if (show) {
+            matches += 1;
+            if (capped && matches > CAP) show = false;
+          }
+          card.classList.toggle('hidden', !show);
+          if (show) visiblePeople += 1;
+        });
+        buttons.forEach(function (btn) {
+          var active = btn.getAttribute('data-filter') === slug;
+          btn.className = active
+            ? 'company-filter-btn inline-flex items-center whitespace-nowrap shrink-0 px-4 py-2 rounded-full text-sm font-normal bg-slate-100 text-slate-900 transition-colors'
+            : 'company-filter-btn inline-flex items-center whitespace-nowrap shrink-0 px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors';
+        });
+        if (emptyEl) emptyEl.classList.toggle('hidden', visiblePeople !== 0);
+        var unfiltered = slug === 'all' && terms.length === 0;
+        if (capWrap) capWrap.classList.toggle('hidden', !(unfiltered && cards.length > CAP));
+        if (capBtn) {
+          capBtn.textContent = expanded ? 'Show top ' + CAP : 'Show all ' + cards.length + ' executives';
+          capBtn.setAttribute('aria-expanded', String(expanded));
+        }
+        visiblePeople = matches;
+        var s = SUMMARY[slug] || SUMMARY.all;
+        if (totalsEl) {
+          totalsEl.textContent = visiblePeople + ' executive' + (visiblePeople === 1 ? '' : 's') +
+            ' · ' + s.total + ' unique records (' + s.resolved + ' resolved, ' + s.pending + ' pending)';
+        }
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyFilter(btn.getAttribute('data-filter'));
+        });
+      });
+      if (capBtn) capBtn.addEventListener('click', function () {
+        expanded = !expanded;
+        applyFilter(currentSlug);
+      });
+      applyFilter('all');
+      if (searchEl) {
+        searchEl.addEventListener('input', function () { applyFilter(currentSlug); });
+        searchEl.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            applyFilter(currentSlug);
+            var first = Array.prototype.find.call(cards, function (c) { return !c.classList.contains('hidden'); });
+            if (first && searchEl.value.trim()) {
+              if (window.plausible) window.plausible('Search', { props: { query: searchEl.value.trim() } });
+              window.location.href = first.getAttribute('href');
             }
-            document.addEventListener('keydown', (e) => {
-                const currentMenu = document.getElementById('mobile-menu');
-                const currentBtn = document.getElementById('mobile-menu-btn');
-                if (e.key === 'Escape' && currentMenu && !currentMenu.classList.contains('hidden')) {
-                    currentMenu.classList.add('hidden');
-                    if (currentBtn) currentBtn.setAttribute('aria-expanded', 'false');
-                    const icon = currentBtn ? currentBtn.querySelector('i') : null;
-                    if (icon) {
-                        icon.classList.remove('fa-xmark');
-                        icon.classList.add('fa-bars');
-                    }
-                }
-            });
-        }
-
-        let isSubmitting = false;
-        function showSuccessBanner() {
-            const banner = document.getElementById('success-banner');
-            if (banner) {
-                banner.classList.remove('hidden');
-                banner.classList.add('block');
-                document.body.style.paddingTop = '64px';
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-                setTimeout(hideSuccessBanner, 8000);
+          } else if (e.key === 'Escape') {
+            searchEl.value = '';
+            applyFilter(currentSlug);
+          }
+        });
+        var initQ = new URLSearchParams(window.location.search).get('search');
+        if (initQ) { searchEl.value = initQ; applyFilter(currentSlug); }
+      }
+      (function () {
+        var params = new URLSearchParams(window.location.search);
+        var setVal = function (id, val) { var el = document.getElementById(id); if (el && val) el.value = val; };
+        setVal('home-field-source-page', window.location.href);
+        setVal('home-field-utm-source', params.get('utm_source') || '');
+        setVal('home-field-utm-medium', params.get('utm_medium') || '');
+        setVal('home-field-utm-campaign', params.get('utm_campaign') || '');
+        var form = document.getElementById('home-follow-form');
+        var btn = document.getElementById('home-follow-submit');
+        var status = document.getElementById('home-follow-status');
+        if (!form || !btn || !status) return;
+        form.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          btn.disabled = true;
+          var orig = btn.textContent;
+          btn.textContent = 'Sending...';
+          status.classList.add('hidden');
+          try {
+            var res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } });
+            if (res.ok) {
+              status.textContent = 'Subscribed. You will receive earnings alerts.';
+              status.className = 'mt-3 text-sm font-normal text-emerald-700';
+              form.reset();
+            } else {
+              status.textContent = 'Submission failed. Please try again.';
+              status.className = 'mt-3 text-sm font-normal text-rose-600';
             }
-        }
-        function hideSuccessBanner() {
-            const banner = document.getElementById('success-banner');
-            if (banner) {
-                banner.classList.remove('block');
-                banner.classList.add('hidden');
-                document.body.style.paddingTop = '0';
-            }
-        }
-        async function handleFormSubmit(form, submitBtn, btnTextElement) {
-            if (isSubmitting) return;
-            isSubmitting = true;
-            const honeypot = form.querySelector('input[name="website"]');
-            if (honeypot && honeypot.value.trim() !== '') {
-                form.reset();
-                isSubmitting = false;
-                return;
-            }
-            const originalText = btnTextElement.textContent;
-            submitBtn.disabled = true;
-            form.classList.add('form-submitting');
-            btnTextElement.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sending...`;
-            const formData = new FormData(form);
-            try {
-                const response = await fetch('https://formspree.io/f/xjgznjrr', {
-                    method: 'POST',
-                    body: formData,
-                    headers: { 'Accept': 'application/json' }
-                });
-                if (response.ok) {
-                    showSuccessBanner();
-                    form.reset();
-                } else {
-                    alert('Submission failed. Please try again.');
-                }
-            } catch (error) {
-                alert('Connection error. Please check your internet and try again.');
-            } finally {
-                submitBtn.disabled = false;
-                form.classList.remove('form-submitting');
-                btnTextElement.textContent = originalText;
-                isSubmitting = false;
-            }
-        }
-        function dismissTemporaryBanner() {
-            const banner = document.getElementById('temporary-banner');
-            if (banner) banner.style.display = 'none';
-        }
+          } catch (err) {
+            status.textContent = 'Connection error. Please try again.';
+            status.className = 'mt-3 text-sm font-normal text-rose-600';
+          } finally {
+            btn.disabled = false;
+            btn.textContent = orig;
+          }
+        });
+      })();
+      if (resetEl) resetEl.addEventListener('click', function () {
+        if (searchEl) { searchEl.value = ''; searchEl.focus(); }
+        applyFilter('all');
+      });
+    })();
+  </script>  <script>
+    (function () {
+      var root = document.querySelector('[data-stmt-root]');
+      var dataEl = document.getElementById('stmt-data');
+      if (!root || !dataEl) return;
+      var CFG = JSON.parse(dataEl.textContent);
+      var ITEMS = CFG.items, DEFAULTS = CFG.defaults || null, CARD_DIMS = CFG.card_dims, MAX = CFG.max_shown || 0;
+      var DIMS = ['company', 'people', 'roles', 'metric', 'quarter', 'year', 'outcome'];
+      var active = {};
+      DIMS.forEach(function (d) { active[d] = []; });
+      var showAll = false;
+      var byId = function (id) { return document.getElementById(id); };
+      var grid = byId('stmt-grid'), note = byId('stmt-note'), moreWrap = byId('stmt-more-wrap'), moreBtn = byId('stmt-more');
+      var empty = byId('stmt-empty'), clearBtn = byId('stmt-clear'), extraBtn = byId('stmt-extra-toggle'), extraRow = byId('stmt-extra');
+      var tr = byId('tr-summary');
+      var trDefault = tr ? tr.innerHTML : '';
+      var BASE = 'topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors ';
+      var STATIC = 'inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal ';
+      var BADGE = { 'Within range': 'bg-emerald-600 text-white', 'Above range': 'bg-slate-200 text-slate-800', 'Below range': 'bg-rose-600 text-white', 'Pending': 'bg-amber-500 text-white', 'Unscored': 'bg-white text-slate-600' };
+      var DOT = { 'Within range': 'bg-emerald-700', 'Above range': 'bg-slate-900', 'Below range': 'bg-rose-600' };
 
-        let FORECASTERS = []; // [{name, slug, url}]
-
-        async function loadForecastersIndex() {
-            try {
-                const res = await fetch('forecasters_index.json', { cache: 'no-cache' });
-                if (!res.ok) throw new Error('index fetch failed');
-                const data = await res.json();
-                FORECASTERS = (data.forecasters || []).map(f => ({
-                    name: f.name,
-                    slug: f.slug,
-                    url: f.url || ('forecasters/' + f.slug + '.html')
-                }));
-            } catch (err) {
-                console.warn('Could not load forecasters_index.json', err);
-                FORECASTERS = [];
-            }
+      function esc(v) {
+        return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+      }
+      function isActive(d, v) { return active[d].indexOf(v) !== -1; }
+      function activeCount() { var n = 0; DIMS.forEach(function (d) { n += active[d].length; }); return n; }
+      function activeCls(d, v) {
+        if (d === 'outcome' && v === 'Within range') return 'bg-emerald-600 text-white';
+        if (d === 'outcome' && v === 'Below range') return 'bg-rose-600 text-white';
+        return 'bg-slate-900 text-white';
+      }
+      function pillHtml(d, v, neutral) {
+        var on = isActive(d, v);
+        return '<button type="button" data-dim="' + d + '" data-val="' + esc(v) + '" class="' + BASE + (on ? activeCls(d, v) : neutral) + '">' +
+          esc(v) + (on ? ' <span aria-hidden="true">×</span>' : '') + '</button>';
+      }
+      function matches(it) {
+        return DIMS.every(function (d) {
+          if (!active[d].length) return true;
+          var vals = Array.isArray(it[d]) ? it[d] : [it[d]];
+          return active[d].some(function (a) { return vals.indexOf(a) !== -1; });
+        });
+      }
+      function stacked(w, a, b, h) {
+        var t = w + a + b, segs = '';
+        if (t) {
+          [[w, 'bg-emerald-600'], [a, 'bg-slate-300'], [b, 'bg-rose-600']].forEach(function (s) {
+            if (s[0]) segs += '<div class="' + s[1] + ' h-full" style="width: ' + (Math.round(s[0] / t * 10000) / 100) + '%;"></div>';
+          });
         }
-
-        function profileUrl(f) {
-            // Prefer relative path so it works on GitHub Pages and local file preview
-            if (f.slug) return 'forecasters/' + f.slug + '.html';
-            if (f.url) return f.url.replace(/^\//, '');
-            return 'forecasters.html';
-        }
-
-        function debounce(fn, delay) {
-            let timer = null;
-            return function (...args) {
-                clearTimeout(timer);
-                timer = setTimeout(() => fn.apply(this, args), delay);
-            };
-        }
-
-        function createSearchHandler(inputId, suggestionsId, wrapperId) {
-            const input = document.getElementById(inputId);
-            const suggestionsContainer = document.getElementById(suggestionsId);
-            const wrapper = document.getElementById(wrapperId);
-            if (!input || !suggestionsContainer || !wrapper) return;
-
-            function showSuggestions(filtered) {
-                suggestionsContainer.innerHTML = '';
-                if (filtered.length === 0) {
-                    const noResult = document.createElement('div');
-                    noResult.className = 'px-5 py-3 text-slate-500 text-sm';
-                    noResult.textContent = 'No matches. Browse all forecasters.';
-                    noResult.style.cursor = 'pointer';
-                    noResult.onclick = () => { window.location.href = 'forecasters.html'; };
-                    suggestionsContainer.appendChild(noResult);
-                } else {
-                    filtered.forEach(f => {
-                        const item = document.createElement('div');
-                        item.className = 'px-5 py-3 hover:bg-emerald-50 cursor-pointer text-sm flex items-center gap-x-2';
-                        item.innerHTML = '<i class="fa-solid fa-user text-emerald-600 w-4"></i> <span></span>';
-                        item.querySelector('span').textContent = f.name;
-                        item.onclick = () => {
-    suggestionsContainer.classList.add('hidden');
-    input.value = f.name;
-    if (window.plausible) {
-        window.plausible('Search', { props: { query: f.name } });
-        if (f.slug) {
-            window.plausible('figure_selected', { props: { figure_id: f.slug } });
-        }
-    }
-    window.location.href = profileUrl(f);
-};
-                        suggestionsContainer.appendChild(item);
-                    });
-                }
-                suggestionsContainer.classList.remove('hidden');
-            }
-
-            const filterAndShow = debounce(function () {
-                const query = input.value.toLowerCase().trim();
-                if (query.length < 1) {
-                    suggestionsContainer.classList.add('hidden');
-                    return;
-                }
-                const filtered = FORECASTERS.filter(f => f.name.toLowerCase().includes(query));
-                showSuggestions(filtered);
-            }, 160);
-
-            input.addEventListener('input', filterAndShow);
-            document.addEventListener('click', (e) => {
-                if (!wrapper.contains(e.target)) suggestionsContainer.classList.add('hidden');
-            });
-            input.addEventListener('focus', () => {
-                if (input.value.trim() === '') showSuggestions(FORECASTERS.slice(0, 12));
-                else filterAndShow();
-            });
-            input.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    suggestionsContainer.classList.add('hidden');
-                    const val = input.value.trim().toLowerCase();
-                    if (window.plausible) window.plausible('Search', { props: { query: val || '(empty)' } });
-                    if (!val) {
-                        window.location.href = 'forecasters.html';
-                        return;
-                    }
-                    // Exact match first, then first partial match
-                    const exact = FORECASTERS.find(f => f.name.toLowerCase() === val);
-                    const partial = FORECASTERS.find(f => f.name.toLowerCase().includes(val));
-                    const hit = exact || partial;
-                    if (hit && hit.slug && window.plausible) {
-                        window.plausible('figure_selected', { props: { figure_id: hit.slug } });
-                    }
-                    window.location.href = hit ? profileUrl(hit) : 'forecasters.html';
-                }
-            });
-        }
-
-        window.onload = async function() {
-            initializeMobileMenu();
-            const stayForm = document.getElementById('stay-updated-form');
-            const stayBtn = document.getElementById('stay-submit-btn');
-            const stayBtnText = document.getElementById('stay-btn-text');
-            if (stayForm && stayBtn && stayBtnText) {
-                stayForm.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    handleFormSubmit(stayForm, stayBtn, stayBtnText);
-                });
-            }
-            await loadForecastersIndex();
-            createSearchHandler('hero-prediction-search', 'hero-search-suggestions', 'hero-search-wrapper');
+        return '<div class="' + h + ' rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true">' + segs + '</div>';
+      }
+      function card(it) {
+        var n = 'bg-white hover:bg-slate-200 text-slate-600', pills = [];
+        CARD_DIMS.forEach(function (d) {
+          var v = it[d];
+          (Array.isArray(v) ? v : [v]).forEach(function (x) { pills.push(pillHtml(d, x, n)); });
+        });
+        var href = '/statements/' + esc(it.id) + '.html';
+        var bar = it.ranged
+          ? '<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">' +
+            '<div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
+            '<div class="w-3.5 h-3.5 rounded-full ' + DOT[it.outcome] + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div></div>'
+          : '';
+        var attr = CFG.show_attr ? '<div class="mt-1 text-xs font-normal text-slate-500">' + esc(it.attr) + '</div>' : '';
+        var flags = (it.version === 'last' ? '<span class="' + STATIC + 'bg-white text-slate-600">Revised (last)</span>' : '') +
+          (it.defchange ? '<span class="' + STATIC + 'bg-amber-500 text-white">Definition change</span>' : '');
+        return '<article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4">' +
+          '<div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0">' +
+          '<a href="' + href + '" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">' + esc(it.title) + '</a>' + attr + '</div>' +
+          '<span class="' + STATIC + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span></div>' +
+          '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' + bar +
+          '<div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div>' +
+          '<div class="text-sm text-slate-600 tabular-nums">' + esc(it.guidance) + '</div></div>' +
+          '<div class="text-right"><div class="text-xs text-slate-400">Result</div>' +
+          '<div class="text-sm font-medium text-slate-900 tabular-nums">' + esc(it.result) + '</div></div></div></div>' +
+          '<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">' + flags + '</div>' +
+          '<a href="' + href + '" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>';
+      }
+      function fmt(m, u) {
+        var s = m > 0 ? '+' : '';
+        if (u === 'percent') return s + m.toFixed(2) + '%';
+        if (u === 'bps') return s + Math.round(m).toLocaleString('en-US') + ' bps';
+        return s + m.toFixed(2);
+      }
+      function median(a) {
+        var v = a.slice().sort(function (x, y) { return x - y; });
+        var m = Math.floor(v.length / 2);
+        return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+      }
+      function updateTrack(list) {
+        if (!tr) return;
+        if (!list) { tr.innerHTML = trDefault; return; }
+        var first = list.filter(function (it) { return it.version === 'first'; });
+        var ranged = first.filter(function (it) { return it.ranged; });
+        var cnt = function (arr, o) { return arr.filter(function (it) { return it.outcome === o; }).length; };
+        var w = cnt(ranged, 'Within range'), a = cnt(ranged, 'Above range'), b = cnt(ranged, 'Below range');
+        var pend = cnt(first, 'Pending'), uns = cnt(first, 'Unscored');
+        var byUnit = {}, units = [];
+        ranged.forEach(function (it) {
+          if (it.devnum === null || it.devnum === undefined) return;
+          if (!byUnit[it.unit]) { byUnit[it.unit] = { vals: [], groups: [] }; units.push(it.unit); }
+          byUnit[it.unit].vals.push(it.devnum);
+          if (byUnit[it.unit].groups.indexOf(it.metric) === -1) byUnit[it.unit].groups.push(it.metric);
+        });
+        units.sort();
+        var cell = function (lbl, val) {
+          return '<div class="bg-white rounded-2xl p-3.5"><p class="text-xs font-normal text-slate-500">' + esc(lbl) + '</p>' +
+            '<p class="text-base font-medium text-slate-900 tabular-nums mt-0.5">' + esc(val) + '</p></div>';
         };
-    </script>
+        var medHtml;
+        if (!units.length) {
+          medHtml = '<p class="mt-4 text-sm font-normal text-slate-600">No resolved ranged first guidance in this selection</p>';
+        } else if (units.length === 1) {
+          medHtml = '<div class="mt-4 grid grid-cols-1 max-w-[12rem] gap-3">' + cell('Median deviation', fmt(median(byUnit[units[0]].vals), units[0])) + '</div>';
+        } else {
+          medHtml = '<div class="mt-4 grid grid-cols-2 gap-3">' + units.map(function (u) { return cell(byUnit[u].groups.join(' / ') + ' median', fmt(median(byUnit[u].vals), u)); }).join('') + '</div>';
+        }
+        var labels = [];
+        DIMS.forEach(function (d) { active[d].forEach(function (v) { labels.push(v); }); });
+        var parts = [a + ' above', b + ' below'];
+        if (pend) parts.push(pend + ' pending');
+        if (uns) parts.push(uns + ' unscored');
+        tr.innerHTML = '<p class="text-xs font-normal text-slate-500">' + esc('Filtered track record · ' + labels.join(' · ')) + '</p>' +
+          '<div class="mt-2 flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">' + w + '/' + (w + a + b) + '</span>' +
+          '<span class="text-sm font-normal text-slate-600">within range</span></div>' +
+          '<div class="mt-3">' + stacked(w, a, b, 'h-3') + '</div>' +
+          '<p class="mt-3 text-sm font-normal text-slate-600 tabular-nums">' + parts.join(' · ') + '</p>' +
+          medHtml;
+      }
+      function setExtra(open) {
+        if (!extraRow || !extraBtn) return;
+        extraRow.classList.toggle('hidden', !open);
+        extraBtn.setAttribute('aria-expanded', String(open));
+        extraBtn.textContent = (open ? '− ' : '+ ') + extraBtn.getAttribute('data-label');
+      }
+      function render() {
+        var n = activeCount();
+        var list = n ? ITEMS.filter(matches) : (DEFAULTS ? DEFAULTS.map(function (i) { return ITEMS[i]; }) : ITEMS.slice());
+        var shown = (MAX && n && !showAll) ? list.slice(0, MAX) : list;
+        grid.innerHTML = shown.map(card).join('');
+        if (note && CFG.home) {
+          note.textContent = n
+            ? list.length + ' matching statement' + (list.length === 1 ? '' : 's') + ' of ' + ITEMS.length + ' scored'
+            : 'Showing 3 varied highlights of ' + ITEMS.length + ' scored statements — tap any topic pill to filter';
+        }
+        if (moreWrap && moreBtn) {
+          moreWrap.classList.toggle('hidden', !(MAX && n && list.length > MAX));
+          moreBtn.textContent = showAll ? 'Show top ' + MAX : 'Show all ' + list.length + ' matches';
+        }
+        if (empty) empty.classList.toggle('hidden', !(n && list.length === 0));
+        if (clearBtn) clearBtn.classList.toggle('hidden', n === 0);
+        root.querySelectorAll('#stmt-filter .topic-pill').forEach(function (b) {
+          var tmp = document.createElement('div');
+          tmp.innerHTML = pillHtml(b.getAttribute('data-dim'), b.getAttribute('data-val'), 'bg-slate-100 hover:bg-slate-200 text-slate-600');
+          b.className = tmp.firstChild.className;
+          b.innerHTML = tmp.firstChild.innerHTML;
+        });
+        if (extraRow) {
+          var any = false;
+          extraRow.querySelectorAll('.topic-pill').forEach(function (b) { if (isActive(b.getAttribute('data-dim'), b.getAttribute('data-val'))) any = true; });
+          if (any) setExtra(true);
+        }
+        updateTrack(n ? list : null);
+      }
+      function clearAll() { DIMS.forEach(function (d) { active[d] = []; }); showAll = false; render(); }
+      root.addEventListener('click', function (e) {
+        var pill = e.target.closest('.topic-pill');
+        if (pill) {
+          var d = pill.getAttribute('data-dim'), v = pill.getAttribute('data-val');
+          var i = active[d].indexOf(v);
+          if (i === -1) active[d].push(v); else active[d].splice(i, 1);
+          showAll = false;
+          render();
+          return;
+        }
+        if (e.target.closest('#stmt-clear') || e.target.closest('.stmt-clear-inline')) { clearAll(); return; }
+        if (e.target.closest('#stmt-more')) { showAll = !showAll; render(); return; }
+        if (e.target.closest('#stmt-extra-toggle')) { setExtra(extraRow.classList.contains('hidden')); }
+      });
+      render();
+    })();
+  </script>
 </body>
 </html>

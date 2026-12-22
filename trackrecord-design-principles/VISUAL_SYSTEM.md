@@ -1,236 +1,132 @@
-# Trackrecord.info — Visual system
+# Trackrecord.info — Visual system (Release 1)
 
-Single source of truth for every public page (homepage, Predictions table, Prediction detail, Forecasters, future Share screen).
+Single source of truth for every public page: homepage, executive profiles (`/people/`), statement pages (`/statements/`), Methodology.
+When a page diverges from this document, the document wins. Update this file first, then `regenerate_all.py`.
 
-When a page diverges from this document, the document wins.
+**Default rule:** everything in sections 1–7 auto-applies to new pages and components without asking. Only items in section 9 need Koen's decision.
 
 ---
 
 ## 1. Foundation
 
-### Typeface
-- **Family:** Inter only
-- **Weights allowed:** 400 (normal), 500 (medium) — **body text is always 400**
-- **Weight 600 (semibold) is not used** anywhere — not on titles, not on labels, not on pills
-- **Body / paragraph / evidence / verification / criteria / taglines / meta copy:** always `font-normal` (400)
-- **Titles only** may use `font-medium` (500)
-- Load: `Inter:wght@400;500`
+| Rule | Default | Never |
+|------|---------|-------|
+| Typeface | Inter only, `Inter:wght@400;500` | A second typeface |
+| Weights | `font-normal` (400) for body; `font-medium` (500) for titles and key numbers | `font-semibold`, `font-bold`, `<strong>`, `font-mono` |
+| Numbers | `tabular-nums` (Inter) for any aligned figures | Monospace fonts |
+| Cards | Surface contrast: `bg-slate-100 rounded-3xl p-8` on white; nested `bg-white rounded-2xl` inside `bg-slate-100` | Grey card borders (`border-slate-*`), grey rules between sections |
+| Colour | Palette in section 2 only | `bg-sky-600` (or any unregistered colour) |
+| Dates | `6 December 2025` (day, full month, year, English) | `2025-12-06`, `Dec 6`, bare unlabeled dates on cards |
+| Case | Sentence case chrome; proper nouns capitalised | Title Case labels, ALL CAPS chrome |
+| Radius | Logo `rounded-lg`, cards `rounded-2xl`/`rounded-3xl`, pills `rounded-full` | New radii |
 
-### Colour tokens
-| Role | Tailwind | Typical use |
-|------|----------|-------------|
-| Ink | `text-slate-900` | Titles, claim, body emphasis |
-| Body | `text-slate-800` | Evidence, criteria, verification paragraphs |
-| Secondary | `text-slate-600` | Taglines, forecaster name |
-| Meta | `text-slate-500` | Published / Resolved / probability (mono) |
-| Quiet | `text-slate-400` | Footnotes, data-source lines, statement ID |
-| Accent | `text-emerald-700` / `hover:text-emerald-800` | All external source links |
-| Eyebrow | `text-emerald-600` | Section labels (“Resolution criteria”, “High-visibility predictions”) |
-| True | `bg-emerald-600 text-white` | Status pill (solid green) |
-| False | `bg-rose-600 text-white` | Status pill (solid red) |
-| Pending | `bg-amber-500 text-white` | Status pill (solid yellow) |
-| Scorecard True | `bg-emerald-50` | Light green card background |
-| Scorecard False | `bg-rose-50` | Light red card background |
-| Scorecard Pending | `bg-amber-50` | Light yellow card background |
-| Topic / Live | `bg-emerald-50 text-emerald-700` | Topic pill, Live pill |
-
-### Radius
-| Element | Class |
-|---------|-------|
-| Logo square | `rounded-lg` |
-| Cards / soft panels | `rounded-2xl` or `rounded-3xl` |
-| Pills | `rounded-full` |
-
-### Case
-- **No Title Case in UI chrome.** Headings and labels are sentence case. Proper nouns stay capitalised.
-- **No ALL CAPS in UI chrome.** Status is True / False, not TRUE / FALSE. Acronyms (FIFA, BBC) and verbatim quotes are exempt.
-- Nav items follow the same rule (Predictions, Forecasters, Methodology stay as those words; they are single words, not Title Case phrases).
-- Statement IDs, file names, and monospace codes are not chrome prose; leave them unchanged.
-
-Examples:
-- Brier Index → Brier index
-- Latest resolution → Latest resolution (already sentence case)
-- FALSE → False
-- FIFA World Cup → FIFA World Cup
-
-### Borders
-- **No grey horizontal rules or section borders** on content pages
-- Spacing separates sections, not lines
+Text tokens: ink `text-slate-900` · body `text-slate-800` · secondary `text-slate-600` · meta `text-slate-500` · quiet/footnote `text-xs text-slate-400` (left-aligned) · eyebrow `text-sm text-emerald-600` · external links `text-emerald-700 hover:text-emerald-800` + 14×14 arrow icon, `target="_blank" rel="noopener noreferrer"`.
 
 ---
 
-## 2. Pills (one family)
+## 2. Colour semantics
 
-All pills share the same structure. Only colour changes.
+Colour is reserved for **outcomes and warnings**. Companies, people, metrics, quarters and years never get their own colour.
 
-**Base structure**
-```
-inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal
-```
+| State | Classes | Meaning |
+|-------|---------|---------|
+| Within range | `bg-emerald-600 text-white` | Result inside first guidance range |
+| Above range | `bg-slate-200 text-slate-800` | Neutral on purpose (no "good"/"sandbagging" judgement); distinct from active filters |
+| Below range | `bg-rose-600 text-white` | Result under guidance range |
+| Pending | `bg-amber-500 text-white` | Not yet reported |
+| Unscored | `bg-white text-slate-600` | No scoreable range |
+| Definition change (flag) | amber pill | Metric definition changed |
+| Revised (last) (flag) | neutral pill (`bg-white text-slate-600`) | Last guidance of the period; not in headline score |
+| Active filter pill | `bg-slate-900 text-white` + `×` | Selected neutral filter. Active `Within range` = emerald-600, active `Below range` = rose-600 |
+| Inactive filter / topic pill | `bg-white` or `bg-slate-100`, `text-slate-700` | Clickable topic |
 
-| Pill | Classes |
-|------|---------|
-| **True** | `… bg-emerald-600 text-white` |
-| **False** | `… bg-rose-600 text-white` |
-| **Pending** | `… bg-amber-500 text-white` |
-| **Topic** | `… bg-emerald-50 text-emerald-700` |
-| **Live** | `… bg-emerald-50 text-emerald-700` (optional leading dot) |
+Statement page scorecard tint: `bg-emerald-50` (within) · `bg-rose-50` (below) · `bg-amber-50` (pending) · `bg-slate-100` (above / unscored).
 
-**Version badge (v0.9)** — same visual weight, slightly larger padding so it can hold a pulse dot:
-```
-inline-flex items-center gap-x-2 px-3 py-1 rounded-full text-xs font-normal bg-white text-slate-600
-```
-(with optional `w-2 h-2 bg-emerald-500 rounded-full animate-pulse` inside)
-
-Do not invent new pill shapes, paddings or font weights.
-
-Status pill copy is exactly `True`, `False`, or `Pending`. Never `TRUE`, `FALSE`, or `PENDING`.
+### Avatars (initials badges)
+- Deterministic badge derived from `person_id` (colour + initials), **identical on homepage, `/people/` and `/statements/`**. One helper in `regenerate_all.py` generates it; never hand-code a badge.
+- **Permanent rule:** avatars never use semantic outcome colours or look-alikes: `emerald`/`green`/`lime`, `rose`/`red`/`pink`, `amber`/`yellow`/`orange`, and never `sky`. Avatar palette = neutral/cool only (`blue`, `violet`, `indigo`, `cyan`, `fuchsia`, `purple`, `teal`, `slate`); the generator filters via `_AVATAR_EXCLUDED` and asserts every person gets a distinct colour. Collisions with outcome badges are impossible by default.
 
 ---
 
-## 3. Typography scale
+## 3. Pills and filtering
 
-| Role | Classes | Example |
-|------|---------|---------|
-| **Page title / Claim** | `text-4xl md:text-5xl font-medium tracking-tight leading-tight text-slate-900` | Homepage hero, claim on detail page |
-| **Section title** | `text-2xl md:text-3xl font-medium tracking-tight text-slate-900` | “Recent and notable claims” |
-| **Tagline / forecaster name** | `text-lg font-normal text-slate-600 leading-relaxed` | Homepage subtitle, name under claim |
-| **Body / evidence** | `font-normal text-slate-800 leading-relaxed` | Resolution criteria, primary evidence, verification note, claim cards |
-| **Eyebrow / section label** | `text-sm font-normal text-emerald-600 mb-2` | “Resolution criteria”, “High-visibility predictions” |
-| **Meta line** (Published, Resolved, probability) | `text-sm font-mono text-slate-500` | `Published: 6 December 2025` |
-| **Footnote / data source** | `text-xs text-slate-400` | “Data source: predictions_v2.jsonl…” |
-| **Statement ID** | `text-xs text-slate-400 font-mono` | `pred-2025-12-06-…` |
+**Base:** `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal whitespace-nowrap shrink-0`. Pills are always single-line; a pill row scrolls or wraps between pills, never inside one.
 
-### Meta vs footnote (do not mix)
-
-- **Meta lines** (dates, probability, statement ID) → `text-sm font-mono text-slate-500` (or `text-xs` for the ID only)
-- **Footnotes** (data-source, “Scores calculated from…”, generation notes) → `text-xs text-slate-400`, **left-aligned**, never centred
-
-Every footnote-style line on the site must use the same classes as:
-```
-Data source: predictions_v2.jsonl and resolved_details.jsonl (last major resolution batch 2026-07-21).
-```
-→ `text-xs text-slate-400` · left-aligned
+Interactive topic filters (homepage `Latest statements` + profile pages):
+- **Opt-in:** nothing active by default = everything (or the default selection) shown. One click activates; `×` deactivates.
+- **OR within a dimension** (NVIDIA + ASML = both), **AND across dimensions** (ASML + Gross margin = ASML gross margin only).
+- Pills inside a card are clickable and mirror the top filter bar.
+- Dimensions: company, person, role (CEO/CFO), metric, outcome, quarter (Q1–Q4/FY), year.
+- **Year = calendar year of period end** (NVIDIA Q3 FY27 → 2026).
+- Secondary dimensions sit behind one toggle (`+ People, roles & quarters` on homepage, `+ Quarters` on profiles).
+- Search box filters client-side; supports `?search=`, `Escape` clears, `Enter` opens first match.
 
 ---
 
-## 4. Links
+## 4. Scorecards and data visualisation
 
-### External source links (Original source, Primary evidence source)
-```
-text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors inline-flex items-center
-```
-- Always `target="_blank" rel="noopener noreferrer"`
-- Always followed by the external-link icon (14×14 SVG arrow)
+No multi-column statement tables (they overflow 390px mobile). No JS chart libraries. Pure HTML/CSS only.
 
-### Nav / internal links
-```
-font-normal text-slate-600 hover:text-slate-900 transition-colors
-```
+**Statement scorecard** (homepage + `/people/`; grid `grid md:grid-cols-2` or 3 cols on homepage desktop):
+1. Badge + person · topic pills (single line).
+2. **Range bar** — on every resolved ranged record and on `/statements/` pages: track `h-2.5 bg-slate-200 rounded-full`, guidance band `bg-emerald-500/80`, actual dot `w-3.5 h-3.5 ring-2 ring-white` centred on the value (emerald-700 within, slate-900 above, rose-600 below). Omitted on Pending/Unscored.
+3. **Two-column readout:** left label `Guidance` + range (`text-sm text-slate-600`); right label `Result` + actual and exact deviation, or `Pending` (`text-sm font-medium text-slate-900`). Labels `text-xs text-slate-400`. Never the word `Actual` alone, never a bare date.
+4. Bottom row: left optional flag pill (`Revised (last)` / `Definition change`), right `Inspect statement →`.
 
-### Methodology / quiet text links
-Same as external source links when they point off-site; same as nav when internal.
+**Stacked outcome bar:** proportional segments `bg-emerald-600` (within) · `bg-slate-300` (above) · `bg-rose-600` (below), counts underneath. `h-3` in profile headers; `h-2` on homepage executive cards and per-metric blocks.
 
----
+**Live track record (profiles):** bar, counts and median recompute live from the active pills. Headline counts use **first guidance with a range only**; `last` revisions never count.
 
-## 5. Navigation
+**Unit-safe median:** one prominent median when the selection has one unit (`%` or `bps`); per-metric medians when units are mixed. **Never combine % and bps into one median.**
 
-Exact homepage structure on every page:
-
-- Logo square (`w-7 h-7 bg-slate-900 rounded-lg`) + wordmark `text-lg font-normal tracking-tight text-slate-900`
-- Desktop links: Predictions · Forecasters · Methodology
-- Follow on X (desktop)
-- Mobile hamburger + slide-down panel (same markup + toggle JS as homepage)
-- No bottom border under the nav
-
-Relative paths adjust per directory (`../` from `/predictions/`).
+**Profile median readout:** the median(s) in the profile header track record (static and live-filtered) use the same label-over-value family as the scorecard Guidance/Result readout — never a wrapping prose line. One white cell per unit (`bg-white rounded-2xl p-3.5`, no borders) inside the `bg-slate-100` card: label `text-xs text-slate-500` (short metric name + `median`, parentheticals such as `(US GAAP)` dropped; `Median deviation` when the selection has one unit), value `text-base font-medium text-slate-900 tabular-nums mt-0.5`. Two units → `grid grid-cols-2 gap-3 mt-4`; one unit → single cell (`max-w-[12rem]`). Homepage executive cards keep their compact `label · within/total · med value` rows (no extra height).
 
 ---
 
-## 6. Prediction detail page — order of elements
+## 5. Page layouts
 
-1. Back link (“All predictions”)
-2. **Scorecard** (status-tinted card: light green / red / yellow):
-   - Forecaster name + status pill (solid green / red / yellow)
-   - Literal claim (quotation marks, attribution brackets stripped)
-   - Original source link ↗ (directly under the claim)
-   - Real-world outcome text (only when resolved)
-   - Primary evidence source link ↗ (directly under the outcome)
-3. **Claim details** (merged claim details + outcome status, no doublings):
-   - Published / stated probability / resolved / status as a borderless table, body text style (`font-normal text-slate-800`)
-   - Topic pills
-   - Resolution criteria
-4. Verification (eyebrow + body)
-5. Footer meta (footnote style)
+### Homepage (top → bottom)
+1. Sticky 3-column nav, `max-w-7xl`: `T` logo (`w-7 h-7 bg-slate-900 rounded-lg`) + wordmark · links · `Follow` (`bg-slate-500 rounded-2xl`); mobile menu. No bottom border.
+2. Full-bleed `bg-slate-100` hero: white version badge with pulsing green dot, title, search box.
+3. People grid: **max 3 cards visible** + `Show all N executives` / `Show top 3` (hidden while searching/filtering).
+4. `Latest statements`: **3 varied default cards** (max one metric per company/quarter, revenue first, mix outcomes) with range bars + topic pills.
+5. `Earnings alerts`: one email field + button, Formspree `xjgznjrr`, `source=homepage` + UTM. Always **below** the data, never a pop-up, never above the fold.
+6. Three trust principles — `Primary filings only` · `Attributed to the person` · `Exact deviations, no spin` — + Methodology link. No mission essay.
+7. Count footnote + footer.
 
-No statement ID on the page surface (remains only in the audit-trail path).
-No separate Primary evidence or Outcome status sections — those live in the scorecard / claim details.
+### Executive profile (`/people/`)
+Back link · `Executive profile` eyebrow · `rounded-3xl` header card (avatar, name, role, company pill, stacked outcome bar `h-3`, counts, median readout grid) · per-metric blocks · filter pills · statement scorecards · `Follow <name>` signup (Formspree, `source=profile`) · `Roster added: <date>` metadata note (`text-xs text-slate-500`, bottom of page, right above the footer) · footer. **`Roster added` never appears in the profile hero card** — it stays on the page for anti-selection-bias transparency, but as bottom metadata.
 
-Date format everywhere: `6 December 2025` (day + full month + year).
+### Statement page (`/statements/`)
+Back link · status-tinted scorecard (badge, person, status pill, quote, source link ↗, range bar, Guidance/Result readout) · borderless detail table with labelled dates · `Verification` section · footnote.
 
 ---
 
-## 7. Explicit non-goals
+## 6. Non-goals
+No second typeface · no weight 600/700 · no mono · no grey borders/rules · no sky blue · no colour per company/person/metric · no statement tables · no chart libraries · no pop-ups · no centred footnotes · no unlabeled dates.
 
-- No second typeface
-- No `font-semibold` / weight 600
-- No Title Case in UI chrome. Headings and labels are sentence case. Proper nouns stay capitalised.
-- No ALL CAPS in UI chrome. Status is True / False, not TRUE / FALSE. Acronyms (FIFA, BBC) and verbatim quotes are exempt.
-- No grey section borders or horizontal rules
-- No centred footnotes
-- No new pill colours without updating this document
-- No inventing a “Reporter” label — only Predictor / forecaster name
-
----
-
-## 8. Checklist before shipping a page
-
-- [ ] Only Inter 400 / 500 — body text always 400 (`font-normal`)
-- [ ] All pills use the shared base structure
-- [ ] Status pill copy is True / False / Pending — never TRUE / FALSE / PENDING
-- [ ] Section labels use the emerald eyebrow style
-- [ ] Footnotes are `text-xs text-slate-400` and left-aligned
-- [ ] Published / Resolved use `text-sm font-mono text-slate-500`
-- [ ] External links have the icon and open in a new tab
-- [ ] Nav matches homepage (including mobile)
-- [ ] Sentence case in headings and labels; proper nouns capitalised; no Title Case chrome; no ALL CAPS chrome
-- [ ] No grey lines
+## 7. Ship checklist
+- [ ] Inter 400/500 only, `tabular-nums` for numbers, no mono/bold
+- [ ] Only colours from section 2; no `bg-sky-600`
+- [ ] Pills single-line (`whitespace-nowrap shrink-0`)
+- [ ] Statements as scorecards with range bar + Guidance/Result readout
+- [ ] Avatars from the shared `person_id` helper
+- [ ] Dates as `6 December 2025`, always labelled
+- [ ] Works at 390px without horizontal scroll
+- [ ] `python3 ci/verify_site.py` passes
 
 ---
 
-## 9. Forecaster Profile page
+## 8. Default vs. exception
 
-Layout (top → bottom):
+**Default — apply without asking:** anything covered above, applied to new companies, people, metrics, quarters or statement pages; new filter values within existing dimensions; bug fixes that bring a page back in line with this file.
 
-1. Back link (“All forecasters”)
-2. Section title **outside** the card: “Forecaster profile” (eyebrow, emerald)
-3. Light-grey header block (`bg-slate-100 rounded-2xl`):
-   - Deterministic initials badge (palette excludes the site primary emerald)
-   - Name + subtitle “Public forecaster”
-   - Overall score: numeric only if resolved ≥ 10; otherwise “Insufficient data”
-   - Tracked / Resolved / Pending counts (no redundant “n = …” under the score)
-4. Topic breakdown as short one-word pills (no borders); numeric topic score only if ≥ 5 resolved
-5. Recent predictions (limit 8):
-   - Statement in quotation marks
-   - Outcome only via True / False / Pending pill + tinted card background (`bg-emerald-50` / `bg-rose-50` / `bg-amber-50`)
-   - No numeric 0/100 next to the quote
-6. Link to the full predictions table for this person
-7. Neutrality + audit footer (methodology reference, data hash, permanent URL, copy-link)
+**Koen decides — exceptions only:**
+- A new outcome/semantic state or new colour
+- A new top-level homepage section, or removing/reordering one
+- Copy, positioning, taglines, signup promise
+- Any non-CSS visualisation (chart library, canvas, sparklines with JS)
+- A new filter dimension or changing the default selection logic
+- Changing scoring/median rules (first vs. last guidance, units)
 
-### Directory (`forecasters.html`)
-
-- Same nav and logo as `index.html` (T mark, Trackrecord.info wordmark, Follow on X)
-- Card grid; whole card links to the Profile
-- Same initials-badge colours and score thresholds as the Profile page
-- Client-side name search; supports `?search=`
-
-### Shared rules (already in this document)
-
-- Inter 400/500 only; sentence case in chrome; no ALL CAPS in chrome
-- No grey horizontal rules or borders on pills/cards — spacing separates sections
-- Status pill structure and colours unchanged
-- Accent remains emerald; initials badges never use the primary emerald
-
-*Living document. Update this file first, then the pages.*
-
-**2026-09-29:** Case section restated. Replaced “No Title Case labels” / “Never Title Case” with the two chrome rules above. Live pages that still use Title Case labels or `FALSE` are now out of date with this file; they are not updated by this commit.
+*Living document. Last updated 22 December 2026 (Release 1 UI lock, PR #10).*

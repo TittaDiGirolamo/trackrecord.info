@@ -382,6 +382,29 @@ def render_shell(
 """
 
 
+def select_latest_statements(records: list[dict], n: int = 3) -> list[dict]:
+    """Deterministic: resolved ranged records, newest actual_date first, first guidance before last, then record_id.
+    First pass prefers one record per company for variety; second pass fills remaining slots in order."""
+    pool = [r for r in records if r["outcome"] in RANGED_OUTCOMES and r.get("actual_date")]
+    pool.sort(key=lambda r: r["record_id"])
+    pool.sort(key=lambda r: 0 if r["guidance_version"] == "first" else 1)
+    pool.sort(key=lambda r: r["actual_date"], reverse=True)
+    chosen: list[dict] = []
+    seen_co: set[str] = set()
+    for r in pool:
+        if len(chosen) >= n:
+            break
+        if r["company"] not in seen_co:
+            chosen.append(r)
+            seen_co.add(r["company"])
+    for r in pool:
+        if len(chosen) >= n:
+            break
+        if r not in chosen:
+            chosen.append(r)
+    return chosen
+
+
 def build_homepage(people: list[dict], records: list[dict]) -> str:
     by_company_records: dict[str, dict[str, dict]] = defaultdict(dict)
     all_unique: dict[str, dict] = {}
@@ -496,6 +519,25 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
             f'<button type="button" data-filter="{esc(cslug)}" class="company-filter-btn inline-flex items-center px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">{esc(cname)}</button>'
         )
 
+    latest_cards = []
+    for r in select_latest_statements(records, 3):
+        names = " & ".join(ex["name"] for ex in r["executives_at_issue"])
+        latest_cards.append(f"""        <a href="/statements/{esc(r["record_id"])}.html" class="block p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="font-medium text-slate-900">{esc(r["company"])} {esc(r["period"])} · {esc(r["metric_label"])}</div>
+              <div class="mt-1 text-sm font-normal text-slate-600">{esc(names)}</div>
+            </div>
+            {outcome_pill(r["outcome"])}
+          </div>
+          <div class="text-sm font-normal text-slate-800 space-y-1">
+            <div><span class="text-slate-500">Guidance:</span> {esc(r["guidance_text"])}</div>
+            <div><span class="text-slate-500">Actual:</span> {esc(r["actual_text"])}</div>
+          </div>
+          <div class="text-sm font-mono text-slate-500">{esc(r["deviation_text"])} · Resolved {esc(format_date(r["actual_date"]))}</div>
+        </a>""")
+    latest_html = "\n".join(latest_cards)
+
     tot = summary_data["all"]
     body = f"""    <div class="bg-slate-100">
       <div class="max-w-5xl mx-auto px-6 pt-16 pb-12">
@@ -548,6 +590,57 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
       <p class="mt-8 text-xs text-slate-400">
         Headline profile counts reflect first-guidance ranged outcomes only; revised guidance is shown alongside on each profile. Site and company totals deduplicate shared Company Outlook records by record ID so no quarter is counted twice.
       </p>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-12">
+      <div class="mb-8">
+        <div class="text-sm font-normal text-emerald-600 mb-2">Latest statements</div>
+        <h2 class="text-2xl md:text-3xl font-normal tracking-tight text-slate-900">Recently scored guidance</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+{latest_html}
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-12">
+      <section class="bg-slate-100 rounded-3xl p-8 md:p-10" id="earnings-alerts">
+        <div class="text-sm font-normal text-emerald-600 mb-2">Earnings alerts</div>
+        <h2 class="text-2xl font-normal text-slate-900">Get notified when new guidance is scored</h2>
+        <p class="mt-2 text-sm text-slate-600 max-w-xl">Receive a short email when new quarterly guidance from tracked executives is logged and resolved. Primary filings only, no commentary.</p>
+        <form id="home-follow-form" action="https://formspree.io/f/xjgznjrr" method="POST" class="mt-6 flex flex-col sm:flex-row gap-3 max-w-xl">
+          <input type="email" name="email" required placeholder="you@domain.com" aria-label="Email address" class="flex-1 bg-white rounded-2xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <input type="hidden" name="person_id" value="all">
+          <input type="hidden" name="source" value="homepage">
+          <input type="hidden" name="page" value="homepage">
+          <input type="hidden" name="source_page" id="home-field-source-page" value="/">
+          <input type="hidden" name="utm_source" id="home-field-utm-source" value="">
+          <input type="hidden" name="utm_medium" id="home-field-utm-medium" value="">
+          <input type="hidden" name="utm_campaign" id="home-field-utm-campaign" value="">
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="honeypot" aria-hidden="true">
+          <button type="submit" id="home-follow-submit" class="bg-slate-500 hover:bg-slate-400 text-white rounded-2xl px-6 py-3 text-sm font-normal transition-colors">Notify me</button>
+        </form>
+        <p id="home-follow-status" class="mt-3 text-sm font-normal hidden" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-12">
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="p-6 rounded-3xl">
+          <div class="font-medium text-lg text-slate-900">Primary filings only</div>
+          <p class="mt-1 text-sm font-normal text-slate-600 leading-relaxed">Every guidance band and reported result links straight to official SEC filings and company releases.</p>
+        </div>
+        <div class="p-6 rounded-3xl">
+          <div class="font-medium text-lg text-slate-900">Attributed to the person</div>
+          <p class="mt-1 text-sm font-normal text-slate-600 leading-relaxed">Statements stay locked to the named executives who issued them on the issue date, not just the ticker.</p>
+        </div>
+        <div class="p-6 rounded-3xl">
+          <div class="font-medium text-lg text-slate-900">Exact deviations, no spin</div>
+          <p class="mt-1 text-sm font-normal text-slate-600 leading-relaxed">Three-way range outcomes paired with exact percentage or basis-point deviations and visible definition changes.</p>
+        </div>
+      </div>
+      <div class="mt-4 px-6">
+        <a href="/methodology.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors">Read full methodology →</a>
+      </div>
     </div>"""
 
     script = f"""  <script>
@@ -634,6 +727,42 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         var initQ = new URLSearchParams(window.location.search).get('search');
         if (initQ) {{ searchEl.value = initQ; applyFilter(currentSlug); }}
       }}
+      (function () {{
+        var params = new URLSearchParams(window.location.search);
+        var setVal = function (id, val) {{ var el = document.getElementById(id); if (el && val) el.value = val; }};
+        setVal('home-field-source-page', window.location.href);
+        setVal('home-field-utm-source', params.get('utm_source') || '');
+        setVal('home-field-utm-medium', params.get('utm_medium') || '');
+        setVal('home-field-utm-campaign', params.get('utm_campaign') || '');
+        var form = document.getElementById('home-follow-form');
+        var btn = document.getElementById('home-follow-submit');
+        var status = document.getElementById('home-follow-status');
+        if (!form || !btn || !status) return;
+        form.addEventListener('submit', async function (e) {{
+          e.preventDefault();
+          btn.disabled = true;
+          var orig = btn.textContent;
+          btn.textContent = 'Sending...';
+          status.classList.add('hidden');
+          try {{
+            var res = await fetch(form.action, {{ method: 'POST', body: new FormData(form), headers: {{ 'Accept': 'application/json' }} }});
+            if (res.ok) {{
+              status.textContent = 'Subscribed. You will receive earnings alerts.';
+              status.className = 'mt-3 text-sm font-normal text-emerald-700';
+              form.reset();
+            }} else {{
+              status.textContent = 'Submission failed. Please try again.';
+              status.className = 'mt-3 text-sm font-normal text-rose-600';
+            }}
+          }} catch (err) {{
+            status.textContent = 'Connection error. Please try again.';
+            status.className = 'mt-3 text-sm font-normal text-rose-600';
+          }} finally {{
+            btn.disabled = false;
+            btn.textContent = orig;
+          }}
+        }});
+      }})();
       if (resetEl) resetEl.addEventListener('click', function () {{
         if (searchEl) {{ searchEl.value = ''; searchEl.focus(); }}
         applyFilter('all');

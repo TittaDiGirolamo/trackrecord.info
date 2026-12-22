@@ -346,7 +346,7 @@ def render_shell(
         </div>
       </div>
       <p class="text-xs text-slate-400">
-        Data source: <span class="font-mono">data/people.jsonl</span> and <span class="font-mono">data/guidance_v1.jsonl</span> (primary company filings and official earnings releases).
+        Data source: <span class="tabular-nums">data/people.jsonl</span> and <span class="tabular-nums">data/guidance_v1.jsonl</span> (primary company filings and official earnings releases).
       </p>
     </div>
   </footer>
@@ -505,10 +505,10 @@ def render_statement_card(it: dict) -> str:
               <div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: {it["bl"]}%; width: {it["bw"]}%;"></div></div>
               <div class="w-3.5 h-3.5 rounded-full {dot} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {it["dl"]}%;"></div>
             </div>
-            <div class="text-xs font-mono text-slate-500">{esc(it["guidance"])} · Actual {esc(it["actual"])} ({esc(it["dev"])})</div>
+            <div class="text-xs tabular-nums text-slate-500">{esc(it["guidance"])} · Actual {esc(it["actual"])} ({esc(it["dev"])})</div>
           </div>
           <div class="flex items-center justify-between gap-3">
-            <span class="text-xs font-mono text-slate-500">{esc(it["date"])}</span>
+            <span class="text-xs tabular-nums text-slate-500">{esc(it["date"])}</span>
             <a href="{href}" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a>
           </div>
         </article>"""
@@ -622,8 +622,8 @@ STMT_JS = """  <script>
           '<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">' +
           '<div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
           '<div class="w-3.5 h-3.5 rounded-full ' + dot + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div></div>' +
-          '<div class="text-xs font-mono text-slate-500">' + esc(it.guidance) + ' · Actual ' + esc(it.actual) + ' (' + esc(it.dev) + ')</div></div>' +
-          '<div class="flex items-center justify-between gap-3"><span class="text-xs font-mono text-slate-500">' + esc(it.date) + '</span>' +
+          '<div class="text-xs tabular-nums text-slate-500">' + esc(it.guidance) + ' · Actual ' + esc(it.actual) + ' (' + esc(it.dev) + ')</div></div>' +
+          '<div class="flex items-center justify-between gap-3"><span class="text-xs tabular-nums text-slate-500">' + esc(it.date) + '</span>' +
           '<a href="' + href + '" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>';
       }
       function render() {
@@ -724,7 +724,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
                 breakdown_parts.append(f'{c["Pending"]} pending')
             if c["Unscored"]:
                 breakdown_parts.append(f'{c["Unscored"]} unscored')
-            breakdown_html = f'<div class="text-xs font-mono text-slate-500 mt-1.5">{" · ".join(breakdown_parts)}</div>'
+            breakdown_html = f'<div class="text-xs tabular-nums text-slate-500 mt-1.5">{" · ".join(breakdown_parts)}</div>'
         else:
             headline_html = '<div class="text-xl font-medium text-slate-700">No ranged outcomes yet</div>'
             breakdown_parts = []
@@ -733,7 +733,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
             if c["Pending"]:
                 breakdown_parts.append(f'{c["Pending"]} pending')
             breakdown_html = (
-                f'<div class="text-xs font-mono text-slate-500 mt-1.5">{" · ".join(breakdown_parts)}</div>'
+                f'<div class="text-xs tabular-nums text-slate-500 mt-1.5">{" · ".join(breakdown_parts)}</div>'
                 if breakdown_parts
                 else ""
             )
@@ -743,7 +743,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
             metric_lines.append(
                 f'<div class="flex items-baseline justify-between gap-3 text-sm">'
                 f'<span class="text-slate-600">{esc(m["metric_label"])}</span>'
-                f'<span class="font-mono text-slate-800">{m["within"]}/{m["total"]} · med {esc(m["median"])}</span>'
+                f'<span class="tabular-nums text-slate-800">{m["within"]}/{m["total"]} · med {esc(m["median"])}</span>'
                 f'</div>'
             )
         if not metric_lines:
@@ -776,7 +776,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
             </div>
           </div>
 
-          <div class="text-xs font-mono text-slate-400">
+          <div class="text-xs tabular-nums text-slate-400">
             {c["Total first"]} first-guidance records{f' · {c["Revisions"]} revision(s)' if c["Revisions"] else ''} · View profile →
           </div>
         </a>""")
@@ -812,7 +812,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
           <p id="hero-search-help" class="mb-8 text-sm font-normal text-slate-500">Type a name, company, role or metric to filter the tracked executives below.</p>
           <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
             <a href="/methodology.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors">Read methodology →</a>
-            <span id="site-totals" class="text-sm font-mono text-slate-500">
+            <span id="site-totals" class="text-sm tabular-nums text-slate-500">
               {len(people)} executives · {tot["total"]} unique records ({tot["resolved"]} resolved, {tot["pending"]} pending)
             </span>
           </div>
@@ -1051,7 +1051,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         role_items.append(
             f'<li class="flex flex-wrap items-baseline justify-between gap-2 text-sm">'
             f'<span class="text-slate-900 font-normal">{esc(role["role"])} · {esc(role["company"])}</span>'
-            f'<span class="text-sm font-mono text-slate-500">{esc(start)} to {esc(end)}</span>'
+            f'<span class="text-sm tabular-nums text-slate-500">{esc(start)} to {esc(end)}</span>'
             f'</li>'
         )
 
@@ -1088,7 +1088,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         metric_cards.append(f"""        <div class="p-6 rounded-2xl bg-slate-100 space-y-2">
           <p class="text-sm font-normal text-slate-600">{esc(m["metric_label"])}</p>
           <p class="text-2xl font-medium tracking-tight text-slate-900">{m["within"]}/{m["total"]} within range</p>
-          <p class="text-sm font-mono text-slate-500">Above: {m["above"]} · Below: {m["below"]} · Median: {esc(m["median"])}</p>
+          <p class="text-sm tabular-nums text-slate-500">Above: {m["above"]} · Below: {m["below"]} · Median: {esc(m["median"])}</p>
         </div>""")
 
     def render_record_rows(group_recs: list[dict]) -> str:
@@ -1106,10 +1106,10 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
             )
             rev_link = ""
             if r["guidance_version"] == "last" and r.get("supersedes_id"):
-                rev_link = f'<div class="mt-1 text-xs text-slate-400">Revises <a href="/statements/{esc(r["supersedes_id"])}.html" class="text-emerald-700 hover:text-emerald-800 font-mono">{esc(r["supersedes_id"])}</a></div>'
+                rev_link = f'<div class="mt-1 text-xs text-slate-400">Revises <a href="/statements/{esc(r["supersedes_id"])}.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">{esc(r["supersedes_id"])}</a></div>'
             elif r["record_id"] in revisions_for:
                 links = ", ".join(
-                    f'<a href="/statements/{esc(rev["record_id"])}.html" class="text-emerald-700 hover:text-emerald-800 font-mono">{esc(rev["period"])} last</a>'
+                    f'<a href="/statements/{esc(rev["record_id"])}.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">{esc(rev["period"])} last</a>'
                     for rev in revisions_for[r["record_id"]]
                 )
                 rev_link = f'<div class="mt-1 text-xs text-slate-400">Later revised: {links}</div>'
@@ -1117,7 +1117,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
             rows.append(f"""          <tr class="hover:bg-slate-50 transition-colors">
             <td class="py-3.5 pr-4 align-top whitespace-nowrap">
               <a href="/statements/{esc(r["record_id"])}.html" class="text-slate-900 hover:text-emerald-700 transition-colors">{esc(r["period"])}</a>
-              <div class="text-xs font-mono text-slate-500">{esc(format_date(r["guidance_date"]))}</div>
+              <div class="text-xs tabular-nums text-slate-500">{esc(format_date(r["guidance_date"]))}</div>
             </td>
             <td class="py-3.5 pr-4 align-top">
               <a href="/statements/{esc(r["record_id"])}.html" class="text-slate-900 hover:text-emerald-700 transition-colors">{esc(r["metric_label"])}</a>
@@ -1126,10 +1126,10 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
             </td>
             <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
               <div>{esc(r["guidance_text"])}</div>
-              <div class="text-xs font-mono text-slate-400">Band: {esc(r["band_width"])}</div>
+              <div class="text-xs tabular-nums text-slate-400">Band: {esc(r["band_width"])}</div>
             </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-mono text-slate-900 whitespace-nowrap">{esc(r["actual_text"])}</td>
-            <td class="py-3.5 pr-4 align-top text-sm font-mono text-slate-600 whitespace-nowrap">{esc(r["deviation_text"])}</td>
+            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">{esc(r["actual_text"])}</td>
+            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">{esc(r["deviation_text"])}</td>
             <td class="py-3.5 align-top whitespace-nowrap">{outcome_pill(r["outcome"])}</td>
           </tr>""")
         return "\n".join(rows)
@@ -1161,7 +1161,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         <div class="overflow-x-auto">
           <table class="w-full text-left text-sm">
             <thead>
-              <tr class="text-xs font-mono text-slate-500">
+              <tr class="text-xs tabular-nums text-slate-500">
                 <th class="pb-3 pr-4 font-normal">Period</th>
                 <th class="pb-3 pr-4 font-normal">Metric</th>
                 <th class="pb-3 pr-4 font-normal">Guidance</th>
@@ -1209,7 +1209,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700">{esc(person["current_company"])}</span>
-            <span class="text-sm font-mono text-slate-500">Roster added: {esc(format_date(person["roster_added_date"]))}</span>
+            <span class="text-sm tabular-nums text-slate-500">Roster added: {esc(format_date(person["roster_added_date"]))}</span>
           </div>
         </div>
 
@@ -1360,7 +1360,7 @@ def render_range_bar(record: dict) -> str:
           </div>
           <div class="w-3.5 h-3.5 rounded-full {dot_cls} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {dot}%;" title="Reported actual"></div>
         </div>
-        <div class="flex flex-wrap justify-between gap-x-6 gap-y-1 text-xs font-mono text-slate-500">
+        <div class="flex flex-wrap justify-between gap-x-6 gap-y-1 text-xs tabular-nums text-slate-500">
           <span>Guidance band: {esc(record["guidance_text"])}</span>
           <span>Actual: {esc(record["actual_text"])} ({esc(record["deviation_text"])})</span>
         </div>
@@ -1394,12 +1394,12 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
             f'<p class="text-sm font-normal text-emerald-600">Revision context</p>'
             f'<p class="text-sm font-normal text-slate-800 leading-relaxed">'
             f'This is the last formal guidance for {esc(record["period"])}, superseding '
-            f'<a href="/statements/{esc(sid)}.html" class="text-emerald-700 hover:text-emerald-800 font-mono">{esc(sid)}</a>. '
+            f'<a href="/statements/{esc(sid)}.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">{esc(sid)}</a>. '
             f'Only first guidance counts in headline profile scores.</p></section>'
         )
     elif rid in superseded_by:
         links = ", ".join(
-            f'<a href="/statements/{esc(cid)}.html" class="text-emerald-700 hover:text-emerald-800 font-mono">{esc(cid)}</a>'
+            f'<a href="/statements/{esc(cid)}.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">{esc(cid)}</a>'
             for cid in superseded_by[rid]
         )
         revision_note = (
@@ -1453,7 +1453,7 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
         <div class="flex flex-wrap items-start justify-between gap-4 mb-2">
           <div>
             <p class="text-lg font-normal text-slate-600">{esc(exec_names)}</p>
-            <p class="text-sm font-mono text-slate-500 mt-0.5">{esc(record["company"])} {esc(record["period"])} · {esc(record["metric_label"])}</p>
+            <p class="text-sm tabular-nums text-slate-500 mt-0.5">{esc(record["company"])} {esc(record["period"])} · {esc(record["metric_label"])}</p>
           </div>
           {outcome_pill(record["outcome"])}
         </div>
@@ -1478,27 +1478,27 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
           <tbody>
             <tr>
               <td class="py-2 pr-6 text-slate-500 w-44">Stated guidance</td>
-              <td class="py-2 text-slate-900">{esc(record["guidance_text"])} <span class="font-mono text-slate-500">(band: {esc(record["band_width"])})</span></td>
+              <td class="py-2 text-slate-900">{esc(record["guidance_text"])} <span class="tabular-nums text-slate-500">(band: {esc(record["band_width"])})</span></td>
             </tr>
             <tr>
               <td class="py-2 pr-6 text-slate-500">Reported actual</td>
-              <td class="py-2 font-mono text-slate-900">{esc(record["actual_text"])}</td>
+              <td class="py-2 tabular-nums text-slate-900">{esc(record["actual_text"])}</td>
             </tr>
             <tr>
               <td class="py-2 pr-6 text-slate-500">Deviation from midpoint</td>
-              <td class="py-2 font-mono text-slate-900">{esc(record["deviation_text"])}</td>
+              <td class="py-2 tabular-nums text-slate-900">{esc(record["deviation_text"])}</td>
             </tr>
             <tr>
               <td class="py-2 pr-6 text-slate-500">Published</td>
-              <td class="py-2 text-sm font-mono text-slate-500">{esc(format_date(record["guidance_date"]))}</td>
+              <td class="py-2 text-sm tabular-nums text-slate-500">{esc(format_date(record["guidance_date"]))}</td>
             </tr>
             <tr>
               <td class="py-2 pr-6 text-slate-500">Period end</td>
-              <td class="py-2 text-sm font-mono text-slate-500">{esc(format_date(record["period_end_date"]))}</td>
+              <td class="py-2 text-sm tabular-nums text-slate-500">{esc(format_date(record["period_end_date"]))}</td>
             </tr>
             <tr>
               <td class="py-2 pr-6 text-slate-500">Resolved</td>
-              <td class="py-2 text-sm font-mono text-slate-500">{esc(format_date(record.get("actual_date")))}</td>
+              <td class="py-2 text-sm tabular-nums text-slate-500">{esc(format_date(record.get("actual_date")))}</td>
             </tr>
             <tr>
               <td class="py-2 pr-6 text-slate-500">Version</td>
@@ -1538,7 +1538,7 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
           {esc(record.get("note") or "Scored directly from primary company earnings releases and SEC filings under the original as-reported accounting definition.")}
         </p>
         <p class="pt-3 text-xs text-slate-400">
-          Record ID: <span class="font-mono">{esc(rid)}</span> · Scored under Trackrecord.info <a href="/methodology.html" class="text-emerald-700 hover:text-emerald-800 transition-colors">corporate guidance methodology</a>.
+          Record ID: <span class="tabular-nums">{esc(rid)}</span> · Scored under Trackrecord.info <a href="/methodology.html" class="text-emerald-700 hover:text-emerald-800 transition-colors">corporate guidance methodology</a>.
         </p>
       </section>
     </div>"""

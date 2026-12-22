@@ -137,7 +137,7 @@ def outcome_pill(outcome: str) -> str:
     """Shared pill family per VISUAL_SYSTEM.md section 2 — neutral slate/emerald/rose/amber only."""
     styles = {
         "Within range": "bg-emerald-600 text-white",
-        "Above range": "bg-slate-700 text-white",
+        "Above range": "bg-slate-200 text-slate-800",
         "Below range": "bg-rose-600 text-white",
         "Pending": "bg-amber-500 text-white",
         "Unscored (point)": "bg-slate-200 text-slate-700",
@@ -408,7 +408,7 @@ def select_latest_statements(records: list[dict], n: int = 3) -> list[dict]:
 
 OUTCOME_SOLID = {
     "Within range": "bg-emerald-600 text-white",
-    "Above range": "bg-slate-700 text-white",
+    "Above range": "bg-slate-200 text-slate-800",
     "Below range": "bg-rose-600 text-white",
 }
 STMT_PILL_BASE = "topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors"
@@ -492,7 +492,7 @@ def render_statement_card(it: dict) -> str:
     pills += [pill("people", x) for x in it["people"]]
     pills += [pill("roles", x) for x in it["roles"]]
     pills += [pill("metric", it["metric"]), pill("quarter", it["quarter"]), pill("year", it["year"])]
-    dot = OUTCOME_SOLID[it["outcome"]].split()[0]
+    dot = {"Within range": "bg-emerald-700", "Above range": "bg-slate-900", "Below range": "bg-rose-600"}[it["outcome"]]
     href = f'/statements/{esc(it["id"])}.html'
     return f"""        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4">
           <div class="space-y-4">
@@ -502,8 +502,8 @@ def render_statement_card(it: dict) -> str:
             </div>
             <div class="flex flex-wrap gap-1.5">{"".join(pills)}</div>
             <div class="relative h-3.5 flex items-center" aria-label="Guidance band versus reported actual">
-              <div class="bg-slate-200 h-2 rounded-full relative w-full"><div class="bg-emerald-200 h-2 rounded-full absolute top-0" style="left: {it["bl"]}%; width: {it["bw"]}%;"></div></div>
-              <div class="w-3.5 h-3.5 rounded-full {dot} absolute ring-2 ring-slate-100" style="left: calc({it["dl"]}% - 0.4375rem);"></div>
+              <div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: {it["bl"]}%; width: {it["bw"]}%;"></div></div>
+              <div class="w-3.5 h-3.5 rounded-full {dot} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {it["dl"]}%;"></div>
             </div>
             <div class="text-xs font-mono text-slate-500">{esc(it["guidance"])} · Actual {esc(it["actual"])} ({esc(it["dev"])})</div>
           </div>
@@ -582,7 +582,7 @@ STMT_JS = """  <script>
       var extraBtn = document.getElementById('stmt-extra-toggle');
       var extraRow = document.getElementById('stmt-extra');
       var BASE = 'topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors ';
-      var SOLID = { 'Within range': 'bg-emerald-600 text-white', 'Above range': 'bg-slate-700 text-white', 'Below range': 'bg-rose-600 text-white' };
+      var SOLID = { 'Within range': 'bg-emerald-600 text-white', 'Above range': 'bg-slate-200 text-slate-800', 'Below range': 'bg-rose-600 text-white' };
 
       function esc(v) {
         return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
@@ -592,7 +592,7 @@ STMT_JS = """  <script>
       function activeCls(d, v) {
         if (d === 'outcome' && v === 'Within range') return 'bg-emerald-600 text-white';
         if (d === 'outcome' && v === 'Below range') return 'bg-rose-600 text-white';
-        return 'bg-slate-700 text-white';
+        return 'bg-slate-900 text-white';
       }
       function pillHtml(d, v, neutral) {
         var on = isActive(d, v);
@@ -613,15 +613,15 @@ STMT_JS = """  <script>
         it.roles.forEach(function (x) { pills.push(pillHtml('roles', x, n)); });
         pills.push(pillHtml('metric', it.metric, n), pillHtml('quarter', it.quarter, n), pillHtml('year', it.year, n));
         var href = '/statements/' + esc(it.id) + '.html';
-        var dot = SOLID[it.outcome].split(' ')[0];
+        var dot = ({ 'Within range': 'bg-emerald-700', 'Above range': 'bg-slate-900', 'Below range': 'bg-rose-600' })[it.outcome];
         return '<article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4">' +
           '<div class="space-y-4"><div class="flex items-start justify-between gap-3">' +
           '<a href="' + href + '" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">' + esc(it.title) + '</a>' +
           '<span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal ' + SOLID[it.outcome] + '">' + esc(it.outcome) + '</span></div>' +
           '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' +
-          '<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2 rounded-full relative w-full">' +
-          '<div class="bg-emerald-200 h-2 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
-          '<div class="w-3.5 h-3.5 rounded-full ' + dot + ' absolute ring-2 ring-slate-100" style="left: calc(' + it.dl + '% - 0.4375rem);"></div></div>' +
+          '<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">' +
+          '<div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
+          '<div class="w-3.5 h-3.5 rounded-full ' + dot + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div></div>' +
           '<div class="text-xs font-mono text-slate-500">' + esc(it.guidance) + ' · Actual ' + esc(it.actual) + ' (' + esc(it.dev) + ')</div></div>' +
           '<div class="flex items-center justify-between gap-3"><span class="text-xs font-mono text-slate-500">' + esc(it.date) + '</span>' +
           '<a href="' + href + '" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>';
@@ -1179,7 +1179,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
 
     count_pills = [
         f'<span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">{c["Within range"]} within range</span>',
-        f'<span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-700 text-white">{c["Above range"]} above range</span>',
+        f'<span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">{c["Above range"]} above range</span>',
         f'<span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">{c["Below range"]} below range</span>',
     ]
     if c["Pending"]:
@@ -1348,17 +1348,17 @@ def render_range_bar(record: dict) -> str:
     band_width = max(round(pct(high) - band_left, 2), 1.0)
     dot = pct(actual)
     dot_cls = {
-        "Within range": "bg-emerald-600",
-        "Above range": "bg-slate-700",
+        "Within range": "bg-emerald-700",
+        "Above range": "bg-slate-900",
         "Below range": "bg-rose-600",
     }[record["outcome"]]
     return f"""      <section class="mt-10 space-y-3" aria-label="Guidance range versus reported actual">
         <p class="text-sm font-normal text-emerald-600">Guidance vs. actual</p>
         <div class="relative h-3.5 flex items-center">
-          <div class="bg-slate-200 rounded-full h-2 relative w-full">
-            <div class="bg-emerald-200/90 rounded-full h-2 absolute top-0" style="left: {band_left}%; width: {band_width}%;"></div>
+          <div class="bg-slate-200 rounded-full h-2.5 relative w-full">
+            <div class="bg-emerald-500/80 rounded-full h-2.5 absolute top-0" style="left: {band_left}%; width: {band_width}%;"></div>
           </div>
-          <div class="w-3.5 h-3.5 rounded-full {dot_cls} absolute ring-2 ring-white" style="left: calc({dot}% - 0.4375rem);" title="Reported actual"></div>
+          <div class="w-3.5 h-3.5 rounded-full {dot_cls} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {dot}%;" title="Reported actual"></div>
         </div>
         <div class="flex flex-wrap justify-between gap-x-6 gap-y-1 text-xs font-mono text-slate-500">
           <span>Guidance band: {esc(record["guidance_text"])}</span>

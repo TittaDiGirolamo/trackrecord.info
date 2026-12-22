@@ -90,7 +90,7 @@
       <section class="bg-slate-100 rounded-3xl p-8 space-y-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="flex items-center gap-x-4">
-            <div class="w-14 h-14 bg-indigo-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">PW</div>
+            <div class="w-14 h-14 bg-fuchsia-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">PW</div>
             <div>
               <h1 class="text-3xl md:text-4xl font-medium tracking-tight leading-tight text-slate-900">Peter Wennink</h1>
               <p class="mt-1 text-lg font-normal text-slate-600">Former President &amp; CEO (until April 2024)</p>
@@ -101,17 +101,20 @@
             <span class="text-sm tabular-nums text-slate-500">Roster added: 22 December 2026</span>
           </div>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">0 within range</span><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">0 above range</span><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">0 below range</span><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">1 unscored</span>
+        <div id="tr-summary" class="max-w-xl" aria-live="polite">
+          <p class="text-xs font-normal text-slate-500">Overall track record (first guidance)</p>
+          <div class="mt-2 flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">0/0</span><span class="text-sm font-normal text-slate-600">within range</span></div>
+          <div class="mt-3"><div class="h-3 rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true"></div></div>
+          <p class="mt-3 text-sm font-normal text-slate-600 tabular-nums">0 above · 0 below · 1 unscored</p>
+          <p class="mt-1 text-sm font-normal text-slate-600 tabular-nums">No resolved ranged first guidance yet</p>
         </div>
       </section>
 
       <section class="mt-8 grid md:grid-cols-3 gap-5">
-        <div class="p-6 rounded-2xl bg-slate-100 md:col-span-3 text-sm font-normal text-slate-600">No ranged resolved first-guidance records yet; see the guidance table below for qualitative and revision records.</div>
+        <div class="p-6 rounded-2xl bg-slate-100 md:col-span-3 text-sm font-normal text-slate-600">No ranged resolved first-guidance records yet; see the scorecards below for qualitative and revision records.</div>
       </section>
       <p class="mt-3 text-xs text-slate-400">
-        Headline counts and medians include first-guidance ranged outcomes only. Revised (last) guidance and unscored point/qualitative guidance are listed below as context.
+        Track record counts and medians use first-guidance ranged outcomes only; revised (last) guidance and unscored point or qualitative guidance stay visible as context. Medians are never combined across % and bps.
       </p>
 
 
@@ -123,46 +126,25 @@
         </ul>
       </section>
 
-      <section class="mt-12 space-y-4">
-        <div>
-          <p class="text-sm font-normal text-emerald-600 mb-2">Attribution group</p>
-          <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">Company Outlook (CFO + CEO)</h2>
-          <p class="mt-2 text-sm font-normal text-slate-600">Official quarterly and annual outlook tables attributed to the CFO and CEO locked on the issue date.</p>
+      <section class="mt-12" data-stmt-root>
+        <div class="mb-4">
+          <p class="text-sm font-normal text-emerald-600 mb-2">Statements</p>
+          <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">Guidance scorecards</h2>
+          <p class="mt-2 text-sm font-normal text-slate-600">Company Outlook (CFO + CEO) records and Individual statements, newest first. Tap a topic to filter; the track record above updates to match.</p>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead>
-              <tr class="text-xs tabular-nums text-slate-500">
-                <th class="pb-3 pr-4 font-normal">Period</th>
-                <th class="pb-3 pr-4 font-normal">Metric</th>
-                <th class="pb-3 pr-4 font-normal">Guidance</th>
-                <th class="pb-3 pr-4 font-normal">Actual</th>
-                <th class="pb-3 pr-4 font-normal">Deviation</th>
-                <th class="pb-3 font-normal">Outcome</th>
-              </tr>
-            </thead>
-            <tbody>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-fy2024-sales-first.html" class="text-slate-900 hover:text-emerald-700 transition-colors">FY 2024</a>
-              <div class="text-xs tabular-nums text-slate-500">24 January 2024</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-fy2024-sales-first.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>Similar to 2023 (€27.559B, qualitative)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: Qualitative (no range)</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">€28.263B</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+2.55%</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">Unscored (qualitative)</span></td>
-          </tr>
-            </tbody>
-          </table>
+        <div id="stmt-filter" class="space-y-3 mb-6">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-dim="outcome" data-val="Unscored" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Unscored</button><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="year" data-val="2024" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">2024</button>
+            <button type="button" id="stmt-extra-toggle" data-label="Quarters" class="inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-emerald-700 hover:text-emerald-800 transition-colors" aria-expanded="false">+ Quarters</button>
+            <button type="button" id="stmt-clear" class="hidden inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-slate-600 hover:text-slate-900 transition-colors">Clear filters</button>
+          </div>
+          <div id="stmt-extra" class="hidden flex flex-wrap gap-1.5"><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">FY</button></div>
         </div>
+        <div id="stmt-grid" class="grid md:grid-cols-2 gap-4">
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-fy2024-sales-first.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML FY 2024 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-white text-slate-600">Unscored (qualitative)</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">FY</button><button type="button" data-dim="year" data-val="2024" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2024</button></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">Similar to 2023 (€27.559B, qualitative)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">€28.263B (+2.55%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-fy2024-sales-first.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        </div>
+        <p id="stmt-empty" class="hidden mt-2 text-slate-600 font-normal">No statements match these topics. <button type="button" class="stmt-clear-inline text-emerald-700 hover:text-emerald-800 transition-colors">Clear filters</button></p>
+        <script type="application/json" id="stmt-data">{"card_dims":["metric","quarter","year"],"defaults":null,"home":false,"items":[{"attr":"Company Outlook (CFO + CEO)","bl":null,"bw":null,"company":"ASML","defchange":false,"devnum":2.55,"dl":null,"guidance":"Similar to 2023 (€27.559B, qualitative)","id":"guid-asml-fy2024-sales-first","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Unscored","outcome_label":"Unscored (qualitative)","people":["Roger Dassen","Peter Wennink"],"quarter":"FY","ranged":false,"result":"€28.263B (+2.55%)","roles":["CFO","CEO"],"title":"ASML FY 2024 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2024"}],"max_shown":0,"show_attr":true}</script>
       </section>
 
       <section class="mt-14 p-8 rounded-3xl bg-slate-100 max-w-2xl space-y-4" id="follow-person">
@@ -280,6 +262,185 @@
           btn.textContent = orig;
         }
       });
+    })();
+  </script>  <script>
+    (function () {
+      var root = document.querySelector('[data-stmt-root]');
+      var dataEl = document.getElementById('stmt-data');
+      if (!root || !dataEl) return;
+      var CFG = JSON.parse(dataEl.textContent);
+      var ITEMS = CFG.items, DEFAULTS = CFG.defaults || null, CARD_DIMS = CFG.card_dims, MAX = CFG.max_shown || 0;
+      var DIMS = ['company', 'people', 'roles', 'metric', 'quarter', 'year', 'outcome'];
+      var active = {};
+      DIMS.forEach(function (d) { active[d] = []; });
+      var showAll = false;
+      var byId = function (id) { return document.getElementById(id); };
+      var grid = byId('stmt-grid'), note = byId('stmt-note'), moreWrap = byId('stmt-more-wrap'), moreBtn = byId('stmt-more');
+      var empty = byId('stmt-empty'), clearBtn = byId('stmt-clear'), extraBtn = byId('stmt-extra-toggle'), extraRow = byId('stmt-extra');
+      var tr = byId('tr-summary');
+      var trDefault = tr ? tr.innerHTML : '';
+      var BASE = 'topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors ';
+      var STATIC = 'inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal ';
+      var BADGE = { 'Within range': 'bg-emerald-600 text-white', 'Above range': 'bg-slate-200 text-slate-800', 'Below range': 'bg-rose-600 text-white', 'Pending': 'bg-amber-500 text-white', 'Unscored': 'bg-white text-slate-600' };
+      var DOT = { 'Within range': 'bg-emerald-700', 'Above range': 'bg-slate-900', 'Below range': 'bg-rose-600' };
+
+      function esc(v) {
+        return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+      }
+      function isActive(d, v) { return active[d].indexOf(v) !== -1; }
+      function activeCount() { var n = 0; DIMS.forEach(function (d) { n += active[d].length; }); return n; }
+      function activeCls(d, v) {
+        if (d === 'outcome' && v === 'Within range') return 'bg-emerald-600 text-white';
+        if (d === 'outcome' && v === 'Below range') return 'bg-rose-600 text-white';
+        return 'bg-slate-900 text-white';
+      }
+      function pillHtml(d, v, neutral) {
+        var on = isActive(d, v);
+        return '<button type="button" data-dim="' + d + '" data-val="' + esc(v) + '" class="' + BASE + (on ? activeCls(d, v) : neutral) + '">' +
+          esc(v) + (on ? ' <span aria-hidden="true">×</span>' : '') + '</button>';
+      }
+      function matches(it) {
+        return DIMS.every(function (d) {
+          if (!active[d].length) return true;
+          var vals = Array.isArray(it[d]) ? it[d] : [it[d]];
+          return active[d].some(function (a) { return vals.indexOf(a) !== -1; });
+        });
+      }
+      function stacked(w, a, b, h) {
+        var t = w + a + b, segs = '';
+        if (t) {
+          [[w, 'bg-emerald-600'], [a, 'bg-slate-400'], [b, 'bg-rose-600']].forEach(function (s) {
+            if (s[0]) segs += '<div class="' + s[1] + ' h-full" style="width: ' + (Math.round(s[0] / t * 10000) / 100) + '%;"></div>';
+          });
+        }
+        return '<div class="' + h + ' rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true">' + segs + '</div>';
+      }
+      function card(it) {
+        var n = 'bg-white hover:bg-slate-200 text-slate-600', pills = [];
+        CARD_DIMS.forEach(function (d) {
+          var v = it[d];
+          (Array.isArray(v) ? v : [v]).forEach(function (x) { pills.push(pillHtml(d, x, n)); });
+        });
+        var href = '/statements/' + esc(it.id) + '.html';
+        var bar = it.ranged
+          ? '<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">' +
+            '<div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
+            '<div class="w-3.5 h-3.5 rounded-full ' + DOT[it.outcome] + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div></div>'
+          : '';
+        var attr = CFG.show_attr ? '<div class="mt-1 text-xs font-normal text-slate-500">' + esc(it.attr) + '</div>' : '';
+        var flags = (it.version === 'last' ? '<span class="' + STATIC + 'bg-white text-slate-600">Revised (last)</span>' : '') +
+          (it.defchange ? '<span class="' + STATIC + 'bg-amber-500 text-white">Definition change</span>' : '');
+        return '<article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4">' +
+          '<div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0">' +
+          '<a href="' + href + '" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">' + esc(it.title) + '</a>' + attr + '</div>' +
+          '<span class="' + STATIC + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span></div>' +
+          '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' + bar +
+          '<div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div>' +
+          '<div class="text-sm text-slate-600 tabular-nums">' + esc(it.guidance) + '</div></div>' +
+          '<div class="text-right"><div class="text-xs text-slate-400">Result</div>' +
+          '<div class="text-sm font-medium text-slate-900 tabular-nums">' + esc(it.result) + '</div></div></div></div>' +
+          '<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">' + flags + '</div>' +
+          '<a href="' + href + '" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>';
+      }
+      function fmt(m, u) {
+        var s = m > 0 ? '+' : '';
+        if (u === 'percent') return s + m.toFixed(2) + '%';
+        if (u === 'bps') return s + Math.round(m).toLocaleString('en-US') + ' bps';
+        return s + m.toFixed(2);
+      }
+      function median(a) {
+        var v = a.slice().sort(function (x, y) { return x - y; });
+        var m = Math.floor(v.length / 2);
+        return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+      }
+      function updateTrack(list) {
+        if (!tr) return;
+        if (!list) { tr.innerHTML = trDefault; return; }
+        var first = list.filter(function (it) { return it.version === 'first'; });
+        var ranged = first.filter(function (it) { return it.ranged; });
+        var cnt = function (arr, o) { return arr.filter(function (it) { return it.outcome === o; }).length; };
+        var w = cnt(ranged, 'Within range'), a = cnt(ranged, 'Above range'), b = cnt(ranged, 'Below range');
+        var pend = cnt(first, 'Pending'), uns = cnt(first, 'Unscored');
+        var byUnit = {}, units = [];
+        ranged.forEach(function (it) {
+          if (it.devnum === null || it.devnum === undefined) return;
+          if (!byUnit[it.unit]) { byUnit[it.unit] = { vals: [], groups: [] }; units.push(it.unit); }
+          byUnit[it.unit].vals.push(it.devnum);
+          if (byUnit[it.unit].groups.indexOf(it.metric) === -1) byUnit[it.unit].groups.push(it.metric);
+        });
+        units.sort();
+        var med, medCls = 'mt-1 text-sm font-normal text-slate-600 tabular-nums';
+        if (!units.length) {
+          med = 'No resolved ranged first guidance in this selection';
+        } else if (units.length === 1) {
+          med = 'Median deviation: ' + fmt(median(byUnit[units[0]].vals), units[0]);
+          medCls = 'mt-1 text-sm font-medium text-slate-900 tabular-nums';
+        } else {
+          med = units.map(function (u) { return byUnit[u].groups.join(' / ') + ' med ' + fmt(median(byUnit[u].vals), u); }).join(' · ');
+        }
+        var labels = [];
+        DIMS.forEach(function (d) { active[d].forEach(function (v) { labels.push(v); }); });
+        var parts = [a + ' above', b + ' below'];
+        if (pend) parts.push(pend + ' pending');
+        if (uns) parts.push(uns + ' unscored');
+        tr.innerHTML = '<p class="text-xs font-normal text-slate-500">' + esc('Filtered track record · ' + labels.join(' · ')) + '</p>' +
+          '<div class="mt-2 flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">' + w + '/' + (w + a + b) + '</span>' +
+          '<span class="text-sm font-normal text-slate-600">within range</span></div>' +
+          '<div class="mt-3">' + stacked(w, a, b, 'h-3') + '</div>' +
+          '<p class="mt-3 text-sm font-normal text-slate-600 tabular-nums">' + parts.join(' · ') + '</p>' +
+          '<p class="' + medCls + '">' + esc(med) + '</p>';
+      }
+      function setExtra(open) {
+        if (!extraRow || !extraBtn) return;
+        extraRow.classList.toggle('hidden', !open);
+        extraBtn.setAttribute('aria-expanded', String(open));
+        extraBtn.textContent = (open ? '− ' : '+ ') + extraBtn.getAttribute('data-label');
+      }
+      function render() {
+        var n = activeCount();
+        var list = n ? ITEMS.filter(matches) : (DEFAULTS ? DEFAULTS.map(function (i) { return ITEMS[i]; }) : ITEMS.slice());
+        var shown = (MAX && n && !showAll) ? list.slice(0, MAX) : list;
+        grid.innerHTML = shown.map(card).join('');
+        if (note && CFG.home) {
+          note.textContent = n
+            ? list.length + ' matching statement' + (list.length === 1 ? '' : 's') + ' of ' + ITEMS.length + ' scored'
+            : 'Showing 3 varied highlights of ' + ITEMS.length + ' scored statements — tap any topic pill to filter';
+        }
+        if (moreWrap && moreBtn) {
+          moreWrap.classList.toggle('hidden', !(MAX && n && list.length > MAX));
+          moreBtn.textContent = showAll ? 'Show top ' + MAX : 'Show all ' + list.length + ' matches';
+        }
+        if (empty) empty.classList.toggle('hidden', !(n && list.length === 0));
+        if (clearBtn) clearBtn.classList.toggle('hidden', n === 0);
+        root.querySelectorAll('#stmt-filter .topic-pill').forEach(function (b) {
+          var tmp = document.createElement('div');
+          tmp.innerHTML = pillHtml(b.getAttribute('data-dim'), b.getAttribute('data-val'), 'bg-slate-100 hover:bg-slate-200 text-slate-600');
+          b.className = tmp.firstChild.className;
+          b.innerHTML = tmp.firstChild.innerHTML;
+        });
+        if (extraRow) {
+          var any = false;
+          extraRow.querySelectorAll('.topic-pill').forEach(function (b) { if (isActive(b.getAttribute('data-dim'), b.getAttribute('data-val'))) any = true; });
+          if (any) setExtra(true);
+        }
+        updateTrack(n ? list : null);
+      }
+      function clearAll() { DIMS.forEach(function (d) { active[d] = []; }); showAll = false; render(); }
+      root.addEventListener('click', function (e) {
+        var pill = e.target.closest('.topic-pill');
+        if (pill) {
+          var d = pill.getAttribute('data-dim'), v = pill.getAttribute('data-val');
+          var i = active[d].indexOf(v);
+          if (i === -1) active[d].push(v); else active[d].splice(i, 1);
+          showAll = false;
+          render();
+          return;
+        }
+        if (e.target.closest('#stmt-clear') || e.target.closest('.stmt-clear-inline')) { clearAll(); return; }
+        if (e.target.closest('#stmt-more')) { showAll = !showAll; render(); return; }
+        if (e.target.closest('#stmt-extra-toggle')) { setExtra(extraRow.classList.contains('hidden')); }
+      });
+      render();
     })();
   </script>
 </body>

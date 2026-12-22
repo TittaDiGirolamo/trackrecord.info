@@ -90,7 +90,7 @@
       <section class="bg-slate-100 rounded-3xl p-8 space-y-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="flex items-center gap-x-4">
-            <div class="w-14 h-14 bg-violet-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">RD</div>
+            <div class="w-14 h-14 bg-cyan-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">RD</div>
             <div>
               <h1 class="text-3xl md:text-4xl font-medium tracking-tight leading-tight text-slate-900">Roger Dassen</h1>
               <p class="mt-1 text-lg font-normal text-slate-600">EVP &amp; CFO</p>
@@ -101,25 +101,30 @@
             <span class="text-sm tabular-nums text-slate-500">Roster added: 22 December 2026</span>
           </div>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">11 within range</span><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">7 above range</span><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">0 below range</span><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">4 pending</span><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">1 unscored</span>
+        <div id="tr-summary" class="max-w-xl" aria-live="polite">
+          <p class="text-xs font-normal text-slate-500">Overall track record (first guidance)</p>
+          <div class="mt-2 flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">11/18</span><span class="text-sm font-normal text-slate-600">within range</span></div>
+          <div class="mt-3"><div class="h-3 rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true"><div class="bg-emerald-600 h-full" style="width: 61.11%;"></div><div class="bg-slate-400 h-full" style="width: 38.89%;"></div></div></div>
+          <p class="mt-3 text-sm font-normal text-slate-600 tabular-nums">7 above · 0 below · 4 pending · 1 unscored</p>
+          <p class="mt-1 text-sm font-normal text-slate-600 tabular-nums">Total net sales (US GAAP): median +2.29% · Gross margin (US GAAP): median +150 bps</p>
         </div>
       </section>
 
       <section class="mt-8 grid md:grid-cols-3 gap-5">
-                <div class="p-6 rounded-2xl bg-slate-100 space-y-2">
+                <div class="p-6 rounded-2xl bg-slate-100 space-y-3">
           <p class="text-sm font-normal text-slate-600">Total net sales (US GAAP)</p>
-          <p class="text-2xl font-medium tracking-tight text-slate-900">7/9 within range</p>
-          <p class="text-sm tabular-nums text-slate-500">Above: 2 · Below: 0 · Median: +2.29%</p>
-        </div>        <div class="p-6 rounded-2xl bg-slate-100 space-y-2">
+          <p class="text-2xl font-medium tracking-tight text-slate-900 tabular-nums">7/9 within range</p>
+          <div class="h-2 rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true"><div class="bg-emerald-600 h-full" style="width: 77.78%;"></div><div class="bg-slate-400 h-full" style="width: 22.22%;"></div></div>
+          <p class="text-sm font-normal text-slate-500 tabular-nums">Above: 2 · Below: 0 · Median: +2.29%</p>
+        </div>        <div class="p-6 rounded-2xl bg-slate-100 space-y-3">
           <p class="text-sm font-normal text-slate-600">Gross margin (US GAAP)</p>
-          <p class="text-2xl font-medium tracking-tight text-slate-900">4/9 within range</p>
-          <p class="text-sm tabular-nums text-slate-500">Above: 5 · Below: 0 · Median: +150 bps</p>
+          <p class="text-2xl font-medium tracking-tight text-slate-900 tabular-nums">4/9 within range</p>
+          <div class="h-2 rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true"><div class="bg-emerald-600 h-full" style="width: 44.44%;"></div><div class="bg-slate-400 h-full" style="width: 55.56%;"></div></div>
+          <p class="text-sm font-normal text-slate-500 tabular-nums">Above: 5 · Below: 0 · Median: +150 bps</p>
         </div>
       </section>
       <p class="mt-3 text-xs text-slate-400">
-        Headline counts and medians include first-guidance ranged outcomes only. Revised (last) guidance and unscored point/qualitative guidance are listed below as context.
+        Track record counts and medians use first-guidance ranged outcomes only; revised (last) guidance and unscored point or qualitative guidance stay visible as context. Medians are never combined across % and bps.
       </p>
 
       <section class="mt-8 p-6 rounded-2xl bg-amber-50 space-y-3">
@@ -134,532 +139,52 @@
         </ul>
       </section>
 
-      <section class="mt-12 space-y-4">
-        <div>
-          <p class="text-sm font-normal text-emerald-600 mb-2">Attribution group</p>
-          <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">Company Outlook (CFO + CEO)</h2>
-          <p class="mt-2 text-sm font-normal text-slate-600">Official quarterly and annual outlook tables attributed to the CFO and CEO locked on the issue date.</p>
+      <section class="mt-12" data-stmt-root>
+        <div class="mb-4">
+          <p class="text-sm font-normal text-emerald-600 mb-2">Statements</p>
+          <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">Guidance scorecards</h2>
+          <p class="mt-2 text-sm font-normal text-slate-600">Company Outlook (CFO + CEO) records and Individual statements, newest first. Tap a topic to filter; the track record above updates to match.</p>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead>
-              <tr class="text-xs tabular-nums text-slate-500">
-                <th class="pb-3 pr-4 font-normal">Period</th>
-                <th class="pb-3 pr-4 font-normal">Metric</th>
-                <th class="pb-3 pr-4 font-normal">Guidance</th>
-                <th class="pb-3 pr-4 font-normal">Actual</th>
-                <th class="pb-3 pr-4 font-normal">Deviation</th>
-                <th class="pb-3 font-normal">Outcome</th>
-              </tr>
-            </thead>
-            <tbody>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-fy2026-sales-last.html" class="text-slate-900 hover:text-emerald-700 transition-colors">FY 2026</a>
-              <div class="text-xs tabular-nums text-slate-500">14 October 2026</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-fy2026-sales-last.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">Revised (last)</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700">Pre-committed</span></div>
-              <div class="mt-1 text-xs text-slate-400">Revises <a href="/statements/guid-asml-fy2026-sales-first.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">guid-asml-fy2026-sales-first</a></div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>€44.0B–€45.0B (±1.1%)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±1.1%</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">Pending</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">Pending</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">Pending</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-fy2026-gm-last.html" class="text-slate-900 hover:text-emerald-700 transition-colors">FY 2026</a>
-              <div class="text-xs tabular-nums text-slate-500">14 October 2026</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-fy2026-gm-last.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Gross margin (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">Revised (last)</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700">Pre-committed</span></div>
-              <div class="mt-1 text-xs text-slate-400">Revises <a href="/statements/guid-asml-fy2026-gm-first.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">guid-asml-fy2026-gm-first</a></div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>~56% (point, no range)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: Point (no range)</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">Pending</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">Pending</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">Pending</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2026-q4-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q4 2026</a>
-              <div class="text-xs tabular-nums text-slate-500">14 October 2026</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2026-q4-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700">Pre-committed</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>€14.2B–€15.2B (±3.4%)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±3.4%</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">Pending</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">Pending</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">Pending</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2026-q4-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q4 2026</a>
-              <div class="text-xs tabular-nums text-slate-500">14 October 2026</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2026-q4-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Gross margin (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700">Pre-committed</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>~57% (point, no range)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: Point (no range)</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">Pending</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">Pending</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">Pending</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2026-q3-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q3 2026</a>
-              <div class="text-xs tabular-nums text-slate-500">15 July 2026</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2026-q3-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>€11.0B–€12.0B (±4.3%)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±4.3%</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">€11.662B</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+1.41%</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2026-q3-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q3 2026</a>
-              <div class="text-xs tabular-nums text-slate-500">15 July 2026</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2026-q3-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Gross margin (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>55%–57% (±100 bps)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±100 bps</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">57.5%</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+150 bps</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2026-q2-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q2 2026</a>
-              <div class="text-xs tabular-nums text-slate-500">15 April 2026</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2026-q2-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>€8.4B–€9.0B (±3.4%)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±3.4%</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">€9.326B</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+7.20%</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2026-q2-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q2 2026</a>
-              <div class="text-xs tabular-nums text-slate-500">15 April 2026</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2026-q2-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Gross margin (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>51%–52% (±50 bps)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±50 bps</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">54%</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+250 bps</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-fy2026-sales-first.html" class="text-slate-900 hover:text-emerald-700 transition-colors">FY 2026</a>
-              <div class="text-xs tabular-nums text-slate-500">28 January 2026</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-fy2026-sales-first.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700">Pre-committed</span></div>
-              <div class="mt-1 text-xs text-slate-400">Later revised: <a href="/statements/guid-asml-fy2026-sales-last.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">FY 2026 last</a></div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>€34.0B–€39.0B (±6.8%)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±6.8%</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">Pending</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">Pending</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">Pending</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-fy2026-gm-first.html" class="text-slate-900 hover:text-emerald-700 transition-colors">FY 2026</a>
-              <div class="text-xs tabular-nums text-slate-500">28 January 2026</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-fy2026-gm-first.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Gross margin (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700">Pre-committed</span></div>
-              <div class="mt-1 text-xs text-slate-400">Later revised: <a href="/statements/guid-asml-fy2026-gm-last.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">FY 2026 last</a></div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>51%–53% (±100 bps)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±100 bps</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">Pending</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">Pending</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">Pending</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2026-q1-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q1 2026</a>
-              <div class="text-xs tabular-nums text-slate-500">28 January 2026</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2026-q1-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>€8.2B–€8.9B (±4.1%)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±4.1%</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">€8.767B</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+2.54%</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2026-q1-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q1 2026</a>
-              <div class="text-xs tabular-nums text-slate-500">28 January 2026</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2026-q1-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Gross margin (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>51%–53% (±100 bps)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±100 bps</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">53%</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+100 bps</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2025-q4-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q4 2025</a>
-              <div class="text-xs tabular-nums text-slate-500">15 October 2025</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2025-q4-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>€9.2B–€9.8B (±3.2%)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±3.2%</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">€9.718B</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+2.29%</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2025-q4-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q4 2025</a>
-              <div class="text-xs tabular-nums text-slate-500">15 October 2025</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2025-q4-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Gross margin (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>51%–53% (±100 bps)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±100 bps</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">52.2%</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+20 bps</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-fy2025-sales-last.html" class="text-slate-900 hover:text-emerald-700 transition-colors">FY 2025</a>
-              <div class="text-xs tabular-nums text-slate-500">16 July 2025</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-fy2025-sales-last.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">Revised (last)</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              <div class="mt-1 text-xs text-slate-400">Revises <a href="/statements/guid-asml-fy2025-sales-first.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">guid-asml-fy2025-sales-first</a></div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>~15% YoY ≈ €32.50B (point, no range)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: Point (no range)</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">€32.667B</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+0.51%</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">Unscored (point)</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-fy2025-gm-last.html" class="text-slate-900 hover:text-emerald-700 transition-colors">FY 2025</a>
-              <div class="text-xs tabular-nums text-slate-500">16 July 2025</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-fy2025-gm-last.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Gross margin (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">Revised (last)</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              <div class="mt-1 text-xs text-slate-400">Revises <a href="/statements/guid-asml-fy2025-gm-first.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">guid-asml-fy2025-gm-first</a></div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>~52% (point, no range)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: Point (no range)</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">52.8%</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+80 bps</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">Unscored (point)</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2025-q3-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q3 2025</a>
-              <div class="text-xs tabular-nums text-slate-500">16 July 2025</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2025-q3-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>€7.4B–€7.9B (±3.3%)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±3.3%</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">€7.516B</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">-1.75%</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2025-q3-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q3 2025</a>
-              <div class="text-xs tabular-nums text-slate-500">16 July 2025</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2025-q3-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Gross margin (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>50%–52% (±100 bps)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±100 bps</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">51.6%</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+60 bps</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2025-q2-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q2 2025</a>
-              <div class="text-xs tabular-nums text-slate-500">16 April 2025</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2025-q2-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>€7.2B–€7.7B (±3.4%)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±3.4%</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">€7.692B</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+3.25%</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2025-q2-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q2 2025</a>
-              <div class="text-xs tabular-nums text-slate-500">16 April 2025</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2025-q2-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Gross margin (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>50%–53% (±150 bps)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±150 bps</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">53.7%</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+220 bps</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2025-q1-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q1 2025</a>
-              <div class="text-xs tabular-nums text-slate-500">29 January 2025</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2025-q1-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>€7.5B–€8.0B (±3.2%)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±3.2%</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">€7.742B</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">-0.10%</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2025-q1-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q1 2025</a>
-              <div class="text-xs tabular-nums text-slate-500">29 January 2025</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2025-q1-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Gross margin (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>52%–53% (±50 bps)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±50 bps</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">54%</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+150 bps</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-fy2025-sales-first.html" class="text-slate-900 hover:text-emerald-700 transition-colors">FY 2025</a>
-              <div class="text-xs tabular-nums text-slate-500">15 October 2024</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-fy2025-sales-first.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              <div class="mt-1 text-xs text-slate-400">Later revised: <a href="/statements/guid-asml-fy2025-sales-last.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">FY 2025 last</a></div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>€30.0B–€35.0B (±7.7%)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±7.7%</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">€32.667B</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+0.51%</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-fy2025-gm-first.html" class="text-slate-900 hover:text-emerald-700 transition-colors">FY 2025</a>
-              <div class="text-xs tabular-nums text-slate-500">15 October 2024</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-fy2025-gm-first.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Gross margin (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              <div class="mt-1 text-xs text-slate-400">Later revised: <a href="/statements/guid-asml-fy2025-gm-last.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">FY 2025 last</a></div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>51%–53% (±100 bps)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±100 bps</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">52.8%</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+80 bps</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-fy2024-sales-last.html" class="text-slate-900 hover:text-emerald-700 transition-colors">FY 2024</a>
-              <div class="text-xs tabular-nums text-slate-500">15 October 2024</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-fy2024-sales-last.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">Revised (last)</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              <div class="mt-1 text-xs text-slate-400">Revises <a href="/statements/guid-asml-fy2024-sales-first.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">guid-asml-fy2024-sales-first</a></div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>~€28.0B (point, no range)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: Point (no range)</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">€28.263B</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+0.94%</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">Unscored (point)</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2024-q4-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q4 2024</a>
-              <div class="text-xs tabular-nums text-slate-500">15 October 2024</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2024-q4-sales.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>€8.8B–€9.2B (±2.2%)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±2.2%</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">€9.263B</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+2.92%</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-2024-q4-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Q4 2024</a>
-              <div class="text-xs tabular-nums text-slate-500">15 October 2024</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-2024-q4-gm.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Gross margin (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>49%–50% (±50 bps)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: ±50 bps</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">51.7%</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+220 bps</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></td>
-          </tr>
-          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/guid-asml-fy2024-sales-first.html" class="text-slate-900 hover:text-emerald-700 transition-colors">FY 2024</a>
-              <div class="text-xs tabular-nums text-slate-500">24 January 2024</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/guid-asml-fy2024-sales-first.html" class="text-slate-900 hover:text-emerald-700 transition-colors">Total net sales (US GAAP)</a>
-              <div class="mt-1 flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span> <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">Backfilled</span></div>
-              <div class="mt-1 text-xs text-slate-400">Later revised: <a href="/statements/guid-asml-fy2024-sales-last.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">FY 2024 last</a></div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>Similar to 2023 (€27.559B, qualitative)</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: Qualitative (no range)</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">€28.263B</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">+2.55%</td>
-            <td class="py-3.5 align-top whitespace-nowrap"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">Unscored (qualitative)</span></td>
-          </tr>
-            </tbody>
-          </table>
+        <div id="stmt-filter" class="space-y-3 mb-6">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-dim="outcome" data-val="Within range" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Within range</button><button type="button" data-dim="outcome" data-val="Above range" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Above range</button><button type="button" data-dim="outcome" data-val="Pending" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Pending</button><button type="button" data-dim="outcome" data-val="Unscored" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Unscored</button><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">2026</button><button type="button" data-dim="year" data-val="2025" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">2025</button><button type="button" data-dim="year" data-val="2024" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">2024</button>
+            <button type="button" id="stmt-extra-toggle" data-label="Quarters" class="inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-emerald-700 hover:text-emerald-800 transition-colors" aria-expanded="false">+ Quarters</button>
+            <button type="button" id="stmt-clear" class="hidden inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-slate-600 hover:text-slate-900 transition-colors">Clear filters</button>
+          </div>
+          <div id="stmt-extra" class="hidden flex flex-wrap gap-1.5"><button type="button" data-dim="quarter" data-val="Q1" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Q1</button><button type="button" data-dim="quarter" data-val="Q2" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Q2</button><button type="button" data-dim="quarter" data-val="Q3" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Q3</button><button type="button" data-dim="quarter" data-val="Q4" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Q4</button><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">FY</button></div>
         </div>
+        <div id="stmt-grid" class="grid md:grid-cols-2 gap-4">
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-fy2026-sales-last.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML FY 2026 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">Pending</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">FY</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">€44.0B–€45.0B (±1.1%)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">Pending</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-white text-slate-600">Revised (last)</span></div><a href="/statements/guid-asml-fy2026-sales-last.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-fy2026-gm-last.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML FY 2026 · Gross margin (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">Pending</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">FY</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">~56% (point, no range)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">Pending</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-white text-slate-600">Revised (last)</span></div><a href="/statements/guid-asml-fy2026-gm-last.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2026-q4-sales.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q4 2026 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">Pending</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="Q4" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q4</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">€14.2B–€15.2B (±3.4%)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">Pending</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2026-q4-sales.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2026-q4-gm.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q4 2026 · Gross margin (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">Pending</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="quarter" data-val="Q4" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q4</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">~57% (point, no range)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">Pending</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2026-q4-gm.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2026-q3-sales.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q3 2026 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="Q3" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q3</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 80.64%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-emerald-700 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 63.06%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">€11.0B–€12.0B (±4.3%)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">€11.662B (+1.41%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2026-q3-sales.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2026-q3-gm.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q3 2026 · Gross margin (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="quarter" data-val="Q3" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q3</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 64.51%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-slate-900 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 90.32%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">55%–57% (±100 bps)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">57.5% (+150 bps)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2026-q3-gm.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2026-q2-sales.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q2 2026 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="Q2" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q2</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 52.25%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-slate-900 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 90.32%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">€8.4B–€9.0B (±3.4%)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">€9.326B (+7.20%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2026-q2-sales.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2026-q2-gm.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q2 2026 · Gross margin (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="quarter" data-val="Q2" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q2</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 26.88%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-slate-900 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 90.32%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">51%–52% (±50 bps)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">54% (+250 bps)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2026-q2-gm.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-fy2026-sales-first.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML FY 2026 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">Pending</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">FY</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">€34.0B–€39.0B (±6.8%)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">Pending</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-fy2026-sales-first.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-fy2026-gm-first.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML FY 2026 · Gross margin (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">Pending</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">FY</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">51%–53% (±100 bps)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">Pending</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-fy2026-gm-first.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2026-q1-sales.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q1 2026 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="Q1" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q1</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 80.64%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-emerald-700 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 75.0%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">€8.2B–€8.9B (±4.1%)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">€8.767B (+2.54%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2026-q1-sales.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2026-q1-gm.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q1 2026 · Gross margin (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="quarter" data-val="Q1" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q1</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2026</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 80.64%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-emerald-700 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 90.32%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">51%–53% (±100 bps)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">53% (+100 bps)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2026-q1-gm.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2025-q4-sales.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q4 2025 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="Q4" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q4</button><button type="button" data-dim="year" data-val="2025" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2025</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 80.64%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-emerald-700 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 79.3%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">€9.2B–€9.8B (±3.2%)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">€9.718B (+2.29%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2025-q4-sales.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2025-q4-gm.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q4 2025 · Gross margin (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="quarter" data-val="Q4" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q4</button><button type="button" data-dim="year" data-val="2025" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2025</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 80.64%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-emerald-700 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 58.06%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">51%–53% (±100 bps)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">52.2% (+20 bps)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2025-q4-gm.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-fy2025-sales-last.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML FY 2025 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-white text-slate-600">Unscored (point)</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">FY</button><button type="button" data-dim="year" data-val="2025" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2025</button></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">~15% YoY ≈ €32.50B (point, no range)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">€32.667B (+0.51%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-white text-slate-600">Revised (last)</span></div><a href="/statements/guid-asml-fy2025-sales-last.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-fy2025-gm-last.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML FY 2025 · Gross margin (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-white text-slate-600">Unscored (point)</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">FY</button><button type="button" data-dim="year" data-val="2025" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2025</button></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">~52% (point, no range)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">52.8% (+80 bps)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-white text-slate-600">Revised (last)</span></div><a href="/statements/guid-asml-fy2025-gm-last.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2025-q3-sales.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q3 2025 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="Q3" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q3</button><button type="button" data-dim="year" data-val="2025" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2025</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 80.64%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-emerald-700 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 28.39%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">€7.4B–€7.9B (±3.3%)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">€7.516B (-1.75%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2025-q3-sales.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2025-q3-gm.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q3 2025 · Gross margin (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="quarter" data-val="Q3" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q3</button><button type="button" data-dim="year" data-val="2025" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2025</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 80.64%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-emerald-700 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 74.19%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">50%–52% (±100 bps)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">51.6% (+60 bps)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2025-q3-gm.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2025-q2-sales.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q2 2025 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="Q2" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q2</button><button type="button" data-dim="year" data-val="2025" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2025</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 80.64%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-emerald-700 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 89.03%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">€7.2B–€7.7B (±3.4%)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">€7.692B (+3.25%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2025-q2-sales.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2025-q2-gm.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q2 2025 · Gross margin (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="quarter" data-val="Q2" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q2</button><button type="button" data-dim="year" data-val="2025" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2025</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 65.39%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-slate-900 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 90.32%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">50%–53% (±150 bps)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">53.7% (+220 bps)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2025-q2-gm.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2025-q1-sales.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q1 2025 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="Q1" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q1</button><button type="button" data-dim="year" data-val="2025" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2025</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 80.64%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-emerald-700 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 48.71%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">€7.5B–€8.0B (±3.2%)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">€7.742B (-0.10%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2025-q1-sales.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2025-q1-gm.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q1 2025 · Gross margin (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="quarter" data-val="Q1" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q1</button><button type="button" data-dim="year" data-val="2025" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2025</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 40.32%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-slate-900 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 90.32%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">52%–53% (±50 bps)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">54% (+150 bps)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2025-q1-gm.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-fy2025-sales-first.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML FY 2025 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">FY</button><button type="button" data-dim="year" data-val="2025" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2025</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 80.64%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-emerald-700 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 52.69%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">€30.0B–€35.0B (±7.7%)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">€32.667B (+0.51%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-fy2025-sales-first.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-fy2025-gm-first.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML FY 2025 · Gross margin (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">Within range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">FY</button><button type="button" data-dim="year" data-val="2025" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2025</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 80.64%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-emerald-700 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 82.26%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">51%–53% (±100 bps)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">52.8% (+80 bps)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-fy2025-gm-first.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-fy2024-sales-last.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML FY 2024 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-white text-slate-600">Unscored (point)</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">FY</button><button type="button" data-dim="year" data-val="2024" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2024</button></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">~€28.0B (point, no range)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">€28.263B (+0.94%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-white text-slate-600">Revised (last)</span></div><a href="/statements/guid-asml-fy2024-sales-last.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2024-q4-sales.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q4 2024 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="Q4" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q4</button><button type="button" data-dim="year" data-val="2024" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2024</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 69.67%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-slate-900 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 90.32%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">€8.8B–€9.2B (±2.2%)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">€9.263B (+2.92%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2024-q4-sales.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-2024-q4-gm.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML Q4 2024 · Gross margin (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Gross margin</button><button type="button" data-dim="quarter" data-val="Q4" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Q4</button><button type="button" data-dim="year" data-val="2024" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2024</button></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 29.87%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-slate-900 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 90.32%;"></div></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">49%–50% (±50 bps)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">51.7% (+220 bps)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-2024-q4-gm.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4"><div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><a href="/statements/guid-asml-fy2024-sales-first.html" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">ASML FY 2024 · Total net sales (US GAAP)</a><div class="mt-1 text-xs font-normal text-slate-500">Company Outlook (CFO + CEO)</div></div><span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-white text-slate-600">Unscored (qualitative)</span></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">FY</button><button type="button" data-dim="year" data-val="2024" class="topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors bg-white hover:bg-slate-200 text-slate-600">2024</button></div><div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div><div class="text-sm text-slate-600 tabular-nums">Similar to 2023 (€27.559B, qualitative)</div></div><div class="text-right"><div class="text-xs text-slate-400">Result</div><div class="text-sm font-medium text-slate-900 tabular-nums">€28.263B (+2.55%)</div></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-fy2024-sales-first.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        </div>
+        <p id="stmt-empty" class="hidden mt-2 text-slate-600 font-normal">No statements match these topics. <button type="button" class="stmt-clear-inline text-emerald-700 hover:text-emerald-800 transition-colors">Clear filters</button></p>
+        <script type="application/json" id="stmt-data">{"card_dims":["metric","quarter","year"],"defaults":null,"home":false,"items":[{"attr":"Company Outlook (CFO + CEO)","bl":null,"bw":null,"company":"ASML","defchange":false,"devnum":null,"dl":null,"guidance":"€44.0B–€45.0B (±1.1%)","id":"guid-asml-fy2026-sales-last","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Pending","outcome_label":"Pending","people":["Roger Dassen","Christophe Fouquet"],"quarter":"FY","ranged":false,"result":"Pending","roles":["CFO","CEO"],"title":"ASML FY 2026 · Total net sales (US GAAP)","unit":"percent","version":"last","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":null,"bw":null,"company":"ASML","defchange":false,"devnum":null,"dl":null,"guidance":"~56% (point, no range)","id":"guid-asml-fy2026-gm-last","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Pending","outcome_label":"Pending","people":["Roger Dassen","Christophe Fouquet"],"quarter":"FY","ranged":false,"result":"Pending","roles":["CFO","CEO"],"title":"ASML FY 2026 · Gross margin (US GAAP)","unit":"bps","version":"last","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":null,"bw":null,"company":"ASML","defchange":false,"devnum":null,"dl":null,"guidance":"€14.2B–€15.2B (±3.4%)","id":"guid-asml-2026-q4-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Pending","outcome_label":"Pending","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q4","ranged":false,"result":"Pending","roles":["CFO","CEO"],"title":"ASML Q4 2026 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":null,"bw":null,"company":"ASML","defchange":false,"devnum":null,"dl":null,"guidance":"~57% (point, no range)","id":"guid-asml-2026-q4-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Pending","outcome_label":"Pending","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q4","ranged":false,"result":"Pending","roles":["CFO","CEO"],"title":"ASML Q4 2026 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":1.41,"dl":63.06,"guidance":"€11.0B–€12.0B (±4.3%)","id":"guid-asml-2026-q3-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q3","ranged":true,"result":"€11.662B (+1.41%)","roles":["CFO","CEO"],"title":"ASML Q3 2026 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":64.51,"company":"ASML","defchange":false,"devnum":150,"dl":90.32,"guidance":"55%–57% (±100 bps)","id":"guid-asml-2026-q3-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Above range","outcome_label":"Above range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q3","ranged":true,"result":"57.5% (+150 bps)","roles":["CFO","CEO"],"title":"ASML Q3 2026 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":52.25,"company":"ASML","defchange":false,"devnum":7.2,"dl":90.32,"guidance":"€8.4B–€9.0B (±3.4%)","id":"guid-asml-2026-q2-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Above range","outcome_label":"Above range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q2","ranged":true,"result":"€9.326B (+7.20%)","roles":["CFO","CEO"],"title":"ASML Q2 2026 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":26.88,"company":"ASML","defchange":false,"devnum":250,"dl":90.32,"guidance":"51%–52% (±50 bps)","id":"guid-asml-2026-q2-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Above range","outcome_label":"Above range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q2","ranged":true,"result":"54% (+250 bps)","roles":["CFO","CEO"],"title":"ASML Q2 2026 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":null,"bw":null,"company":"ASML","defchange":false,"devnum":null,"dl":null,"guidance":"€34.0B–€39.0B (±6.8%)","id":"guid-asml-fy2026-sales-first","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Pending","outcome_label":"Pending","people":["Roger Dassen","Christophe Fouquet"],"quarter":"FY","ranged":false,"result":"Pending","roles":["CFO","CEO"],"title":"ASML FY 2026 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":null,"bw":null,"company":"ASML","defchange":false,"devnum":null,"dl":null,"guidance":"51%–53% (±100 bps)","id":"guid-asml-fy2026-gm-first","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Pending","outcome_label":"Pending","people":["Roger Dassen","Christophe Fouquet"],"quarter":"FY","ranged":false,"result":"Pending","roles":["CFO","CEO"],"title":"ASML FY 2026 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":2.54,"dl":75.0,"guidance":"€8.2B–€8.9B (±4.1%)","id":"guid-asml-2026-q1-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q1","ranged":true,"result":"€8.767B (+2.54%)","roles":["CFO","CEO"],"title":"ASML Q1 2026 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":100,"dl":90.32,"guidance":"51%–53% (±100 bps)","id":"guid-asml-2026-q1-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q1","ranged":true,"result":"53% (+100 bps)","roles":["CFO","CEO"],"title":"ASML Q1 2026 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2026"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":2.29,"dl":79.3,"guidance":"€9.2B–€9.8B (±3.2%)","id":"guid-asml-2025-q4-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q4","ranged":true,"result":"€9.718B (+2.29%)","roles":["CFO","CEO"],"title":"ASML Q4 2025 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":20,"dl":58.06,"guidance":"51%–53% (±100 bps)","id":"guid-asml-2025-q4-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q4","ranged":true,"result":"52.2% (+20 bps)","roles":["CFO","CEO"],"title":"ASML Q4 2025 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":null,"bw":null,"company":"ASML","defchange":false,"devnum":0.51,"dl":null,"guidance":"~15% YoY ≈ €32.50B (point, no range)","id":"guid-asml-fy2025-sales-last","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Unscored","outcome_label":"Unscored (point)","people":["Roger Dassen","Christophe Fouquet"],"quarter":"FY","ranged":false,"result":"€32.667B (+0.51%)","roles":["CFO","CEO"],"title":"ASML FY 2025 · Total net sales (US GAAP)","unit":"percent","version":"last","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":null,"bw":null,"company":"ASML","defchange":false,"devnum":80,"dl":null,"guidance":"~52% (point, no range)","id":"guid-asml-fy2025-gm-last","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Unscored","outcome_label":"Unscored (point)","people":["Roger Dassen","Christophe Fouquet"],"quarter":"FY","ranged":false,"result":"52.8% (+80 bps)","roles":["CFO","CEO"],"title":"ASML FY 2025 · Gross margin (US GAAP)","unit":"bps","version":"last","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":-1.75,"dl":28.39,"guidance":"€7.4B–€7.9B (±3.3%)","id":"guid-asml-2025-q3-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q3","ranged":true,"result":"€7.516B (-1.75%)","roles":["CFO","CEO"],"title":"ASML Q3 2025 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":60,"dl":74.19,"guidance":"50%–52% (±100 bps)","id":"guid-asml-2025-q3-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q3","ranged":true,"result":"51.6% (+60 bps)","roles":["CFO","CEO"],"title":"ASML Q3 2025 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":3.25,"dl":89.03,"guidance":"€7.2B–€7.7B (±3.4%)","id":"guid-asml-2025-q2-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q2","ranged":true,"result":"€7.692B (+3.25%)","roles":["CFO","CEO"],"title":"ASML Q2 2025 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":65.39,"company":"ASML","defchange":false,"devnum":220,"dl":90.32,"guidance":"50%–53% (±150 bps)","id":"guid-asml-2025-q2-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Above range","outcome_label":"Above range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q2","ranged":true,"result":"53.7% (+220 bps)","roles":["CFO","CEO"],"title":"ASML Q2 2025 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":-0.1,"dl":48.71,"guidance":"€7.5B–€8.0B (±3.2%)","id":"guid-asml-2025-q1-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q1","ranged":true,"result":"€7.742B (-0.10%)","roles":["CFO","CEO"],"title":"ASML Q1 2025 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":40.32,"company":"ASML","defchange":false,"devnum":150,"dl":90.32,"guidance":"52%–53% (±50 bps)","id":"guid-asml-2025-q1-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Above range","outcome_label":"Above range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q1","ranged":true,"result":"54% (+150 bps)","roles":["CFO","CEO"],"title":"ASML Q1 2025 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":0.51,"dl":52.69,"guidance":"€30.0B–€35.0B (±7.7%)","id":"guid-asml-fy2025-sales-first","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"FY","ranged":true,"result":"€32.667B (+0.51%)","roles":["CFO","CEO"],"title":"ASML FY 2025 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":80.64,"company":"ASML","defchange":false,"devnum":80,"dl":82.26,"guidance":"51%–53% (±100 bps)","id":"guid-asml-fy2025-gm-first","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Within range","outcome_label":"Within range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"FY","ranged":true,"result":"52.8% (+80 bps)","roles":["CFO","CEO"],"title":"ASML FY 2025 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2025"},{"attr":"Company Outlook (CFO + CEO)","bl":null,"bw":null,"company":"ASML","defchange":false,"devnum":0.94,"dl":null,"guidance":"~€28.0B (point, no range)","id":"guid-asml-fy2024-sales-last","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Unscored","outcome_label":"Unscored (point)","people":["Roger Dassen","Christophe Fouquet"],"quarter":"FY","ranged":false,"result":"€28.263B (+0.94%)","roles":["CFO","CEO"],"title":"ASML FY 2024 · Total net sales (US GAAP)","unit":"percent","version":"last","year":"2024"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":69.67,"company":"ASML","defchange":false,"devnum":2.92,"dl":90.32,"guidance":"€8.8B–€9.2B (±2.2%)","id":"guid-asml-2024-q4-sales","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Above range","outcome_label":"Above range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q4","ranged":true,"result":"€9.263B (+2.92%)","roles":["CFO","CEO"],"title":"ASML Q4 2024 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2024"},{"attr":"Company Outlook (CFO + CEO)","bl":9.68,"bw":29.87,"company":"ASML","defchange":false,"devnum":220,"dl":90.32,"guidance":"49%–50% (±50 bps)","id":"guid-asml-2024-q4-gm","metric":"Gross margin","metric_label":"Gross margin (US GAAP)","outcome":"Above range","outcome_label":"Above range","people":["Roger Dassen","Christophe Fouquet"],"quarter":"Q4","ranged":true,"result":"51.7% (+220 bps)","roles":["CFO","CEO"],"title":"ASML Q4 2024 · Gross margin (US GAAP)","unit":"bps","version":"first","year":"2024"},{"attr":"Company Outlook (CFO + CEO)","bl":null,"bw":null,"company":"ASML","defchange":false,"devnum":2.55,"dl":null,"guidance":"Similar to 2023 (€27.559B, qualitative)","id":"guid-asml-fy2024-sales-first","metric":"Revenue / Sales","metric_label":"Total net sales (US GAAP)","outcome":"Unscored","outcome_label":"Unscored (qualitative)","people":["Roger Dassen","Peter Wennink"],"quarter":"FY","ranged":false,"result":"€28.263B (+2.55%)","roles":["CFO","CEO"],"title":"ASML FY 2024 · Total net sales (US GAAP)","unit":"percent","version":"first","year":"2024"}],"max_shown":0,"show_attr":true}</script>
       </section>
 
       <section class="mt-14 p-8 rounded-3xl bg-slate-100 max-w-2xl space-y-4" id="follow-person">
@@ -777,6 +302,185 @@
           btn.textContent = orig;
         }
       });
+    })();
+  </script>  <script>
+    (function () {
+      var root = document.querySelector('[data-stmt-root]');
+      var dataEl = document.getElementById('stmt-data');
+      if (!root || !dataEl) return;
+      var CFG = JSON.parse(dataEl.textContent);
+      var ITEMS = CFG.items, DEFAULTS = CFG.defaults || null, CARD_DIMS = CFG.card_dims, MAX = CFG.max_shown || 0;
+      var DIMS = ['company', 'people', 'roles', 'metric', 'quarter', 'year', 'outcome'];
+      var active = {};
+      DIMS.forEach(function (d) { active[d] = []; });
+      var showAll = false;
+      var byId = function (id) { return document.getElementById(id); };
+      var grid = byId('stmt-grid'), note = byId('stmt-note'), moreWrap = byId('stmt-more-wrap'), moreBtn = byId('stmt-more');
+      var empty = byId('stmt-empty'), clearBtn = byId('stmt-clear'), extraBtn = byId('stmt-extra-toggle'), extraRow = byId('stmt-extra');
+      var tr = byId('tr-summary');
+      var trDefault = tr ? tr.innerHTML : '';
+      var BASE = 'topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors ';
+      var STATIC = 'inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal ';
+      var BADGE = { 'Within range': 'bg-emerald-600 text-white', 'Above range': 'bg-slate-200 text-slate-800', 'Below range': 'bg-rose-600 text-white', 'Pending': 'bg-amber-500 text-white', 'Unscored': 'bg-white text-slate-600' };
+      var DOT = { 'Within range': 'bg-emerald-700', 'Above range': 'bg-slate-900', 'Below range': 'bg-rose-600' };
+
+      function esc(v) {
+        return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+      }
+      function isActive(d, v) { return active[d].indexOf(v) !== -1; }
+      function activeCount() { var n = 0; DIMS.forEach(function (d) { n += active[d].length; }); return n; }
+      function activeCls(d, v) {
+        if (d === 'outcome' && v === 'Within range') return 'bg-emerald-600 text-white';
+        if (d === 'outcome' && v === 'Below range') return 'bg-rose-600 text-white';
+        return 'bg-slate-900 text-white';
+      }
+      function pillHtml(d, v, neutral) {
+        var on = isActive(d, v);
+        return '<button type="button" data-dim="' + d + '" data-val="' + esc(v) + '" class="' + BASE + (on ? activeCls(d, v) : neutral) + '">' +
+          esc(v) + (on ? ' <span aria-hidden="true">×</span>' : '') + '</button>';
+      }
+      function matches(it) {
+        return DIMS.every(function (d) {
+          if (!active[d].length) return true;
+          var vals = Array.isArray(it[d]) ? it[d] : [it[d]];
+          return active[d].some(function (a) { return vals.indexOf(a) !== -1; });
+        });
+      }
+      function stacked(w, a, b, h) {
+        var t = w + a + b, segs = '';
+        if (t) {
+          [[w, 'bg-emerald-600'], [a, 'bg-slate-400'], [b, 'bg-rose-600']].forEach(function (s) {
+            if (s[0]) segs += '<div class="' + s[1] + ' h-full" style="width: ' + (Math.round(s[0] / t * 10000) / 100) + '%;"></div>';
+          });
+        }
+        return '<div class="' + h + ' rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true">' + segs + '</div>';
+      }
+      function card(it) {
+        var n = 'bg-white hover:bg-slate-200 text-slate-600', pills = [];
+        CARD_DIMS.forEach(function (d) {
+          var v = it[d];
+          (Array.isArray(v) ? v : [v]).forEach(function (x) { pills.push(pillHtml(d, x, n)); });
+        });
+        var href = '/statements/' + esc(it.id) + '.html';
+        var bar = it.ranged
+          ? '<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">' +
+            '<div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
+            '<div class="w-3.5 h-3.5 rounded-full ' + DOT[it.outcome] + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div></div>'
+          : '';
+        var attr = CFG.show_attr ? '<div class="mt-1 text-xs font-normal text-slate-500">' + esc(it.attr) + '</div>' : '';
+        var flags = (it.version === 'last' ? '<span class="' + STATIC + 'bg-white text-slate-600">Revised (last)</span>' : '') +
+          (it.defchange ? '<span class="' + STATIC + 'bg-amber-500 text-white">Definition change</span>' : '');
+        return '<article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4">' +
+          '<div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0">' +
+          '<a href="' + href + '" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">' + esc(it.title) + '</a>' + attr + '</div>' +
+          '<span class="' + STATIC + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span></div>' +
+          '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' + bar +
+          '<div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div>' +
+          '<div class="text-sm text-slate-600 tabular-nums">' + esc(it.guidance) + '</div></div>' +
+          '<div class="text-right"><div class="text-xs text-slate-400">Result</div>' +
+          '<div class="text-sm font-medium text-slate-900 tabular-nums">' + esc(it.result) + '</div></div></div></div>' +
+          '<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">' + flags + '</div>' +
+          '<a href="' + href + '" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>';
+      }
+      function fmt(m, u) {
+        var s = m > 0 ? '+' : '';
+        if (u === 'percent') return s + m.toFixed(2) + '%';
+        if (u === 'bps') return s + Math.round(m).toLocaleString('en-US') + ' bps';
+        return s + m.toFixed(2);
+      }
+      function median(a) {
+        var v = a.slice().sort(function (x, y) { return x - y; });
+        var m = Math.floor(v.length / 2);
+        return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+      }
+      function updateTrack(list) {
+        if (!tr) return;
+        if (!list) { tr.innerHTML = trDefault; return; }
+        var first = list.filter(function (it) { return it.version === 'first'; });
+        var ranged = first.filter(function (it) { return it.ranged; });
+        var cnt = function (arr, o) { return arr.filter(function (it) { return it.outcome === o; }).length; };
+        var w = cnt(ranged, 'Within range'), a = cnt(ranged, 'Above range'), b = cnt(ranged, 'Below range');
+        var pend = cnt(first, 'Pending'), uns = cnt(first, 'Unscored');
+        var byUnit = {}, units = [];
+        ranged.forEach(function (it) {
+          if (it.devnum === null || it.devnum === undefined) return;
+          if (!byUnit[it.unit]) { byUnit[it.unit] = { vals: [], groups: [] }; units.push(it.unit); }
+          byUnit[it.unit].vals.push(it.devnum);
+          if (byUnit[it.unit].groups.indexOf(it.metric) === -1) byUnit[it.unit].groups.push(it.metric);
+        });
+        units.sort();
+        var med, medCls = 'mt-1 text-sm font-normal text-slate-600 tabular-nums';
+        if (!units.length) {
+          med = 'No resolved ranged first guidance in this selection';
+        } else if (units.length === 1) {
+          med = 'Median deviation: ' + fmt(median(byUnit[units[0]].vals), units[0]);
+          medCls = 'mt-1 text-sm font-medium text-slate-900 tabular-nums';
+        } else {
+          med = units.map(function (u) { return byUnit[u].groups.join(' / ') + ' med ' + fmt(median(byUnit[u].vals), u); }).join(' · ');
+        }
+        var labels = [];
+        DIMS.forEach(function (d) { active[d].forEach(function (v) { labels.push(v); }); });
+        var parts = [a + ' above', b + ' below'];
+        if (pend) parts.push(pend + ' pending');
+        if (uns) parts.push(uns + ' unscored');
+        tr.innerHTML = '<p class="text-xs font-normal text-slate-500">' + esc('Filtered track record · ' + labels.join(' · ')) + '</p>' +
+          '<div class="mt-2 flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">' + w + '/' + (w + a + b) + '</span>' +
+          '<span class="text-sm font-normal text-slate-600">within range</span></div>' +
+          '<div class="mt-3">' + stacked(w, a, b, 'h-3') + '</div>' +
+          '<p class="mt-3 text-sm font-normal text-slate-600 tabular-nums">' + parts.join(' · ') + '</p>' +
+          '<p class="' + medCls + '">' + esc(med) + '</p>';
+      }
+      function setExtra(open) {
+        if (!extraRow || !extraBtn) return;
+        extraRow.classList.toggle('hidden', !open);
+        extraBtn.setAttribute('aria-expanded', String(open));
+        extraBtn.textContent = (open ? '− ' : '+ ') + extraBtn.getAttribute('data-label');
+      }
+      function render() {
+        var n = activeCount();
+        var list = n ? ITEMS.filter(matches) : (DEFAULTS ? DEFAULTS.map(function (i) { return ITEMS[i]; }) : ITEMS.slice());
+        var shown = (MAX && n && !showAll) ? list.slice(0, MAX) : list;
+        grid.innerHTML = shown.map(card).join('');
+        if (note && CFG.home) {
+          note.textContent = n
+            ? list.length + ' matching statement' + (list.length === 1 ? '' : 's') + ' of ' + ITEMS.length + ' scored'
+            : 'Showing 3 varied highlights of ' + ITEMS.length + ' scored statements — tap any topic pill to filter';
+        }
+        if (moreWrap && moreBtn) {
+          moreWrap.classList.toggle('hidden', !(MAX && n && list.length > MAX));
+          moreBtn.textContent = showAll ? 'Show top ' + MAX : 'Show all ' + list.length + ' matches';
+        }
+        if (empty) empty.classList.toggle('hidden', !(n && list.length === 0));
+        if (clearBtn) clearBtn.classList.toggle('hidden', n === 0);
+        root.querySelectorAll('#stmt-filter .topic-pill').forEach(function (b) {
+          var tmp = document.createElement('div');
+          tmp.innerHTML = pillHtml(b.getAttribute('data-dim'), b.getAttribute('data-val'), 'bg-slate-100 hover:bg-slate-200 text-slate-600');
+          b.className = tmp.firstChild.className;
+          b.innerHTML = tmp.firstChild.innerHTML;
+        });
+        if (extraRow) {
+          var any = false;
+          extraRow.querySelectorAll('.topic-pill').forEach(function (b) { if (isActive(b.getAttribute('data-dim'), b.getAttribute('data-val'))) any = true; });
+          if (any) setExtra(true);
+        }
+        updateTrack(n ? list : null);
+      }
+      function clearAll() { DIMS.forEach(function (d) { active[d] = []; }); showAll = false; render(); }
+      root.addEventListener('click', function (e) {
+        var pill = e.target.closest('.topic-pill');
+        if (pill) {
+          var d = pill.getAttribute('data-dim'), v = pill.getAttribute('data-val');
+          var i = active[d].indexOf(v);
+          if (i === -1) active[d].push(v); else active[d].splice(i, 1);
+          showAll = false;
+          render();
+          return;
+        }
+        if (e.target.closest('#stmt-clear') || e.target.closest('.stmt-clear-inline')) { clearAll(); return; }
+        if (e.target.closest('#stmt-more')) { showAll = !showAll; render(); return; }
+        if (e.target.closest('#stmt-extra-toggle')) { setExtra(extraRow.classList.contains('hidden')); }
+      });
+      render();
     })();
   </script>
 </body>

@@ -81,6 +81,8 @@ def format_date(iso_str: str | None) -> str:
 
 
 def initials_and_color(name: str) -> tuple[str, str]:
+    if name in AVATAR_BY_NAME:
+        return AVATAR_BY_NAME[name]
     parts = [p for p in name.replace(",", " ").split() if p]
     if len(parts) >= 2:
         initials = (parts[0][0] + parts[-1][0]).upper()
@@ -411,11 +413,31 @@ OUTCOME_SOLID = {
     "Above range": "bg-slate-200 text-slate-800",
     "Below range": "bg-rose-600 text-white",
 }
+OUTCOME_BADGE = dict(OUTCOME_SOLID, **{"Pending": "bg-amber-500 text-white", "Unscored": "bg-white text-slate-600"})
+OUTCOME_DOT = {"Within range": "bg-emerald-700", "Above range": "bg-slate-900", "Below range": "bg-rose-600"}
 STMT_PILL_BASE = "topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors"
+STATIC_PILL = "inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal"
+HOME_CARD_DIMS = ["company", "people", "roles", "metric", "quarter", "year"]
+PROFILE_CARD_DIMS = ["metric", "quarter", "year"]
+AVATAR_BY_NAME: dict = {}
+
+
+def assign_avatars(people: list[dict]) -> None:
+    """One deterministic, distinct avatar badge per person_id, reused on every page."""
+    palette = [c for c in _AVATAR_PALETTE if c != "bg-sky-600"]
+    used: set = set()
+    for p in sorted(people, key=lambda x: x["person_id"]):
+        idx = int(hashlib.md5(p["person_id"].encode("utf-8")).hexdigest()[:8], 16) % len(palette)
+        while palette[idx] in used:
+            idx = (idx + 1) % len(palette)
+        used.add(palette[idx])
+        parts = p["name"].split()
+        initials = (parts[0][0] + parts[-1][0]).upper() if len(parts) >= 2 else p["name"][:2].upper()
+        AVATAR_BY_NAME[p["name"]] = (initials, palette[idx])
 
 
 def range_geometry(record: dict):
-    """Same proportional math as render_range_bar: 12% padding, safe when high == low."""
+    """Proportional range-bar math: 12% padding, safe when high == low."""
     try:
         low = float(record["guidance_low"]); high = float(record["guidance_high"]); actual = float(record["actual_value"])
     except (TypeError, ValueError, KeyError):
@@ -437,33 +459,48 @@ def range_geometry(record: dict):
     return bl, max(round(pct(high) - bl, 2), 1.0), pct(actual)
 
 
+def metric_group(label: str) -> str:
+    ml = label.lower()
+    return "Revenue / Sales" if ("revenue" in ml or "sales" in ml) else "Gross margin"
+
+
 def statement_item(r: dict) -> dict:
-    geo = range_geometry(r)
+    geo = range_geometry(r) if r["outcome"] in RANGED_OUTCOMES else None
     period = r["period"]
     quarter = "FY" if period.startswith("FY") else period.split()[0]
-    ml = r["metric_label"].lower()
-    metric = "Revenue / Sales" if ("revenue" in ml or "sales" in ml) else "Gross margin"
     roles = []
     for ex in r["executives_at_issue"]:
         role = "CEO" if "CEO" in ex["role_at_issue"] else "CFO"
         if role not in roles:
             roles.append(role)
+    dev = r.get("deviation_text")
+    if r["outcome"] == "Pending" or not r.get("actual_text"):
+        result = "Pending"
+    else:
+        result = r["actual_text"] + (f" ({dev})" if dev and dev not in ("—", "-", "n/a", "N/A") else "")
     return {
         "id": r["record_id"],
         "title": f"{r['company']} {period} · {r['metric_label']}",
         "company": r["company"],
         "people": [ex["name"] for ex in r["executives_at_issue"]],
         "roles": roles,
-        "metric": metric,
+        "metric": metric_group(r["metric_label"]),
+        "metric_label": r["metric_label"],
         "quarter": quarter,
         "year": r["period_end_date"][:4],
-        "outcome": r["outcome"],
+        "outcome": "Unscored" if r["outcome"].startswith("Unscored") else r["outcome"],
+        "outcome_label": r["outcome"],
+        "version": r["guidance_version"],
+        "defchange": bool(r.get("definition_change", {}).get("flag")),
+        "attr": r["attribution_type"],
         "guidance": r["guidance_text"],
-        "actual": r["actual_text"],
-        "dev": r["deviation_text"],
-        "date": format_date(r["actual_date"]),
-        "sort_date": r["actual_date"],
-        "bl": geo[0], "bw": geo[1], "dl": geo[2],
+        "result": result,
+        "unit": r.get("deviation_unit"),
+        "devnum": r.get("deviation_numeric"),
+        "ranged": geo is not None,
+        "bl": geo[0] if geo else None,
+        "bw": geo[1] if geo else None,
+        "dl": geo[2] if geo else None,
     }
 
 
@@ -478,65 +515,96 @@ def select_varied_defaults(items: list[dict], n: int = 3) -> list[int]:
     from itertools import combinations
     for combo in combinations(range(min(len(items), 16)), n):
         sel = [items[i] for i in combo]
-        if (len({(x["company"], x["metric"]) for x in sel}) == n and len({x["company"] for x in sel}) >= 2 and len({x["metric"] for x in sel}) >= 2
+        if (len({(x["company"], x["metric"]) for x in sel}) == n and len({x["company"] for x in sel}) >= 2
                 and {"Within range", "Above range"} <= {x["outcome"] for x in sel}):
             return list(combo)
     return list(range(min(n, len(items))))
 
 
-def render_statement_card(it: dict) -> str:
-    def pill(dim: str, val: str) -> str:
-        return (f'<button type="button" data-dim="{dim}" data-val="{esc(val)}" '
-                f'class="{STMT_PILL_BASE} bg-white hover:bg-slate-200 text-slate-600">{esc(val)}</button>')
-    pills = [pill("company", it["company"])]
-    pills += [pill("people", x) for x in it["people"]]
-    pills += [pill("roles", x) for x in it["roles"]]
-    pills += [pill("metric", it["metric"]), pill("quarter", it["quarter"]), pill("year", it["year"])]
-    dot = {"Within range": "bg-emerald-700", "Above range": "bg-slate-900", "Below range": "bg-rose-600"}[it["outcome"]]
+def stacked_bar(w: int, a: int, b: int, h: str = "h-2") -> str:
+    total = w + a + b
+    segs = ""
+    if total:
+        for n, cls in ((w, "bg-emerald-600"), (a, "bg-slate-400"), (b, "bg-rose-600")):
+            if n:
+                segs += f'<div class="{cls} h-full" style="width: {round(n / total * 100, 2)}%;"></div>'
+    return f'<div class="{h} rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true">{segs}</div>'
+
+
+def track_summary_html(label: str, w: int, a: int, b: int, pend: int, uns: int, medians_html: str) -> str:
+    parts = [f"{a} above", f"{b} below"]
+    if pend:
+        parts.append(f"{pend} pending")
+    if uns:
+        parts.append(f"{uns} unscored")
+    return f"""<p class="text-xs font-normal text-slate-500">{esc(label)}</p>
+          <div class="mt-2 flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">{w}/{w + a + b}</span><span class="text-sm font-normal text-slate-600">within range</span></div>
+          <div class="mt-3">{stacked_bar(w, a, b, "h-3")}</div>
+          <p class="mt-3 text-sm font-normal text-slate-600 tabular-nums">{" · ".join(parts)}</p>
+          <p class="mt-1 text-sm font-normal text-slate-600 tabular-nums">{medians_html}</p>"""
+
+
+def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = False) -> str:
+    pills = []
+    for d in card_dims:
+        v = it[d]
+        for x in (v if isinstance(v, list) else [v]):
+            pills.append(f'<button type="button" data-dim="{d}" data-val="{esc(x)}" class="{STMT_PILL_BASE} bg-white hover:bg-slate-200 text-slate-600">{esc(x)}</button>')
     href = f'/statements/{esc(it["id"])}.html'
-    return f"""        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4">
-          <div class="space-y-4">
-            <div class="flex items-start justify-between gap-3">
-              <a href="{href}" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">{esc(it["title"])}</a>
-              <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal {OUTCOME_SOLID[it["outcome"]]}">{esc(it["outcome"])}</span>
-            </div>
-            <div class="flex flex-wrap gap-1.5">{"".join(pills)}</div>
-            <div class="relative h-3.5 flex items-center" aria-label="Guidance band versus reported actual">
-              <div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: {it["bl"]}%; width: {it["bw"]}%;"></div></div>
-              <div class="w-3.5 h-3.5 rounded-full {dot} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {it["dl"]}%;"></div>
-            </div>
-            <div class="text-xs tabular-nums text-slate-500">{esc(it["guidance"])} · Actual {esc(it["actual"])} ({esc(it["dev"])})</div>
-          </div>
-          <div class="flex items-center justify-between gap-3">
-            <span class="text-xs tabular-nums text-slate-500">{esc(it["date"])}</span>
-            <a href="{href}" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a>
-          </div>
-        </article>"""
+    bar = ""
+    if it["ranged"]:
+        bar = (f'<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">'
+               f'<div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: {it["bl"]}%; width: {it["bw"]}%;"></div></div>'
+               f'<div class="w-3.5 h-3.5 rounded-full {OUTCOME_DOT[it["outcome"]]} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {it["dl"]}%;"></div></div>')
+    attr = f'<div class="mt-1 text-xs font-normal text-slate-500">{esc(it["attr"])}</div>' if show_attr else ""
+    flags = ""
+    if it["version"] == "last":
+        flags += f'<span class="{STATIC_PILL} bg-white text-slate-600">Revised (last)</span>'
+    if it["defchange"]:
+        flags += f'<span class="{STATIC_PILL} bg-amber-500 text-white">Definition change</span>'
+    return (
+        f'        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4">'
+        f'<div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0">'
+        f'<a href="{href}" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">{esc(it["title"])}</a>{attr}</div>'
+        f'<span class="{STATIC_PILL} {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span></div>'
+        f'<div class="flex flex-wrap gap-1.5">{"".join(pills)}</div>{bar}'
+        f'<div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div>'
+        f'<div class="text-sm text-slate-600 tabular-nums">{esc(it["guidance"])}</div></div>'
+        f'<div class="text-right"><div class="text-xs text-slate-400">Result</div>'
+        f'<div class="text-sm font-medium text-slate-900 tabular-nums">{esc(it["result"])}</div></div></div></div>'
+        f'<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">{flags}</div>'
+        f'<a href="{href}" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>'
+    )
+
+
+def filter_bar_pill(dim: str, val: str) -> str:
+    return f'<button type="button" data-dim="{dim}" data-val="{esc(val)}" class="{STMT_PILL_BASE} bg-slate-100 hover:bg-slate-200 text-slate-600">{esc(val)}</button>'
+
+
+def data_script(payload: dict) -> str:
+    data_json = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/json" id="stmt-data">{data_json}</script>'
 
 
 def render_latest_section(records: list[dict]) -> str:
     items = build_statement_items(records)
     defaults = select_varied_defaults(items)
-    def bar_pill(dim: str, val: str) -> str:
-        return (f'<button type="button" data-dim="{dim}" data-val="{esc(val)}" '
-                f'class="{STMT_PILL_BASE} bg-slate-100 hover:bg-slate-200 text-slate-600">{esc(val)}</button>')
     years = sorted({x["year"] for x in items}, reverse=True)
-    main_row = [bar_pill("company", "NVIDIA"), bar_pill("company", "ASML"),
-                bar_pill("metric", "Revenue / Sales"), bar_pill("metric", "Gross margin"),
-                bar_pill("outcome", "Within range"), bar_pill("outcome", "Above range"), bar_pill("outcome", "Below range")]
-    main_row += [bar_pill("year", y) for y in years if y in ("2026", "2025")]
+    main_row = [filter_bar_pill("company", "NVIDIA"), filter_bar_pill("company", "ASML"),
+                filter_bar_pill("metric", "Revenue / Sales"), filter_bar_pill("metric", "Gross margin"),
+                filter_bar_pill("outcome", "Within range"), filter_bar_pill("outcome", "Above range"), filter_bar_pill("outcome", "Below range")]
+    main_row += [filter_bar_pill("year", y) for y in years if y in ("2026", "2025")]
     people = []
     for x in items:
         for n in x["people"]:
             if n not in people:
                 people.append(n)
-    extra = [bar_pill("people", n) for n in sorted(people)]
-    extra += [bar_pill("roles", "CEO"), bar_pill("roles", "CFO")]
-    extra += [bar_pill("quarter", q) for q in ("Q1", "Q2", "Q3", "Q4", "FY")]
-    extra += [bar_pill("year", y) for y in years if y not in ("2026", "2025")]
-    payload = {"defaults": defaults, "items": [{k: v for k, v in x.items() if k != "sort_date"} for x in items]}
-    data_json = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    cards = "\n".join(render_statement_card(items[i]) for i in defaults)
+    extra = [filter_bar_pill("people", n) for n in sorted(people)]
+    extra += [filter_bar_pill("roles", "CEO"), filter_bar_pill("roles", "CFO")]
+    extra += [filter_bar_pill("quarter", q) for q in ("Q1", "Q2", "Q3", "Q4", "FY")]
+    extra += [filter_bar_pill("year", y) for y in years if y not in ("2026", "2025")]
+    payload = {"items": items, "defaults": defaults, "card_dims": HOME_CARD_DIMS, "max_shown": 6, "show_attr": False, "home": True}
+    cards = "\n".join(render_statement_card(items[i], HOME_CARD_DIMS) for i in defaults)
     return f"""      <div class="mb-6">
         <div class="text-sm font-normal text-emerald-600 mb-2">Latest statements</div>
         <h2 class="text-2xl md:text-3xl font-normal tracking-tight text-slate-900">Recently scored guidance</h2>
@@ -544,7 +612,7 @@ def render_latest_section(records: list[dict]) -> str:
       <div id="stmt-filter" class="space-y-3 mb-4">
         <div class="flex flex-wrap gap-1.5">
           {"".join(main_row)}
-          <button type="button" id="stmt-extra-toggle" class="inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-emerald-700 hover:text-emerald-800 transition-colors" aria-expanded="false">+ People, roles &amp; quarters</button>
+          <button type="button" id="stmt-extra-toggle" data-label="People, roles &amp; quarters" class="inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-emerald-700 hover:text-emerald-800 transition-colors" aria-expanded="false">+ People, roles &amp; quarters</button>
           <button type="button" id="stmt-clear" class="hidden inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-slate-600 hover:text-slate-900 transition-colors">Clear filters</button>
         </div>
         <div id="stmt-extra" class="hidden flex flex-wrap gap-1.5">
@@ -559,30 +627,29 @@ def render_latest_section(records: list[dict]) -> str:
         <button type="button" id="stmt-more" class="whitespace-nowrap bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-full px-5 py-2.5 text-sm font-normal transition-colors"></button>
       </div>
       <p id="stmt-empty" class="hidden mt-2 text-slate-600 font-normal">No scored statements match these topics. <button type="button" class="stmt-clear-inline text-emerald-700 hover:text-emerald-800 transition-colors">Clear filters</button></p>
-      <script type="application/json" id="stmt-data">{data_json}</script>"""
+      {data_script(payload)}"""
 
 
-STMT_JS = """  <script>
+STMT_JS = r"""  <script>
     (function () {
+      var root = document.querySelector('[data-stmt-root]');
       var dataEl = document.getElementById('stmt-data');
-      if (!dataEl) return;
-      var DATA = JSON.parse(dataEl.textContent);
-      var ITEMS = DATA.items, DEFAULTS = DATA.defaults;
+      if (!root || !dataEl) return;
+      var CFG = JSON.parse(dataEl.textContent);
+      var ITEMS = CFG.items, DEFAULTS = CFG.defaults || null, CARD_DIMS = CFG.card_dims, MAX = CFG.max_shown || 0;
       var DIMS = ['company', 'people', 'roles', 'metric', 'quarter', 'year', 'outcome'];
-      var EXTRA_DIMS = ['people', 'roles', 'quarter'];
       var active = {};
       DIMS.forEach(function (d) { active[d] = []; });
       var showAll = false;
-      var grid = document.getElementById('stmt-grid');
-      var note = document.getElementById('stmt-note');
-      var moreWrap = document.getElementById('stmt-more-wrap');
-      var moreBtn = document.getElementById('stmt-more');
-      var empty = document.getElementById('stmt-empty');
-      var clearBtn = document.getElementById('stmt-clear');
-      var extraBtn = document.getElementById('stmt-extra-toggle');
-      var extraRow = document.getElementById('stmt-extra');
+      var byId = function (id) { return document.getElementById(id); };
+      var grid = byId('stmt-grid'), note = byId('stmt-note'), moreWrap = byId('stmt-more-wrap'), moreBtn = byId('stmt-more');
+      var empty = byId('stmt-empty'), clearBtn = byId('stmt-clear'), extraBtn = byId('stmt-extra-toggle'), extraRow = byId('stmt-extra');
+      var tr = byId('tr-summary');
+      var trDefault = tr ? tr.innerHTML : '';
       var BASE = 'topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors ';
-      var SOLID = { 'Within range': 'bg-emerald-600 text-white', 'Above range': 'bg-slate-200 text-slate-800', 'Below range': 'bg-rose-600 text-white' };
+      var STATIC = 'inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal ';
+      var BADGE = { 'Within range': 'bg-emerald-600 text-white', 'Above range': 'bg-slate-200 text-slate-800', 'Below range': 'bg-rose-600 text-white', 'Pending': 'bg-amber-500 text-white', 'Unscored': 'bg-white text-slate-600' };
+      var DOT = { 'Within range': 'bg-emerald-700', 'Above range': 'bg-slate-900', 'Below range': 'bg-rose-600' };
 
       function esc(v) {
         return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
@@ -606,57 +673,127 @@ STMT_JS = """  <script>
           return active[d].some(function (a) { return vals.indexOf(a) !== -1; });
         });
       }
+      function stacked(w, a, b, h) {
+        var t = w + a + b, segs = '';
+        if (t) {
+          [[w, 'bg-emerald-600'], [a, 'bg-slate-400'], [b, 'bg-rose-600']].forEach(function (s) {
+            if (s[0]) segs += '<div class="' + s[1] + ' h-full" style="width: ' + (Math.round(s[0] / t * 10000) / 100) + '%;"></div>';
+          });
+        }
+        return '<div class="' + h + ' rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true">' + segs + '</div>';
+      }
       function card(it) {
-        var n = 'bg-white hover:bg-slate-200 text-slate-600';
-        var pills = [pillHtml('company', it.company, n)];
-        it.people.forEach(function (x) { pills.push(pillHtml('people', x, n)); });
-        it.roles.forEach(function (x) { pills.push(pillHtml('roles', x, n)); });
-        pills.push(pillHtml('metric', it.metric, n), pillHtml('quarter', it.quarter, n), pillHtml('year', it.year, n));
+        var n = 'bg-white hover:bg-slate-200 text-slate-600', pills = [];
+        CARD_DIMS.forEach(function (d) {
+          var v = it[d];
+          (Array.isArray(v) ? v : [v]).forEach(function (x) { pills.push(pillHtml(d, x, n)); });
+        });
         var href = '/statements/' + esc(it.id) + '.html';
-        var dot = ({ 'Within range': 'bg-emerald-700', 'Above range': 'bg-slate-900', 'Below range': 'bg-rose-600' })[it.outcome];
+        var bar = it.ranged
+          ? '<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">' +
+            '<div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
+            '<div class="w-3.5 h-3.5 rounded-full ' + DOT[it.outcome] + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div></div>'
+          : '';
+        var attr = CFG.show_attr ? '<div class="mt-1 text-xs font-normal text-slate-500">' + esc(it.attr) + '</div>' : '';
+        var flags = (it.version === 'last' ? '<span class="' + STATIC + 'bg-white text-slate-600">Revised (last)</span>' : '') +
+          (it.defchange ? '<span class="' + STATIC + 'bg-amber-500 text-white">Definition change</span>' : '');
         return '<article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4">' +
-          '<div class="space-y-4"><div class="flex items-start justify-between gap-3">' +
-          '<a href="' + href + '" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">' + esc(it.title) + '</a>' +
-          '<span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal ' + SOLID[it.outcome] + '">' + esc(it.outcome) + '</span></div>' +
-          '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' +
-          '<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">' +
-          '<div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
-          '<div class="w-3.5 h-3.5 rounded-full ' + dot + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div></div>' +
-          '<div class="text-xs tabular-nums text-slate-500">' + esc(it.guidance) + ' · Actual ' + esc(it.actual) + ' (' + esc(it.dev) + ')</div></div>' +
-          '<div class="flex items-center justify-between gap-3"><span class="text-xs tabular-nums text-slate-500">' + esc(it.date) + '</span>' +
+          '<div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0">' +
+          '<a href="' + href + '" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">' + esc(it.title) + '</a>' + attr + '</div>' +
+          '<span class="' + STATIC + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span></div>' +
+          '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' + bar +
+          '<div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div>' +
+          '<div class="text-sm text-slate-600 tabular-nums">' + esc(it.guidance) + '</div></div>' +
+          '<div class="text-right"><div class="text-xs text-slate-400">Result</div>' +
+          '<div class="text-sm font-medium text-slate-900 tabular-nums">' + esc(it.result) + '</div></div></div></div>' +
+          '<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">' + flags + '</div>' +
           '<a href="' + href + '" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>';
+      }
+      function fmt(m, u) {
+        var s = m > 0 ? '+' : '';
+        if (u === 'percent') return s + m.toFixed(2) + '%';
+        if (u === 'bps') return s + Math.round(m).toLocaleString('en-US') + ' bps';
+        return s + m.toFixed(2);
+      }
+      function median(a) {
+        var v = a.slice().sort(function (x, y) { return x - y; });
+        var m = Math.floor(v.length / 2);
+        return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+      }
+      function updateTrack(list) {
+        if (!tr) return;
+        if (!list) { tr.innerHTML = trDefault; return; }
+        var first = list.filter(function (it) { return it.version === 'first'; });
+        var ranged = first.filter(function (it) { return it.ranged; });
+        var cnt = function (arr, o) { return arr.filter(function (it) { return it.outcome === o; }).length; };
+        var w = cnt(ranged, 'Within range'), a = cnt(ranged, 'Above range'), b = cnt(ranged, 'Below range');
+        var pend = cnt(first, 'Pending'), uns = cnt(first, 'Unscored');
+        var byUnit = {}, units = [];
+        ranged.forEach(function (it) {
+          if (it.devnum === null || it.devnum === undefined) return;
+          if (!byUnit[it.unit]) { byUnit[it.unit] = { vals: [], groups: [] }; units.push(it.unit); }
+          byUnit[it.unit].vals.push(it.devnum);
+          if (byUnit[it.unit].groups.indexOf(it.metric) === -1) byUnit[it.unit].groups.push(it.metric);
+        });
+        units.sort();
+        var med, medCls = 'mt-1 text-sm font-normal text-slate-600 tabular-nums';
+        if (!units.length) {
+          med = 'No resolved ranged first guidance in this selection';
+        } else if (units.length === 1) {
+          med = 'Median deviation: ' + fmt(median(byUnit[units[0]].vals), units[0]);
+          medCls = 'mt-1 text-sm font-medium text-slate-900 tabular-nums';
+        } else {
+          med = units.map(function (u) { return byUnit[u].groups.join(' / ') + ' med ' + fmt(median(byUnit[u].vals), u); }).join(' · ');
+        }
+        var labels = [];
+        DIMS.forEach(function (d) { active[d].forEach(function (v) { labels.push(v); }); });
+        var parts = [a + ' above', b + ' below'];
+        if (pend) parts.push(pend + ' pending');
+        if (uns) parts.push(uns + ' unscored');
+        tr.innerHTML = '<p class="text-xs font-normal text-slate-500">' + esc('Filtered track record · ' + labels.join(' · ')) + '</p>' +
+          '<div class="mt-2 flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">' + w + '/' + (w + a + b) + '</span>' +
+          '<span class="text-sm font-normal text-slate-600">within range</span></div>' +
+          '<div class="mt-3">' + stacked(w, a, b, 'h-3') + '</div>' +
+          '<p class="mt-3 text-sm font-normal text-slate-600 tabular-nums">' + parts.join(' · ') + '</p>' +
+          '<p class="' + medCls + '">' + esc(med) + '</p>';
+      }
+      function setExtra(open) {
+        if (!extraRow || !extraBtn) return;
+        extraRow.classList.toggle('hidden', !open);
+        extraBtn.setAttribute('aria-expanded', String(open));
+        extraBtn.textContent = (open ? '− ' : '+ ') + extraBtn.getAttribute('data-label');
       }
       function render() {
         var n = activeCount();
-        var list = n ? ITEMS.filter(matches) : DEFAULTS.map(function (i) { return ITEMS[i]; });
-        var shown = (n && !showAll) ? list.slice(0, 6) : list;
+        var list = n ? ITEMS.filter(matches) : (DEFAULTS ? DEFAULTS.map(function (i) { return ITEMS[i]; }) : ITEMS.slice());
+        var shown = (MAX && n && !showAll) ? list.slice(0, MAX) : list;
         grid.innerHTML = shown.map(card).join('');
-        note.textContent = n
-          ? list.length + ' matching statement' + (list.length === 1 ? '' : 's') + ' of ' + ITEMS.length + ' scored'
-          : 'Showing 3 varied highlights of ' + ITEMS.length + ' scored statements — tap any topic pill to filter';
-        moreWrap.classList.toggle('hidden', !(n && list.length > 6));
-        moreBtn.textContent = showAll ? 'Show top 6' : 'Show all ' + list.length + ' matches';
-        empty.classList.toggle('hidden', !(n && list.length === 0));
-        clearBtn.classList.toggle('hidden', n === 0);
-        document.querySelectorAll('#stmt-filter .topic-pill').forEach(function (b) {
-          var d = b.getAttribute('data-dim'), v = b.getAttribute('data-val');
+        if (note && CFG.home) {
+          note.textContent = n
+            ? list.length + ' matching statement' + (list.length === 1 ? '' : 's') + ' of ' + ITEMS.length + ' scored'
+            : 'Showing 3 varied highlights of ' + ITEMS.length + ' scored statements — tap any topic pill to filter';
+        }
+        if (moreWrap && moreBtn) {
+          moreWrap.classList.toggle('hidden', !(MAX && n && list.length > MAX));
+          moreBtn.textContent = showAll ? 'Show top ' + MAX : 'Show all ' + list.length + ' matches';
+        }
+        if (empty) empty.classList.toggle('hidden', !(n && list.length === 0));
+        if (clearBtn) clearBtn.classList.toggle('hidden', n === 0);
+        root.querySelectorAll('#stmt-filter .topic-pill').forEach(function (b) {
           var tmp = document.createElement('div');
-          tmp.innerHTML = pillHtml(d, v, 'bg-slate-100 hover:bg-slate-200 text-slate-600');
+          tmp.innerHTML = pillHtml(b.getAttribute('data-dim'), b.getAttribute('data-val'), 'bg-slate-100 hover:bg-slate-200 text-slate-600');
           b.className = tmp.firstChild.className;
           b.innerHTML = tmp.firstChild.innerHTML;
         });
-        var extraActive = EXTRA_DIMS.some(function (d) { return active[d].length; }) ||
-          active.year.some(function (y) { return y !== '2026' && y !== '2025'; });
-        if (extraActive) setExtra(true);
-      }
-      function setExtra(open) {
-        extraRow.classList.toggle('hidden', !open);
-        extraBtn.setAttribute('aria-expanded', String(open));
-        extraBtn.textContent = open ? '− People, roles & quarters' : '+ People, roles & quarters';
+        if (extraRow) {
+          var any = false;
+          extraRow.querySelectorAll('.topic-pill').forEach(function (b) { if (isActive(b.getAttribute('data-dim'), b.getAttribute('data-val'))) any = true; });
+          if (any) setExtra(true);
+        }
+        updateTrack(n ? list : null);
       }
       function clearAll() { DIMS.forEach(function (d) { active[d] = []; }); showAll = false; render(); }
-      var section = document.getElementById('latest-statements');
-      section.addEventListener('click', function (e) {
+      root.addEventListener('click', function (e) {
         var pill = e.target.closest('.topic-pill');
         if (pill) {
           var d = pill.getAttribute('data-dim'), v = pill.getAttribute('data-val');
@@ -670,9 +807,9 @@ STMT_JS = """  <script>
         if (e.target.closest('#stmt-more')) { showAll = !showAll; render(); return; }
         if (e.target.closest('#stmt-extra-toggle')) { setExtra(extraRow.classList.contains('hidden')); }
       });
+      render();
     })();
   </script>"""
-
 
 
 def build_homepage(people: list[dict], records: list[dict]) -> str:
@@ -768,6 +905,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
             <div>
               <div class="text-xs font-normal text-slate-500 mb-1">First-guidance ranged outcomes</div>
               {headline_html}
+              <div class="mt-3">{stacked_bar(c["Within range"], c["Above range"], c["Below range"], "h-2")}</div>
               {breakdown_html}
             </div>
 
@@ -845,7 +983,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
       </p>
     </div>
 
-    <div class="max-w-7xl mx-auto px-6 py-12" id="latest-statements">
+    <div class="max-w-7xl mx-auto px-6 py-12" id="latest-statements" data-stmt-root>
 {latest_html}
     </div>
 
@@ -1083,113 +1221,31 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         {"".join(items)}
       </section>"""
 
+    items = [statement_item(r) for r in p_recs]
+    default_medians = " · ".join(f'{m["metric_label"]}: median {m["median"]}' for m in stats["metrics"]) or "No resolved ranged first guidance yet"
+    track_html = track_summary_html(
+        "Overall track record (first guidance)",
+        c["Within range"], c["Above range"], c["Below range"], c["Pending"], c["Unscored"], esc(default_medians),
+    )
+
     metric_cards = []
     for m in stats["metrics"]:
-        metric_cards.append(f"""        <div class="p-6 rounded-2xl bg-slate-100 space-y-2">
+        metric_cards.append(f"""        <div class="p-6 rounded-2xl bg-slate-100 space-y-3">
           <p class="text-sm font-normal text-slate-600">{esc(m["metric_label"])}</p>
-          <p class="text-2xl font-medium tracking-tight text-slate-900">{m["within"]}/{m["total"]} within range</p>
-          <p class="text-sm tabular-nums text-slate-500">Above: {m["above"]} · Below: {m["below"]} · Median: {esc(m["median"])}</p>
+          <p class="text-2xl font-medium tracking-tight text-slate-900 tabular-nums">{m["within"]}/{m["total"]} within range</p>
+          {stacked_bar(m["within"], m["above"], m["below"], "h-2")}
+          <p class="text-sm font-normal text-slate-500 tabular-nums">Above: {m["above"]} · Below: {m["below"]} · Median: {esc(m["median"])}</p>
         </div>""")
 
-    def render_record_rows(group_recs: list[dict]) -> str:
-        rows = []
-        for r in group_recs:
-            ver_badge = (
-                '<span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">Revised (last)</span>'
-                if r["guidance_version"] == "last"
-                else '<span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-100 text-slate-600">First</span>'
-            )
-            def_badge = (
-                ' <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">Definition change</span>'
-                if r.get("definition_change", {}).get("flag")
-                else ""
-            )
-            rev_link = ""
-            if r["guidance_version"] == "last" and r.get("supersedes_id"):
-                rev_link = f'<div class="mt-1 text-xs text-slate-400">Revises <a href="/statements/{esc(r["supersedes_id"])}.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">{esc(r["supersedes_id"])}</a></div>'
-            elif r["record_id"] in revisions_for:
-                links = ", ".join(
-                    f'<a href="/statements/{esc(rev["record_id"])}.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">{esc(rev["period"])} last</a>'
-                    for rev in revisions_for[r["record_id"]]
-                )
-                rev_link = f'<div class="mt-1 text-xs text-slate-400">Later revised: {links}</div>'
-
-            rows.append(f"""          <tr class="hover:bg-slate-50 transition-colors">
-            <td class="py-3.5 pr-4 align-top whitespace-nowrap">
-              <a href="/statements/{esc(r["record_id"])}.html" class="text-slate-900 hover:text-emerald-700 transition-colors">{esc(r["period"])}</a>
-              <div class="text-xs tabular-nums text-slate-500">{esc(format_date(r["guidance_date"]))}</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top">
-              <a href="/statements/{esc(r["record_id"])}.html" class="text-slate-900 hover:text-emerald-700 transition-colors">{esc(r["metric_label"])}</a>
-              <div class="mt-1 flex flex-wrap gap-1.5">{ver_badge} {label_pill(r["label"])}{def_badge}</div>
-              {rev_link}
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm font-normal text-slate-800">
-              <div>{esc(r["guidance_text"])}</div>
-              <div class="text-xs tabular-nums text-slate-400">Band: {esc(r["band_width"])}</div>
-            </td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-900 whitespace-nowrap">{esc(r["actual_text"])}</td>
-            <td class="py-3.5 pr-4 align-top text-sm tabular-nums text-slate-600 whitespace-nowrap">{esc(r["deviation_text"])}</td>
-            <td class="py-3.5 align-top whitespace-nowrap">{outcome_pill(r["outcome"])}</td>
-          </tr>""")
-        return "\n".join(rows)
-
-    outlook_recs = [r for r in p_recs if r["attribution_type"] == "Company Outlook (CFO + CEO)"]
-    indiv_recs = [r for r in p_recs if r["attribution_type"] == "Individual statement"]
-
-    tables_html = []
-    for heading, caption, group in [
-        (
-            "Company Outlook (CFO + CEO)",
-            "Official quarterly and annual outlook tables attributed to the CFO and CEO locked on the issue date.",
-            outlook_recs,
-        ),
-        (
-            "Individual statements",
-            "Quantitative guidance given individually in Q&A, interviews, or prepared remarks.",
-            indiv_recs,
-        ),
-    ]:
-        if not group:
-            continue
-        tables_html.append(f"""      <section class="mt-12 space-y-4">
-        <div>
-          <p class="text-sm font-normal text-emerald-600 mb-2">Attribution group</p>
-          <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">{esc(heading)}</h2>
-          <p class="mt-2 text-sm font-normal text-slate-600">{esc(caption)}</p>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead>
-              <tr class="text-xs tabular-nums text-slate-500">
-                <th class="pb-3 pr-4 font-normal">Period</th>
-                <th class="pb-3 pr-4 font-normal">Metric</th>
-                <th class="pb-3 pr-4 font-normal">Guidance</th>
-                <th class="pb-3 pr-4 font-normal">Actual</th>
-                <th class="pb-3 pr-4 font-normal">Deviation</th>
-                <th class="pb-3 font-normal">Outcome</th>
-              </tr>
-            </thead>
-            <tbody>
-{render_record_rows(group)}
-            </tbody>
-          </table>
-        </div>
-      </section>""")
-
-    count_pills = [
-        f'<span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">{c["Within range"]} within range</span>',
-        f'<span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">{c["Above range"]} above range</span>',
-        f'<span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">{c["Below range"]} below range</span>',
-    ]
-    if c["Pending"]:
-        count_pills.append(
-            f'<span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">{c["Pending"]} pending</span>'
-        )
-    if c["Unscored"]:
-        count_pills.append(
-            f'<span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">{c["Unscored"]} unscored</span>'
-        )
+    outs = [o for o in ("Within range", "Above range", "Below range", "Pending", "Unscored") if any(it["outcome"] == o for it in items)]
+    metrics = [g for g in ("Revenue / Sales", "Gross margin") if any(it["metric"] == g for it in items)]
+    years = sorted({it["year"] for it in items}, reverse=True)
+    quarters = [q for q in ("Q1", "Q2", "Q3", "Q4", "FY") if any(it["quarter"] == q for it in items)]
+    main_row = [filter_bar_pill("outcome", o) for o in outs] + [filter_bar_pill("metric", g) for g in metrics] + [filter_bar_pill("year", y) for y in years]
+    extra_row = "".join(filter_bar_pill("quarter", q) for q in quarters)
+    payload = {"items": items, "defaults": None, "card_dims": PROFILE_CARD_DIMS, "max_shown": 0, "show_attr": True, "home": False}
+    cards = "\n".join(render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True) for it in items)
+    metric_section = "".join(metric_cards) if metric_cards else '<div class="p-6 rounded-2xl bg-slate-100 md:col-span-3 text-sm font-normal text-slate-600">No ranged resolved first-guidance records yet; see the scorecards below for qualitative and revision records.</div>'
 
     body = f"""    <div class="max-w-5xl mx-auto px-6 py-10">
       <nav class="text-sm font-normal text-slate-600 mb-8">
@@ -1208,21 +1264,20 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700">{esc(person["current_company"])}</span>
+            <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(person["current_company"])}</span>
             <span class="text-sm tabular-nums text-slate-500">Roster added: {esc(format_date(person["roster_added_date"]))}</span>
           </div>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          {"".join(count_pills)}
+        <div id="tr-summary" class="max-w-xl" aria-live="polite">
+          {track_html}
         </div>
       </section>
 
       <section class="mt-8 grid md:grid-cols-3 gap-5">
-        {"".join(metric_cards) if metric_cards else '<div class="p-6 rounded-2xl bg-slate-100 md:col-span-3 text-sm font-normal text-slate-600">No ranged resolved first-guidance records yet; see the guidance table below for qualitative and revision records.</div>'}
+        {metric_section}
       </section>
       <p class="mt-3 text-xs text-slate-400">
-        Headline counts and medians include first-guidance ranged outcomes only. Revised (last) guidance and unscored point/qualitative guidance are listed below as context.
+        Track record counts and medians use first-guidance ranged outcomes only; revised (last) guidance and unscored point or qualitative guidance stay visible as context. Medians are never combined across % and bps.
       </p>
 
 {flags_html}
@@ -1234,7 +1289,26 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         </ul>
       </section>
 
-{"".join(tables_html)}
+      <section class="mt-12" data-stmt-root>
+        <div class="mb-4">
+          <p class="text-sm font-normal text-emerald-600 mb-2">Statements</p>
+          <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">Guidance scorecards</h2>
+          <p class="mt-2 text-sm font-normal text-slate-600">Company Outlook (CFO + CEO) records and Individual statements, newest first. Tap a topic to filter; the track record above updates to match.</p>
+        </div>
+        <div id="stmt-filter" class="space-y-3 mb-6">
+          <div class="flex flex-wrap gap-1.5">
+            {"".join(main_row)}
+            {'<button type="button" id="stmt-extra-toggle" data-label="Quarters" class="inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-emerald-700 hover:text-emerald-800 transition-colors" aria-expanded="false">+ Quarters</button>' if extra_row else ''}
+            <button type="button" id="stmt-clear" class="hidden inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-slate-600 hover:text-slate-900 transition-colors">Clear filters</button>
+          </div>
+          <div id="stmt-extra" class="hidden flex flex-wrap gap-1.5">{extra_row}</div>
+        </div>
+        <div id="stmt-grid" class="grid md:grid-cols-2 gap-4">
+{cards}
+        </div>
+        <p id="stmt-empty" class="hidden mt-2 text-slate-600 font-normal">No statements match these topics. <button type="button" class="stmt-clear-inline text-emerald-700 hover:text-emerald-800 transition-colors">Clear filters</button></p>
+        {data_script(payload)}
+      </section>
 
       <section class="mt-14 p-8 rounded-3xl bg-slate-100 max-w-2xl space-y-4" id="follow-person">
         <div>
@@ -1309,6 +1383,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
     })();
   </script>"""
 
+    script += STMT_JS
     return render_shell(
         title=f"{person['name']} • Corporate guidance track record • Trackrecord.info",
         description=f"Verified financial guidance track record for {person['name']} ({person['current_company']}), scored against primary filings.",
@@ -1684,6 +1759,7 @@ def main() -> None:
     people = load_jsonl(PEOPLE_PATH)
     records = load_jsonl(GUIDANCE_PATH)
     validate_data(people, records)
+    assign_avatars(people)
 
     all_by_id = {r["record_id"]: r for r in records}
     superseded_by: dict[str, list[str]] = defaultdict(list)

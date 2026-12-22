@@ -12,11 +12,21 @@
   <meta property="og:title" content="Trackrecord.info • Verify executive guidance against reported results">
   <meta property="og:description" content="People-first corporate guidance tracker comparing official financial ranges issued by named executives against reported outcomes from primary filings.">
   <meta property="og:site_name" content="Trackrecord.info">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Trackrecord.info • Verify executive guidance against reported results">
+  <meta name="twitter:description" content="People-first corporate guidance tracker comparing official financial ranges issued by named executives against reported outcomes from primary filings.">
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap');
-    body, h1, h2, h3, h4, a, button, input, p, span, div, td, th, li {
+    body, h1, h2, h3, h4, h5, h6, a, button, input, p, span, div, td, th, li {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    html, body {
+      overflow-x: hidden;
+      width: 100%;
+      max-width: 100%;
     }
     .honeypot {
       position: absolute;
@@ -33,197 +43,240 @@
   </script>
 
 </head>
-<body class="bg-white text-slate-800 font-normal antialiased">
-  <header class="max-w-5xl mx-auto px-6 py-6">
-    <div class="flex items-center justify-between">
-      <a href="/" class="flex items-center gap-2.5">
-        <span class="w-7 h-7 bg-slate-900 rounded-lg inline-flex items-center justify-center text-white text-xs font-medium">TR</span>
-        <span class="text-lg font-normal tracking-tight text-slate-900">Trackrecord.info</span>
-      </a>
-      <nav class="hidden md:flex items-center gap-7 text-sm" aria-label="Primary">
-        <a href="/" class="font-normal text-slate-900 transition-colors">People</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Methodology</a><a href="/archive/wc2026/" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Archive</a>
-        <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="font-normal text-slate-600 hover:text-slate-900 transition-colors inline-flex items-center">Follow on X<svg class="w-3.5 h-3.5 ml-1 inline-block shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h7v7M13 3L6 10" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      </nav>
-      <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900" aria-label="Toggle menu" aria-expanded="false">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/>
-        </svg>
-      </button>
-    </div>
-    <div id="mobile-menu" class="hidden md:hidden mt-4 pt-2 space-y-1 text-sm">
-      <a href="/" class="block py-2 font-normal text-slate-900 transition-colors">People</a><a href="/methodology.html" class="block py-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">Methodology</a><a href="/archive/wc2026/" class="block py-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">Archive</a>
-      <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="block py-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">Follow on X</a>
-    </div>
-  </header>
-
-  <main class="max-w-5xl mx-auto px-6 pb-20">
-    <section class="pt-10 pb-12 max-w-3xl space-y-5">
-      <div class="inline-flex items-center gap-x-2 px-3 py-1 rounded-full text-xs font-normal bg-slate-50 text-slate-600">
-        <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
-        <span>People-first corporate guidance tracker</span>
+<body class="bg-white text-slate-900 font-normal overflow-x-hidden max-w-full">
+  <nav id="main-nav" class="bg-white sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <div class="flex items-center gap-x-2.5">
+          <div class="w-7 h-7 bg-slate-900 rounded-lg flex items-center justify-center flex-shrink-0">
+            <span class="text-white text-sm font-normal tracking-tight">T</span>
+          </div>
+          <a href="/" class="text-lg font-normal tracking-tight text-slate-900">Trackrecord.info</a>
+        </div>
+        <div class="hidden md:flex items-center gap-x-8">
+          <a href="/" class="font-normal text-slate-900">People</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Methodology</a><a href="/archive/wc2026/" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Archive</a>
+        </div>
+        <div class="flex items-center gap-x-3">
+          <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="hidden sm:flex items-center gap-x-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">
+            <i class="fa-brands fa-x-twitter"></i>
+            <span>Follow</span>
+          </a>
+          <button id="mobile-menu-btn" type="button" class="md:hidden p-2 text-slate-700 hover:text-slate-900 focus:outline-none" aria-label="Toggle menu" aria-expanded="false">
+            <i class="fa-solid fa-bars text-2xl"></i>
+          </button>
+        </div>
       </div>
-      <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight text-slate-900">
-        Verify executive guidance against reported results
-      </h1>
-      <p class="text-lg font-normal text-slate-600 leading-relaxed">
-        Trackrecord.info logs official financial guidance issued by named executives and compares every forecast against reported outcomes from primary filings — showing whether results landed within, above, or below management's stated range.
-      </p>
-      <div class="flex flex-wrap items-center gap-6 pt-1 text-sm">
-        <a href="/methodology.html" class="font-normal text-emerald-700 hover:text-emerald-800 transition-colors">Read methodology →</a>
-        <span id="site-totals" class="font-mono text-slate-500">
-          5 executives · 55 unique records (46 resolved, 9 pending)
-        </span>
+      <div id="mobile-menu" class="hidden md:hidden py-4">
+        <div class="flex flex-col gap-y-4">
+          <a href="/" class="font-normal text-slate-900 px-2 py-1">People</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors px-2 py-1">Methodology</a><a href="/archive/wc2026/" class="font-normal text-slate-600 hover:text-slate-900 transition-colors px-2 py-1">Archive</a>
+          <div class="pt-2 flex flex-col gap-y-3">
+            <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="flex items-center gap-x-2 px-2 py-1 text-slate-700 hover:text-slate-900">
+              <i class="fa-brands fa-x-twitter"></i> Follow on X
+            </a>
+          </div>
+        </div>
       </div>
-    </section>
+    </div>
+  </nav>
 
-    <section class="space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-4">
+  <main>
+    <div class="bg-slate-100">
+      <div class="max-w-5xl mx-auto px-6 pt-16 pb-12">
+        <div class="max-w-3xl">
+          <div class="inline-flex items-center gap-x-2 px-3 py-1 bg-white rounded-full text-xs font-normal text-slate-600 mb-6">
+            <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+            <span>v1.0 · People-first corporate guidance</span>
+          </div>
+          <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight mb-6 text-slate-900">
+            Verify executive guidance against reported results
+          </h1>
+          <p class="max-w-xl text-lg font-normal text-slate-600 leading-relaxed mb-8">
+            Trackrecord.info logs official financial guidance issued by named executives and compares every forecast against reported outcomes from primary filings — showing whether results landed within, above, or below management's stated range.
+          </p>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a href="/methodology.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors">Read methodology →</a>
+            <span id="site-totals" class="text-sm font-mono text-slate-500">
+              5 executives · 55 unique records (46 resolved, 9 pending)
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 py-12">
+      <div class="flex flex-wrap items-end justify-between gap-6 mb-8">
         <div>
-          <p class="text-sm font-normal text-emerald-600 mb-1">Tracked executives</p>
+          <div class="text-sm font-normal text-emerald-600 mb-2">Tracked executives</div>
           <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">People</h2>
+          <p class="mt-2 text-slate-600 font-normal">Headline counts show first-guidance ranged outcomes only. Select an executive to inspect every filing and revision.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by company">
-          <button type="button" data-filter="all" class="company-filter-btn px-3.5 py-1.5 rounded-full text-sm font-normal bg-slate-900 text-white transition-colors">All companies</button><button type="button" data-filter="nvidia" class="company-filter-btn px-3.5 py-1.5 rounded-full text-sm font-normal bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">NVIDIA</button><button type="button" data-filter="asml" class="company-filter-btn px-3.5 py-1.5 rounded-full text-sm font-normal bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors">ASML</button>
+          <button type="button" data-filter="all" class="company-filter-btn inline-flex items-center px-4 py-2 rounded-full text-sm font-normal bg-slate-100 text-slate-900 transition-colors">All companies</button><button type="button" data-filter="nvidia" class="company-filter-btn inline-flex items-center px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">NVIDIA</button><button type="button" data-filter="asml" class="company-filter-btn inline-flex items-center px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors">ASML</button>
         </div>
       </div>
 
-      <div class="grid md:grid-cols-2 gap-5" id="people-grid">
-      <a href="/people/colette-kress.html" data-companies="nvidia" class="person-card block p-6 rounded-2xl bg-slate-50 hover:bg-slate-100/80 transition-colors space-y-5">
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <h2 class="text-xl font-medium tracking-tight text-slate-900">Colette Kress</h2>
-            <p class="mt-1 text-sm font-normal text-slate-600">Interim CEO, EVP &amp; CFO</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="people-grid">
+        <a href="/people/colette-kress.html" data-companies="nvidia" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
+          <div class="space-y-6">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-x-4 min-w-0">
+                <div class="w-12 h-12 bg-pink-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">CK</div>
+                <div class="min-w-0">
+                  <div class="font-medium text-xl text-slate-900 truncate">Colette Kress</div>
+                  <div class="text-sm font-normal text-slate-500 truncate">Interim CEO, EVP &amp; CFO</div>
+                </div>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">NVIDIA</span>
+            </div>
+
+            <div>
+              <div class="text-xs font-normal text-slate-500 mb-1">First-guidance ranged outcomes</div>
+              <div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900">10/24</span><span class="text-sm font-normal text-slate-600">within range</span></div>
+              <div class="text-xs font-mono text-slate-500 mt-1.5">12 above · 2 below · 3 pending</div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Revenue</span><span class="font-mono text-slate-800">0/8 · med +4.84%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">GAAP gross margin</span><span class="font-mono text-slate-800">5/8 · med +10 bps</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Non-GAAP gross margin</span><span class="font-mono text-slate-800">5/8 · med +5 bps</span></div>
+            </div>
           </div>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">NVIDIA</span>
-        </div>
 
-        <div class="flex flex-wrap gap-2">
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">10 within range</span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-sky-600 text-white">12 above range</span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">2 below range</span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">3 pending</span>
-          
-        </div>
-
-        <div class="space-y-1.5 pt-1">
-          <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Revenue</span><span class="font-mono text-slate-900">0/8 within · med +4.84%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">GAAP gross margin</span><span class="font-mono text-slate-900">5/8 within · med +10 bps</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Non-GAAP gross margin</span><span class="font-mono text-slate-900">5/8 within · med +5 bps</span></div>
-        </div>
-
-        <p class="text-xs text-slate-400 font-mono">
-          27 first-guidance records · View profile →
-        </p>
-      </a>      <a href="/people/jensen-huang.html" data-companies="nvidia" class="person-card block p-6 rounded-2xl bg-slate-50 hover:bg-slate-100/80 transition-colors space-y-5">
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <h2 class="text-xl font-medium tracking-tight text-slate-900">Jensen Huang</h2>
-            <p class="mt-1 text-sm font-normal text-slate-600">Founder &amp; CEO (through Q3 FY27 guidance)</p>
+          <div class="text-xs font-mono text-slate-400">
+            27 first-guidance records · View profile →
           </div>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">NVIDIA</span>
-        </div>
+        </a>        <a href="/people/jensen-huang.html" data-companies="nvidia" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
+          <div class="space-y-6">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-x-4 min-w-0">
+                <div class="w-12 h-12 bg-orange-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">JH</div>
+                <div class="min-w-0">
+                  <div class="font-medium text-xl text-slate-900 truncate">Jensen Huang</div>
+                  <div class="text-sm font-normal text-slate-500 truncate">Founder &amp; CEO (through Q3 FY27 guidance)</div>
+                </div>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">NVIDIA</span>
+            </div>
 
-        <div class="flex flex-wrap gap-2">
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">10 within range</span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-sky-600 text-white">12 above range</span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">2 below range</span>
-          
-          
-        </div>
+            <div>
+              <div class="text-xs font-normal text-slate-500 mb-1">First-guidance ranged outcomes</div>
+              <div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900">10/24</span><span class="text-sm font-normal text-slate-600">within range</span></div>
+              <div class="text-xs font-mono text-slate-500 mt-1.5">12 above · 2 below</div>
+            </div>
 
-        <div class="space-y-1.5 pt-1">
-          <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Revenue</span><span class="font-mono text-slate-900">0/8 within · med +4.84%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">GAAP gross margin</span><span class="font-mono text-slate-900">5/8 within · med +10 bps</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Non-GAAP gross margin</span><span class="font-mono text-slate-900">5/8 within · med +5 bps</span></div>
-        </div>
-
-        <p class="text-xs text-slate-400 font-mono">
-          24 first-guidance records · View profile →
-        </p>
-      </a>      <a href="/people/roger-dassen.html" data-companies="asml" class="person-card block p-6 rounded-2xl bg-slate-50 hover:bg-slate-100/80 transition-colors space-y-5">
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <h2 class="text-xl font-medium tracking-tight text-slate-900">Roger Dassen</h2>
-            <p class="mt-1 text-sm font-normal text-slate-600">EVP &amp; CFO</p>
+            <div class="space-y-1.5">
+              <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Revenue</span><span class="font-mono text-slate-800">0/8 · med +4.84%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">GAAP gross margin</span><span class="font-mono text-slate-800">5/8 · med +10 bps</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Non-GAAP gross margin</span><span class="font-mono text-slate-800">5/8 · med +5 bps</span></div>
+            </div>
           </div>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">ASML</span>
-        </div>
 
-        <div class="flex flex-wrap gap-2">
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">11 within range</span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-sky-600 text-white">7 above range</span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">0 below range</span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">4 pending</span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">1 unscored</span>
-        </div>
-
-        <div class="space-y-1.5 pt-1">
-          <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Total net sales (US GAAP)</span><span class="font-mono text-slate-900">7/9 within · med +2.29%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Gross margin (US GAAP)</span><span class="font-mono text-slate-900">4/9 within · med +150 bps</span></div>
-        </div>
-
-        <p class="text-xs text-slate-400 font-mono">
-          23 first-guidance records · 5 revision(s) · View profile →
-        </p>
-      </a>      <a href="/people/christophe-fouquet.html" data-companies="asml" class="person-card block p-6 rounded-2xl bg-slate-50 hover:bg-slate-100/80 transition-colors space-y-5">
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <h2 class="text-xl font-medium tracking-tight text-slate-900">Christophe Fouquet</h2>
-            <p class="mt-1 text-sm font-normal text-slate-600">President &amp; CEO</p>
+          <div class="text-xs font-mono text-slate-400">
+            24 first-guidance records · View profile →
           </div>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">ASML</span>
-        </div>
+        </a>        <a href="/people/roger-dassen.html" data-companies="asml" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
+          <div class="space-y-6">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-x-4 min-w-0">
+                <div class="w-12 h-12 bg-violet-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">RD</div>
+                <div class="min-w-0">
+                  <div class="font-medium text-xl text-slate-900 truncate">Roger Dassen</div>
+                  <div class="text-sm font-normal text-slate-500 truncate">EVP &amp; CFO</div>
+                </div>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">ASML</span>
+            </div>
 
-        <div class="flex flex-wrap gap-2">
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">11 within range</span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-sky-600 text-white">7 above range</span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">0 below range</span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white">4 pending</span>
-          
-        </div>
+            <div>
+              <div class="text-xs font-normal text-slate-500 mb-1">First-guidance ranged outcomes</div>
+              <div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900">11/18</span><span class="text-sm font-normal text-slate-600">within range</span></div>
+              <div class="text-xs font-mono text-slate-500 mt-1.5">7 above · 0 below · 4 pending · 1 unscored</div>
+            </div>
 
-        <div class="space-y-1.5 pt-1">
-          <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Total net sales (US GAAP)</span><span class="font-mono text-slate-900">7/9 within · med +2.29%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Gross margin (US GAAP)</span><span class="font-mono text-slate-900">4/9 within · med +150 bps</span></div>
-        </div>
-
-        <p class="text-xs text-slate-400 font-mono">
-          22 first-guidance records · 5 revision(s) · View profile →
-        </p>
-      </a>      <a href="/people/peter-wennink.html" data-companies="asml" class="person-card block p-6 rounded-2xl bg-slate-50 hover:bg-slate-100/80 transition-colors space-y-5">
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <h2 class="text-xl font-medium tracking-tight text-slate-900">Peter Wennink</h2>
-            <p class="mt-1 text-sm font-normal text-slate-600">Former President &amp; CEO (until April 2024)</p>
+            <div class="space-y-1.5">
+              <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Total net sales (US GAAP)</span><span class="font-mono text-slate-800">7/9 · med +2.29%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Gross margin (US GAAP)</span><span class="font-mono text-slate-800">4/9 · med +150 bps</span></div>
+            </div>
           </div>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">ASML</span>
-        </div>
 
-        <div class="flex flex-wrap gap-2">
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-600 text-white">0 within range</span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-sky-600 text-white">0 above range</span>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-rose-600 text-white">0 below range</span>
-          
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-700">1 unscored</span>
-        </div>
+          <div class="text-xs font-mono text-slate-400">
+            23 first-guidance records · 5 revision(s) · View profile →
+          </div>
+        </a>        <a href="/people/christophe-fouquet.html" data-companies="asml" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
+          <div class="space-y-6">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-x-4 min-w-0">
+                <div class="w-12 h-12 bg-pink-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">CF</div>
+                <div class="min-w-0">
+                  <div class="font-medium text-xl text-slate-900 truncate">Christophe Fouquet</div>
+                  <div class="text-sm font-normal text-slate-500 truncate">President &amp; CEO</div>
+                </div>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">ASML</span>
+            </div>
 
-        <div class="space-y-1.5 pt-1">
-          <p class="text-sm text-slate-500">No ranged resolved first-guidance records yet (see qualitative/revision records on profile).</p>
-        </div>
+            <div>
+              <div class="text-xs font-normal text-slate-500 mb-1">First-guidance ranged outcomes</div>
+              <div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900">11/18</span><span class="text-sm font-normal text-slate-600">within range</span></div>
+              <div class="text-xs font-mono text-slate-500 mt-1.5">7 above · 0 below · 4 pending</div>
+            </div>
 
-        <p class="text-xs text-slate-400 font-mono">
-          1 first-guidance records · View profile →
-        </p>
-      </a>
+            <div class="space-y-1.5">
+              <div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Total net sales (US GAAP)</span><span class="font-mono text-slate-800">7/9 · med +2.29%</span></div><div class="flex items-baseline justify-between gap-3 text-sm"><span class="text-slate-600">Gross margin (US GAAP)</span><span class="font-mono text-slate-800">4/9 · med +150 bps</span></div>
+            </div>
+          </div>
+
+          <div class="text-xs font-mono text-slate-400">
+            22 first-guidance records · 5 revision(s) · View profile →
+          </div>
+        </a>        <a href="/people/peter-wennink.html" data-companies="asml" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
+          <div class="space-y-6">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-x-4 min-w-0">
+                <div class="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">PW</div>
+                <div class="min-w-0">
+                  <div class="font-medium text-xl text-slate-900 truncate">Peter Wennink</div>
+                  <div class="text-sm font-normal text-slate-500 truncate">Former President &amp; CEO (until April 2024)</div>
+                </div>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">ASML</span>
+            </div>
+
+            <div>
+              <div class="text-xs font-normal text-slate-500 mb-1">First-guidance ranged outcomes</div>
+              <div class="text-xl font-medium text-slate-700">No ranged outcomes yet</div>
+              <div class="text-xs font-mono text-slate-500 mt-1.5">1 unscored</div>
+            </div>
+
+            <div class="space-y-1.5">
+              <p class="text-sm font-normal text-slate-500">Qualitative and revision records listed on profile.</p>
+            </div>
+          </div>
+
+          <div class="text-xs font-mono text-slate-400">
+            1 first-guidance records · View profile →
+          </div>
+        </a>
       </div>
 
-      <p class="text-xs text-slate-400">
+      <p class="mt-8 text-xs text-slate-400">
         Headline profile counts reflect first-guidance ranged outcomes only; revised guidance is shown alongside on each profile. Site and company totals deduplicate shared Company Outlook records by record ID so no quarter is counted twice.
       </p>
-    </section>
+    </div>
   </main>
 
-  <footer class="max-w-5xl mx-auto px-6 py-10 text-xs text-slate-400 space-y-2">
-    <p>Data source: <span class="font-mono">data/people.jsonl</span> and <span class="font-mono">data/guidance_v1.jsonl</span> (primary company filings and official earnings releases).</p>
-    <p class="flex flex-wrap gap-x-5 gap-y-1">
-      <a href="/methodology.html" class="text-slate-500 hover:text-slate-900 transition-colors">Methodology</a>
-      <a href="/archive/wc2026/" class="text-slate-500 hover:text-slate-900 transition-colors">World Cup 2026 archive</a>
-      <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:text-slate-900 transition-colors">Follow on X</a>
-    </p>
+  <footer class="bg-white">
+    <div class="max-w-5xl mx-auto px-6 py-12 text-sm space-y-4">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-y-4">
+        <div class="text-slate-500">
+          © 2026 Trackrecord.info. Built in public.
+        </div>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-slate-500 text-xs">
+          <a href="/methodology.html" class="hover:text-slate-900 transition-colors">Methodology</a>
+          <a href="/archive/wc2026/" class="hover:text-slate-900 transition-colors">World Cup 2026 archive</a>
+          <a href="https://github.com/TittaDiGirolamo/trackrecord.info" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 transition-colors">GitHub</a>
+          <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 transition-colors">X</a>
+        </div>
+      </div>
+      <p class="text-xs text-slate-400">
+        Data source: <span class="font-mono">data/people.jsonl</span> and <span class="font-mono">data/guidance_v1.jsonl</span> (primary company filings and official earnings releases).
+      </p>
+    </div>
   </footer>
 
   <script>
@@ -232,8 +285,21 @@
       var menu = document.getElementById('mobile-menu');
       if (btn && menu) {
         btn.addEventListener('click', function () {
-          var open = menu.classList.toggle('hidden');
+          var open = !menu.classList.contains('hidden');
+          menu.classList.toggle('hidden', open);
           btn.setAttribute('aria-expanded', String(!open));
+          var icon = btn.querySelector('i');
+          if (icon) {
+            icon.className = open ? 'fa-solid fa-bars text-2xl' : 'fa-solid fa-xmark text-2xl';
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+            menu.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false');
+            var icon = btn.querySelector('i');
+            if (icon) icon.className = 'fa-solid fa-bars text-2xl';
+          }
         });
       }
     })();
@@ -256,8 +322,8 @@
         buttons.forEach(function (btn) {
           var active = btn.getAttribute('data-filter') === slug;
           btn.className = active
-            ? 'company-filter-btn px-3.5 py-1.5 rounded-full text-sm font-normal bg-slate-900 text-white transition-colors'
-            : 'company-filter-btn px-3.5 py-1.5 rounded-full text-sm font-normal bg-slate-100 text-slate-600 hover:text-slate-900 transition-colors';
+            ? 'company-filter-btn inline-flex items-center px-4 py-2 rounded-full text-sm font-normal bg-slate-100 text-slate-900 transition-colors'
+            : 'company-filter-btn inline-flex items-center px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors';
         });
         var s = SUMMARY[slug] || SUMMARY.all;
         if (totalsEl) {

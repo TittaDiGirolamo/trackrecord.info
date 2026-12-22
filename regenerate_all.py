@@ -166,7 +166,7 @@ def outcome_pill(outcome: str) -> str:
     """Shared pill family per VISUAL_SYSTEM.md section 2 — neutral slate/emerald/rose/amber only."""
     styles = {
         "Within range": "bg-emerald-600 text-white",
-        "Above range": "bg-slate-200 text-slate-800",
+        "Above range": "bg-emerald-100 text-emerald-800",
         "Below range": "bg-rose-600 text-white",
         "Pending": "bg-amber-500 text-white",
         "Unscored (point)": "bg-slate-200 text-slate-700",
@@ -317,6 +317,13 @@ def render_shell(
       height: 1px;
       overflow: hidden;
     }}
+    .no-scrollbar::-webkit-scrollbar {{
+      display: none;
+    }}
+    .no-scrollbar {{
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }}
   </style>
 {PLAUSIBLE_SNIPPET}
 {extra_head}
@@ -376,6 +383,9 @@ def render_shell(
       </div>
       <p class="text-xs text-slate-400">
         Data source: <span class="tabular-nums">data/people.jsonl</span> and <span class="tabular-nums">data/guidance_v1.jsonl</span> (primary company filings and official earnings releases).
+      </p>
+      <p class="text-xs text-slate-400">
+        Data is extracted from primary filings with AI assistance and may contain errors. Verify against linked source filings.
       </p>
     </div>
   </footer>
@@ -437,7 +447,7 @@ def select_latest_statements(records: list[dict], n: int = 3) -> list[dict]:
 
 OUTCOME_SOLID = {
     "Within range": "bg-emerald-600 text-white",
-    "Above range": "bg-slate-200 text-slate-800",
+    "Above range": "bg-emerald-100 text-emerald-800",
     "Below range": "bg-rose-600 text-white",
 }
 OUTCOME_BADGE = dict(OUTCOME_SOLID, **{"Pending": "bg-amber-500 text-white", "Unscored": "bg-white text-slate-600"})
@@ -508,7 +518,7 @@ def statement_item(r: dict) -> dict:
         result = r["actual_text"] + (f" ({dev})" if dev and dev not in ("—", "-", "n/a", "N/A") else "")
     return {
         "id": r["record_id"],
-        "title": f"{r['company']} {period} · {r['metric_label']}",
+        "title": f"{r['company']} · {period}",
         "company": r["company"],
         "people": [ex["name"] for ex in r["executives_at_issue"]],
         "roles": roles,
@@ -594,7 +604,8 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
     for d in card_dims:
         v = it[d]
         for x in (v if isinstance(v, list) else [v]):
-            pills.append(f'<button type="button" data-dim="{d}" data-val="{esc(x)}" class="{STMT_PILL_BASE} bg-white hover:bg-slate-200 text-slate-600">{esc(x)}</button>')
+            lbl = it["metric_label"] if (d == "metric" and show_attr and it["metric_label"].startswith(("GAAP ", "Non-GAAP "))) else x
+            pills.append(f'<button type="button" data-dim="{d}" data-val="{esc(x)}" class="{STMT_PILL_BASE} bg-white hover:bg-slate-200 text-slate-600">{esc(lbl)}</button>')
     href = f'/statements/{esc(it["id"])}.html'
     bar = ""
     if it["ranged"]:
@@ -626,45 +637,60 @@ def filter_bar_pill(dim: str, val: str) -> str:
     return f'<button type="button" data-dim="{dim}" data-val="{esc(val)}" class="{STMT_PILL_BASE} bg-slate-100 hover:bg-slate-200 text-slate-600">{esc(val)}</button>'
 
 
+def filter_dim_row(label: str, pills: list[str]) -> str:
+    if not pills:
+        return ""
+    return (
+        f'<div class="flex items-center gap-2">'
+        f'<span class="w-16 shrink-0 text-[11px] font-normal text-slate-400">{esc(label)}</span>'
+        f'<div class="flex items-center gap-1.5 overflow-x-auto flex-nowrap no-scrollbar py-0.5 min-w-0">{"".join(pills)}</div>'
+        f'</div>'
+    )
+
+
 def data_script(payload: dict) -> str:
     data_json = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return f'<script type="application/json" id="stmt-data">{data_json}</script>'
 
 
 def render_latest_section(records: list[dict]) -> str:
-    items = build_statement_items(records)
+    gaap_records = [r for r in records if r.get("metric") != "non_gaap_gross_margin"]
+    items = build_statement_items(gaap_records)
     defaults = select_varied_defaults(items)
     years = sorted({x["year"] for x in items}, reverse=True)
-    main_row = [filter_bar_pill("company", "NVIDIA"), filter_bar_pill("company", "ASML"),
-                filter_bar_pill("metric", "Revenue / Sales"), filter_bar_pill("metric", "Gross margin"),
-                filter_bar_pill("outcome", "Within range"), filter_bar_pill("outcome", "Above range"), filter_bar_pill("outcome", "Below range")]
-    main_row += [filter_bar_pill("year", y) for y in years if y in ("2026", "2025")]
+    primary_rows = [
+        filter_dim_row("Company", [filter_bar_pill("company", "NVIDIA"), filter_bar_pill("company", "ASML")]),
+        filter_dim_row("Metric", [filter_bar_pill("metric", "Revenue / Sales"), filter_bar_pill("metric", "Gross margin")]),
+        filter_dim_row("Outcome", [filter_bar_pill("outcome", "Within range"), filter_bar_pill("outcome", "Above range"), filter_bar_pill("outcome", "Below range")]),
+        filter_dim_row("Year", [filter_bar_pill("year", y) for y in years]),
+    ]
     people = []
     for x in items:
         for n in x["people"]:
             if n not in people:
                 people.append(n)
-    extra = [filter_bar_pill("people", n) for n in sorted(people)]
-    extra += [filter_bar_pill("roles", "CEO"), filter_bar_pill("roles", "CFO")]
-    extra += [filter_bar_pill("quarter", q) for q in ("Q1", "Q2", "Q3", "Q4", "FY")]
-    extra += [filter_bar_pill("year", y) for y in years if y not in ("2026", "2025")]
+    secondary_rows = [
+        filter_dim_row("People", [filter_bar_pill("people", n) for n in sorted(people)]),
+        filter_dim_row("Role", [filter_bar_pill("roles", "CEO"), filter_bar_pill("roles", "CFO")]),
+        filter_dim_row("Quarter", [filter_bar_pill("quarter", q) for q in ("Q1", "Q2", "Q3", "Q4", "FY")]),
+    ]
     payload = {"items": items, "defaults": defaults, "card_dims": HOME_CARD_DIMS, "max_shown": 6, "show_attr": False, "home": True}
     cards = "\n".join(render_statement_card(items[i], HOME_CARD_DIMS) for i in defaults)
     return f"""      <div class="mb-6">
         <div class="text-sm font-normal text-emerald-600 mb-2">Latest statements</div>
         <h2 class="text-2xl md:text-3xl font-normal tracking-tight text-slate-900">Recently scored guidance</h2>
       </div>
-      <div id="stmt-filter" class="space-y-3 mb-4">
-        <div class="flex flex-wrap gap-1.5">
-          {"".join(main_row)}
-          <button type="button" id="stmt-extra-toggle" data-label="People, roles &amp; quarters" class="inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-emerald-700 hover:text-emerald-800 transition-colors" aria-expanded="false">+ People, roles &amp; quarters</button>
-          <button type="button" id="stmt-clear" class="hidden inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-slate-600 hover:text-slate-900 transition-colors">Clear filters</button>
-        </div>
-        <div id="stmt-extra" class="hidden flex flex-wrap gap-1.5">
-          {"".join(extra)}
+      <div id="stmt-filter" class="space-y-2 mb-3">
+        {"".join(primary_rows)}
+        <div id="stmt-extra" class="hidden space-y-2">
+          {"".join(secondary_rows)}
         </div>
       </div>
-      <p id="stmt-note" class="mb-6 text-xs text-slate-400">Showing 3 varied highlights of {len(items)} scored statements — tap any topic pill to filter</p>
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <button type="button" id="stmt-extra-toggle" data-label="People, roles &amp; quarters" class="inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-emerald-700 hover:text-emerald-800 transition-colors" aria-expanded="false">+ People, roles &amp; quarters</button>
+        <button type="button" id="stmt-clear" class="hidden inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-slate-600 hover:text-slate-900 transition-colors">Clear filters</button>
+      </div>
+      <p id="stmt-note" class="mb-6 text-xs text-slate-400">Showing 3 varied highlights of {len(items)} scored GAAP statements — tap any topic pill to filter</p>
       <div id="stmt-grid" class="grid md:grid-cols-3 gap-6">
 {cards}
       </div>
@@ -693,7 +719,7 @@ STMT_JS = r"""  <script>
       var trDefault = tr ? tr.innerHTML : '';
       var BASE = 'topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors ';
       var STATIC = 'inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal ';
-      var BADGE = { 'Within range': 'bg-emerald-600 text-white', 'Above range': 'bg-slate-200 text-slate-800', 'Below range': 'bg-rose-600 text-white', 'Pending': 'bg-amber-500 text-white', 'Unscored': 'bg-white text-slate-600' };
+      var BADGE = { 'Within range': 'bg-emerald-600 text-white', 'Above range': 'bg-emerald-100 text-emerald-800', 'Below range': 'bg-rose-600 text-white', 'Pending': 'bg-amber-500 text-white', 'Unscored': 'bg-white text-slate-600' };
       var DOT = { 'Within range': 'bg-emerald-700', 'Above range': 'bg-slate-900', 'Below range': 'bg-rose-600' };
 
       function esc(v) {
@@ -703,13 +729,14 @@ STMT_JS = r"""  <script>
       function activeCount() { var n = 0; DIMS.forEach(function (d) { n += active[d].length; }); return n; }
       function activeCls(d, v) {
         if (d === 'outcome' && v === 'Within range') return 'bg-emerald-600 text-white';
+        if (d === 'outcome' && v === 'Above range') return 'bg-emerald-100 text-emerald-800';
         if (d === 'outcome' && v === 'Below range') return 'bg-rose-600 text-white';
         return 'bg-slate-900 text-white';
       }
-      function pillHtml(d, v, neutral) {
+      function pillHtml(d, v, neutral, lbl) {
         var on = isActive(d, v);
         return '<button type="button" data-dim="' + d + '" data-val="' + esc(v) + '" class="' + BASE + (on ? activeCls(d, v) : neutral) + '">' +
-          esc(v) + (on ? ' <span aria-hidden="true">×</span>' : '') + '</button>';
+          esc(lbl || v) + (on ? ' <span aria-hidden="true">×</span>' : '') + '</button>';
       }
       function matches(it) {
         return DIMS.every(function (d) {
@@ -731,7 +758,10 @@ STMT_JS = r"""  <script>
         var n = 'bg-white hover:bg-slate-200 text-slate-600', pills = [];
         CARD_DIMS.forEach(function (d) {
           var v = it[d];
-          (Array.isArray(v) ? v : [v]).forEach(function (x) { pills.push(pillHtml(d, x, n)); });
+          (Array.isArray(v) ? v : [v]).forEach(function (x) {
+            var lbl = (d === 'metric' && CFG.show_attr && /^(GAAP |Non-GAAP )/.test(it.metric_label || '')) ? it.metric_label : x;
+            pills.push(pillHtml(d, x, n, lbl));
+          });
         });
         var href = '/statements/' + esc(it.id) + '.html';
         var bar = it.ranged
@@ -816,10 +846,16 @@ STMT_JS = r"""  <script>
         var list = n ? ITEMS.filter(matches) : (DEFAULTS ? DEFAULTS.map(function (i) { return ITEMS[i]; }) : ITEMS.slice());
         var shown = (MAX && n && !showAll) ? list.slice(0, MAX) : list;
         grid.innerHTML = shown.map(card).join('');
-        if (note && CFG.home) {
-          note.textContent = n
-            ? list.length + ' matching statement' + (list.length === 1 ? '' : 's') + ' of ' + ITEMS.length + ' scored'
-            : 'Showing 3 varied highlights of ' + ITEMS.length + ' scored statements — tap any topic pill to filter';
+        if (note) {
+          if (CFG.home) {
+            note.textContent = n
+              ? list.length + ' matching statement' + (list.length === 1 ? '' : 's') + ' of ' + ITEMS.length + ' scored GAAP statements'
+              : 'Showing 3 varied highlights of ' + ITEMS.length + ' scored GAAP statements — tap any topic pill to filter';
+          } else {
+            note.textContent = n
+              ? list.length + ' matching statement' + (list.length === 1 ? '' : 's') + ' of ' + ITEMS.length + ' statements'
+              : 'Showing all ' + ITEMS.length + ' statements — tap any topic pill to filter';
+          }
         }
         if (moreWrap && moreBtn) {
           moreWrap.classList.toggle('hidden', !(MAX && n && list.length > MAX));
@@ -926,9 +962,9 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         metric_lines = []
         for m in stats["metrics"]:
             metric_lines.append(
-                f'<div class="flex items-baseline justify-between gap-3 text-sm">'
+                f'<div class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 items-baseline text-sm">'
                 f'<span class="text-slate-600">{esc(m["metric_label"])}</span>'
-                f'<span class="tabular-nums text-slate-800">{m["within"]}/{m["total"]} · med {esc(m["median"])}</span>'
+                f'<span class="whitespace-nowrap text-right tabular-nums text-slate-800">{m["within"]}/{m["total"]} · med {esc(m["median"])}</span>'
                 f'</div>'
             )
         if not metric_lines:
@@ -939,15 +975,15 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         search_blob = " ".join([p["name"], p["current_role"], p["current_company"], " ".join(company_slugs)] + [m["metric_label"] for m in stats["metrics"]] + [r["company"] for r in p_recs[:1]]).lower()
         cards_html.append(f"""        <a href="/people/{esc(pid)}.html" data-companies="{esc(','.join(company_slugs))}" data-search="{esc(search_blob)}" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
           <div class="space-y-6">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-x-4 min-w-0">
-                <div class="w-12 h-12 {avatar_bg} rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">{esc(initials)}</div>
-                <div class="min-w-0">
-                  <div class="font-medium text-xl text-slate-900 truncate">{esc(p["name"])}</div>
-                  <div class="text-sm font-normal text-slate-500 truncate">{esc(p["current_role"])}</div>
+            <div class="flex items-start gap-x-4">
+              <div class="w-12 h-12 {avatar_bg} rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">{esc(initials)}</div>
+              <div class="min-w-0 flex-1">
+                <div class="font-medium text-xl text-slate-900 leading-snug">{esc(p["name"])}</div>
+                <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700">{esc(p["current_company"])}</span>
+                  <span class="text-sm font-normal text-slate-500">{esc(p["current_role"])}</span>
                 </div>
               </div>
-              <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700 shrink-0">{esc(p["current_company"])}</span>
             </div>
 
             <div>
@@ -992,8 +1028,9 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
             Trackrecord.info logs official financial guidance issued by named executives and compares every forecast against reported outcomes from primary filings — showing whether results landed within, above, or below management's stated range.
           </p>
           <div class="relative max-w-xl mb-3" id="hero-search-wrapper">
-            <i class="fa-solid fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true"></i>
-            <input type="search" id="hero-search" placeholder="Search an executive… e.g. Huang, Kress, ASML" class="w-full pl-14 pr-5 py-4 rounded-3xl text-lg font-normal text-slate-900 placeholder-slate-400 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" autocomplete="off" aria-label="Search executives by name, company, role or metric" aria-describedby="hero-search-help">
+            <i class="fa-solid fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none" aria-hidden="true"></i>
+            <input type="search" id="hero-search" placeholder="Search an executive… e.g. Huang, Kress, ASML" class="w-full pl-14 pr-5 py-4 rounded-3xl text-lg font-normal text-slate-900 placeholder-slate-400 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" autocomplete="off" aria-label="Search executives by name, company, role or metric" aria-describedby="hero-search-help" aria-expanded="false" aria-controls="hero-search-suggestions">
+            <div id="hero-search-suggestions" role="listbox" class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-lg ring-1 ring-slate-200 py-2 z-30 overflow-hidden"></div>
           </div>
           <p id="hero-search-help" class="mb-8 text-sm font-normal text-slate-500">Type a name, company, role or metric to filter the tracked executives below.</p>
           <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -1006,7 +1043,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
       </div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-6 py-12">
+    <div class="max-w-7xl mx-auto px-6 py-12" id="people">
       <div class="flex flex-wrap items-end justify-between gap-6 mb-8">
         <div>
           <div class="text-sm font-normal text-emerald-600 mb-2">Tracked executives</div>
@@ -1036,13 +1073,13 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
     </div>
 
     <div class="max-w-7xl mx-auto px-6 py-12">
-      <section class="bg-slate-100 rounded-3xl p-8 md:p-10" id="earnings-alerts">
+      <section class="bg-white ring-1 ring-slate-900 rounded-3xl p-8 md:p-10" id="earnings-alerts">
         <div class="text-sm font-normal text-emerald-600 mb-2">Earnings alerts</div>
         <h2 class="text-2xl font-normal text-slate-900">Get notified when new guidance is scored</h2>
         <p class="mt-2 text-sm text-slate-600 max-w-xl">Receive a short email when new quarterly guidance from tracked executives is logged and resolved. Primary filings only, no commentary.</p>
         {next_check_html(records)}
         <form id="home-follow-form" action="https://formspree.io/f/xjgznjrr" method="POST" class="mt-6 flex flex-col sm:flex-row gap-3 max-w-xl">
-          <input type="email" name="email" required placeholder="you@domain.com" aria-label="Email address" class="flex-1 bg-white rounded-2xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <input type="email" name="email" required placeholder="you@domain.com" aria-label="Email address" class="flex-1 bg-slate-100 rounded-2xl px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600">
           <input type="hidden" name="person_id" value="all">
           <input type="hidden" name="source" value="homepage">
           <input type="hidden" name="page" value="homepage">
@@ -1055,35 +1092,29 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         </form>
         <p id="home-follow-status" class="mt-3 text-sm font-normal hidden" role="status" aria-live="polite"></p>
       </section>
-    </div>
-
-    <div class="max-w-7xl mx-auto px-6 py-12">
-      <div class="grid md:grid-cols-3 gap-6">
-        <div class="p-6 rounded-3xl">
-          <div class="font-medium text-lg text-slate-900">Primary filings only</div>
-          <p class="mt-1 text-sm font-normal text-slate-600 leading-relaxed">Every guidance band and reported result links straight to official SEC filings and company releases.</p>
-        </div>
-        <div class="p-6 rounded-3xl">
-          <div class="font-medium text-lg text-slate-900">Attributed to the person</div>
-          <p class="mt-1 text-sm font-normal text-slate-600 leading-relaxed">Statements stay locked to the named executives who issued them on the issue date, not just the ticker.</p>
-        </div>
-        <div class="p-6 rounded-3xl">
-          <div class="font-medium text-lg text-slate-900">Exact deviations, no spin</div>
-          <p class="mt-1 text-sm font-normal text-slate-600 leading-relaxed">Three-way range outcomes paired with exact percentage or basis-point deviations and visible definition changes.</p>
-        </div>
-      </div>
-      <div class="mt-4 px-6">
-        <a href="/methodology.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors">Read full methodology →</a>
-      </div>
     </div>"""
+
+    suggestions_data = [
+        {"type": "person", "label": p["name"], "hint": p["current_company"], "value": p["name"], "terms": f'{p["name"]} {p["current_company"]} {p["current_role"]}'.lower()}
+        for p in people
+    ] + [
+        {"type": "topic", "label": "NVIDIA", "hint": "Company", "value": "NVIDIA", "terms": "nvidia company"},
+        {"type": "topic", "label": "ASML", "hint": "Company", "value": "ASML", "terms": "asml company"},
+        {"type": "topic", "label": "Revenue", "hint": "Metric", "value": "Revenue", "terms": "revenue sales metric"},
+        {"type": "topic", "label": "Gross margin", "hint": "Metric", "value": "Gross margin", "terms": "gross margin metric"},
+    ]
 
     script = f"""  <script>
     (function () {{
       var SUMMARY = {json.dumps(summary_data)};
+      var SUGGESTIONS = {json.dumps(suggestions_data)};
       var buttons = document.querySelectorAll('.company-filter-btn');
       var cards = document.querySelectorAll('.person-card');
       var totalsEl = document.getElementById('site-totals');
       var searchEl = document.getElementById('hero-search');
+      var searchWrap = document.getElementById('hero-search-wrapper');
+      var sugEl = document.getElementById('hero-search-suggestions');
+      var peopleSection = document.getElementById('people');
       var emptyEl = document.getElementById('search-empty');
       var resetEl = document.getElementById('search-reset');
       var currentSlug = 'all';
@@ -1142,11 +1173,43 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         applyFilter(currentSlug);
       }});
       applyFilter('all');
+      var ICON_PERSON = '<svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z"/></svg>';
+      var ICON_TOPIC = '<svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/></svg>';
+      function escHtml(v) {{
+        return String(v).replace(/[&<>"]/g, function (c) {{ return {{ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }}[c]; }});
+      }}
+      function closeSuggestions() {{
+        if (!sugEl) return;
+        sugEl.classList.add('hidden');
+        if (searchEl) searchEl.setAttribute('aria-expanded', 'false');
+      }}
+      function renderSuggestions() {{
+        if (!sugEl || !searchEl) return;
+        var q = searchEl.value.trim().toLowerCase();
+        var terms = q ? q.split(/\\s+/) : [];
+        var matches = SUGGESTIONS.filter(function (s) {{
+          return terms.every(function (t) {{ return s.terms.indexOf(t) !== -1; }});
+        }});
+        if (!matches.length) {{ closeSuggestions(); return; }}
+        sugEl.innerHTML = matches.map(function (s) {{
+          var icon = s.type === 'person' ? ICON_PERSON : ICON_TOPIC;
+          return '<button type="button" role="option" data-sug-val="' + escHtml(s.value) + '" class="w-full px-4 py-2 text-left text-sm font-normal text-slate-800 hover:bg-slate-50 flex items-center justify-between gap-3 transition-colors">' +
+            '<span class="flex items-center gap-2.5 min-w-0">' + icon + '<span class="truncate">' + escHtml(s.label) + '</span></span>' +
+            '<span class="text-xs text-slate-400 shrink-0">' + escHtml(s.hint) + '</span></button>';
+        }}).join('');
+        sugEl.classList.remove('hidden');
+        searchEl.setAttribute('aria-expanded', 'true');
+      }}
       if (searchEl) {{
-        searchEl.addEventListener('input', function () {{ applyFilter(currentSlug); }});
+        searchEl.addEventListener('focus', renderSuggestions);
+        searchEl.addEventListener('input', function () {{
+          applyFilter(currentSlug);
+          renderSuggestions();
+        }});
         searchEl.addEventListener('keydown', function (e) {{
           if (e.key === 'Enter') {{
             e.preventDefault();
+            closeSuggestions();
             applyFilter(currentSlug);
             var first = Array.prototype.find.call(cards, function (c) {{ return !c.classList.contains('hidden'); }});
             if (first && searchEl.value.trim()) {{
@@ -1154,9 +1217,26 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
               window.location.href = first.getAttribute('href');
             }}
           }} else if (e.key === 'Escape') {{
-            searchEl.value = '';
-            applyFilter(currentSlug);
+            if (sugEl && !sugEl.classList.contains('hidden')) {{
+              closeSuggestions();
+            }} else {{
+              searchEl.value = '';
+              applyFilter(currentSlug);
+            }}
           }}
+        }});
+        if (sugEl) {{
+          sugEl.addEventListener('click', function (e) {{
+            var opt = e.target.closest('[data-sug-val]');
+            if (!opt) return;
+            searchEl.value = opt.getAttribute('data-sug-val');
+            applyFilter('all');
+            closeSuggestions();
+            if (peopleSection) peopleSection.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+          }});
+        }}
+        document.addEventListener('click', function (e) {{
+          if (searchWrap && !searchWrap.contains(e.target)) closeSuggestions();
         }});
         var initQ = new URLSearchParams(window.location.search).get('search');
         if (initQ) {{ searchEl.value = initQ; applyFilter(currentSlug); }}
@@ -1290,8 +1370,12 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
     metrics = [g for g in ("Revenue / Sales", "Gross margin") if any(it["metric"] == g for it in items)]
     years = sorted({it["year"] for it in items}, reverse=True)
     quarters = [q for q in ("Q1", "Q2", "Q3", "Q4", "FY") if any(it["quarter"] == q for it in items)]
-    main_row = [filter_bar_pill("outcome", o) for o in outs] + [filter_bar_pill("metric", g) for g in metrics] + [filter_bar_pill("year", y) for y in years]
-    extra_row = "".join(filter_bar_pill("quarter", q) for q in quarters)
+    primary_rows = [
+        filter_dim_row("Outcome", [filter_bar_pill("outcome", o) for o in outs]),
+        filter_dim_row("Metric", [filter_bar_pill("metric", g) for g in metrics]),
+        filter_dim_row("Year", [filter_bar_pill("year", y) for y in years]),
+    ]
+    extra_row = filter_dim_row("Quarter", [filter_bar_pill("quarter", q) for q in quarters])
     payload = {"items": items, "defaults": None, "card_dims": PROFILE_CARD_DIMS, "max_shown": 0, "show_attr": True, "home": False}
     cards = "\n".join(render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True) for it in items)
     metric_section = "".join(metric_cards) if metric_cards else '<div class="p-6 rounded-2xl bg-slate-100 md:col-span-3 text-sm font-normal text-slate-600">No ranged resolved first-guidance records yet; see the scorecards below for qualitative and revision records.</div>'
@@ -1343,14 +1427,15 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
           <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">Guidance scorecards</h2>
           <p class="mt-2 text-sm font-normal text-slate-600">Company Outlook (CFO + CEO) records and Individual statements, newest first. Tap a topic to filter; the track record above updates to match.</p>
         </div>
-        <div id="stmt-filter" class="space-y-3 mb-6">
-          <div class="flex flex-wrap gap-1.5">
-            {"".join(main_row)}
-            {'<button type="button" id="stmt-extra-toggle" data-label="Quarters" class="inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-emerald-700 hover:text-emerald-800 transition-colors" aria-expanded="false">+ Quarters</button>' if extra_row else ''}
-            <button type="button" id="stmt-clear" class="hidden inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-slate-600 hover:text-slate-900 transition-colors">Clear filters</button>
-          </div>
-          <div id="stmt-extra" class="hidden flex flex-wrap gap-1.5">{extra_row}</div>
+        <div id="stmt-filter" class="space-y-2 mb-3">
+          {"".join(primary_rows)}
+          <div id="stmt-extra" class="hidden space-y-2">{extra_row}</div>
         </div>
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          {'<button type="button" id="stmt-extra-toggle" data-label="Quarters" class="inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-emerald-700 hover:text-emerald-800 transition-colors" aria-expanded="false">+ Quarters</button>' if extra_row else ''}
+          <button type="button" id="stmt-clear" class="hidden inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-slate-600 hover:text-slate-900 transition-colors">Clear filters</button>
+        </div>
+        <p id="stmt-note" class="mb-6 text-xs text-slate-400">Showing all {len(items)} statements — tap any topic pill to filter</p>
         <div id="stmt-grid" class="grid md:grid-cols-2 gap-4">
 {cards}
         </div>
@@ -1358,7 +1443,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         {data_script(payload)}
       </section>
 
-      <section class="mt-14 p-8 rounded-3xl bg-slate-100 max-w-2xl space-y-4" id="follow-person">
+      <section class="mt-14 p-8 rounded-3xl bg-white ring-1 ring-slate-900 max-w-2xl space-y-4" id="follow-person">
         <div>
           <p class="text-sm font-normal text-emerald-600 mb-2">Email alerts</p>
           <h2 class="text-2xl font-medium tracking-tight text-slate-900">Follow {esc(person["name"])}</h2>
@@ -1368,7 +1453,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
           {next_check_html([r for r in records if pid in r.get("person_ids", [])])}
         </div>
         <form id="follow-form" action="https://formspree.io/f/xjgznjrr" method="POST" class="flex flex-col sm:flex-row gap-3">
-          <input type="email" name="email" required placeholder="you@domain.com" aria-label="Email address" class="flex-1 px-4 py-3 rounded-2xl bg-white text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <input type="email" name="email" required placeholder="you@domain.com" aria-label="Email address" class="flex-1 px-4 py-3 rounded-2xl bg-slate-100 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
           <input type="hidden" name="person_id" value="{esc(pid)}">
           <input type="hidden" name="person_name" value="{esc(person["name"])}">
           <input type="hidden" name="source_page" id="field-source-page" value="/people/{esc(pid)}.html">

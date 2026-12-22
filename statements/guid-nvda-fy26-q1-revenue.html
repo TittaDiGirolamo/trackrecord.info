@@ -35,6 +35,13 @@
       height: 1px;
       overflow: hidden;
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
   <script async src="https://plausible.io/js/pa-MQu87Y2WzO-sB_YzB2L-N.js"></script>
   <script>
@@ -93,7 +100,7 @@
             <p class="text-lg font-normal text-slate-600">Colette Kress &amp; Jensen Huang</p>
             <p class="text-sm tabular-nums text-slate-500 mt-0.5">NVIDIA Q1 FY26 · Revenue</p>
           </div>
-          <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-slate-200 text-slate-800">Above range</span>
+          <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-100 text-emerald-800">Above range</span>
         </div>
 
         <p class="mt-5 text-slate-900 font-normal text-xl sm:text-2xl leading-snug">
@@ -220,6 +227,9 @@
       </div>
       <p class="text-xs text-slate-400">
         Data source: <span class="tabular-nums">data/people.jsonl</span> and <span class="tabular-nums">data/guidance_v1.jsonl</span> (primary company filings and official earnings releases).
+      </p>
+      <p class="text-xs text-slate-400">
+        Data is extracted from primary filings with AI assistance and may contain errors. Verify against linked source filings.
       </p>
     </div>
   </footer>

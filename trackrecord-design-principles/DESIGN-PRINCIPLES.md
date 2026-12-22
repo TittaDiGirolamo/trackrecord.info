@@ -1,7 +1,7 @@
 # Trackrecord Design Principles
 
-**Last Updated**: 2026-07-03  
-**Version**: 1.1  
+**Last Updated**: 22 December 2026  
+**Version**: 2.0  
 **Status**: Active
 
 ## Overall Philosophy
@@ -59,3 +59,6 @@ Actively avoid manipulative patterns (e.g., deceptive defaults, hidden costs, ad
 **Why it matters**: Ensures responsible innovation, especially for products involving data, predictions, or AI.
 
 **Application**: Use clear language, opt-in mechanisms, transparent data practices, and regular ethical audits. Design for user empowerment rather than engagement at all costs.
+
+## Applying these principles
+Concrete, locked Release 1 rules live in [VISUAL_SYSTEM.md](./VISUAL_SYSTEM.md). Its rules apply by default; only the items under *Default vs. exception* need Koen's decision. In short: Inter 400/500 only, colour reserved for outcomes, single-line pills, scorecards instead of tables, pure-CSS visuals, unit-safe medians.

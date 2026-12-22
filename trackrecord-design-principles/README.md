@@ -1,7 +1,7 @@
 # Trackrecord Design Principles
 
-**Version**: 1.1  
-**Last Updated**: 2026-07-03
+**Version**: 2.0  
+**Last Updated**: 22 December 2026
 
 This folder contains the official design principles that guide the development of Trackrecord.info.
 
@@ -10,7 +10,7 @@ The principles prioritize calm, trustworthy, and evidence-based user experiences
 ## Main Document
 
 - [DESIGN-PRINCIPLES.md](./DESIGN-PRINCIPLES.md) — Complete set of 7 core principles with rationale and application guidance.
-- [VISUAL_SYSTEM.md](./VISUAL_SYSTEM.md) — Concrete visual system for static pages (how).
+- [VISUAL_SYSTEM.md](./VISUAL_SYSTEM.md) — Release 1 visual system (how): tokens, colour semantics, pills/filters, scorecards, layouts, and the Default vs. exception list. Primary UI doc.
 
 ## Key Decisions
 

@@ -458,7 +458,8 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
                 '<p class="text-sm font-normal text-slate-500">Qualitative and revision records listed on profile.</p>'
             )
 
-        cards_html.append(f"""        <a href="/people/{esc(pid)}.html" data-companies="{esc(','.join(company_slugs))}" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
+        search_blob = " ".join([p["name"], p["current_role"], p["current_company"], " ".join(company_slugs)] + [m["metric_label"] for m in stats["metrics"]] + [r["company"] for r in p_recs[:1]]).lower()
+        cards_html.append(f"""        <a href="/people/{esc(pid)}.html" data-companies="{esc(','.join(company_slugs))}" data-search="{esc(search_blob)}" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
           <div class="space-y-6">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-x-4 min-w-0">
@@ -509,6 +510,11 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
           <p class="max-w-xl text-lg font-normal text-slate-600 leading-relaxed mb-8">
             Trackrecord.info logs official financial guidance issued by named executives and compares every forecast against reported outcomes from primary filings — showing whether results landed within, above, or below management's stated range.
           </p>
+          <div class="relative max-w-xl mb-3" id="hero-search-wrapper">
+            <i class="fa-solid fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-lg" aria-hidden="true"></i>
+            <input type="search" id="hero-search" placeholder="Search an executive… e.g. Huang, Kress, ASML" class="w-full pl-14 pr-5 py-4 rounded-3xl text-lg font-normal text-slate-900 placeholder-slate-400 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" autocomplete="off" aria-label="Search executives by name, company, role or metric" aria-describedby="hero-search-help">
+          </div>
+          <p id="hero-search-help" class="mb-8 text-sm font-normal text-slate-500">Type a name, company, role or metric to filter the tracked executives below.</p>
           <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
             <a href="/methodology.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors">Read methodology →</a>
             <span id="site-totals" class="text-sm font-mono text-slate-500">
@@ -534,6 +540,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="people-grid">
 {"".join(cards_html)}
       </div>
+      <p id="search-empty" class="hidden mt-6 text-slate-600 font-normal">No tracked executives match your search. <button type="button" id="search-reset" class="text-emerald-700 hover:text-emerald-800 transition-colors">Clear search</button></p>
 
       <p class="mt-8 text-xs text-slate-400">
         Headline profile counts reflect first-guidance ranged outcomes only; revised guidance is shown alongside on each profile. Site and company totals deduplicate shared Company Outlook records by record ID so no quarter is counted twice.
@@ -546,12 +553,21 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
       var buttons = document.querySelectorAll('.company-filter-btn');
       var cards = document.querySelectorAll('.person-card');
       var totalsEl = document.getElementById('site-totals');
+      var searchEl = document.getElementById('hero-search');
+      var emptyEl = document.getElementById('search-empty');
+      var resetEl = document.getElementById('search-reset');
+      var currentSlug = 'all';
 
       function applyFilter(slug) {{
+        currentSlug = slug;
+        var q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+        var terms = q ? q.split(/\\s+/) : [];
         var visiblePeople = 0;
         cards.forEach(function (card) {{
           var companies = (card.getAttribute('data-companies') || '').split(',');
-          var show = slug === 'all' || companies.indexOf(slug) !== -1;
+          var hay = card.getAttribute('data-search') || '';
+          var show = (slug === 'all' || companies.indexOf(slug) !== -1) &&
+            terms.every(function (t) {{ return hay.indexOf(t) !== -1; }});
           card.classList.toggle('hidden', !show);
           if (show) visiblePeople += 1;
         }});
@@ -561,6 +577,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
             ? 'company-filter-btn inline-flex items-center px-4 py-2 rounded-full text-sm font-normal bg-slate-100 text-slate-900 transition-colors'
             : 'company-filter-btn inline-flex items-center px-4 py-2 rounded-full text-sm font-normal text-slate-600 hover:text-slate-900 transition-colors';
         }});
+        if (emptyEl) emptyEl.classList.toggle('hidden', visiblePeople !== 0);
         var s = SUMMARY[slug] || SUMMARY.all;
         if (totalsEl) {{
           totalsEl.textContent = visiblePeople + ' executive' + (visiblePeople === 1 ? '' : 's') +
@@ -572,6 +589,29 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         btn.addEventListener('click', function () {{
           applyFilter(btn.getAttribute('data-filter'));
         }});
+      }});
+      if (searchEl) {{
+        searchEl.addEventListener('input', function () {{ applyFilter(currentSlug); }});
+        searchEl.addEventListener('keydown', function (e) {{
+          if (e.key === 'Enter') {{
+            e.preventDefault();
+            applyFilter(currentSlug);
+            var first = Array.prototype.find.call(cards, function (c) {{ return !c.classList.contains('hidden'); }});
+            if (first && searchEl.value.trim()) {{
+              if (window.plausible) window.plausible('Search', {{ props: {{ query: searchEl.value.trim() }} }});
+              window.location.href = first.getAttribute('href');
+            }}
+          }} else if (e.key === 'Escape') {{
+            searchEl.value = '';
+            applyFilter(currentSlug);
+          }}
+        }});
+        var initQ = new URLSearchParams(window.location.search).get('search');
+        if (initQ) {{ searchEl.value = initQ; applyFilter(currentSlug); }}
+      }}
+      if (resetEl) resetEl.addEventListener('click', function () {{
+        if (searchEl) {{ searchEl.value = ''; searchEl.focus(); }}
+        applyFilter('all');
       }});
     }})();
   </script>"""

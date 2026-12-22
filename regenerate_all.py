@@ -525,7 +525,7 @@ def stacked_bar(w: int, a: int, b: int, h: str = "h-2") -> str:
     total = w + a + b
     segs = ""
     if total:
-        for n, cls in ((w, "bg-emerald-600"), (a, "bg-slate-400"), (b, "bg-rose-600")):
+        for n, cls in ((w, "bg-emerald-600"), (a, "bg-slate-300"), (b, "bg-rose-600")):
             if n:
                 segs += f'<div class="{cls} h-full" style="width: {round(n / total * 100, 2)}%;"></div>'
     return f'<div class="{h} rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true">{segs}</div>'
@@ -693,7 +693,7 @@ STMT_JS = r"""  <script>
       function stacked(w, a, b, h) {
         var t = w + a + b, segs = '';
         if (t) {
-          [[w, 'bg-emerald-600'], [a, 'bg-slate-400'], [b, 'bg-rose-600']].forEach(function (s) {
+          [[w, 'bg-emerald-600'], [a, 'bg-slate-300'], [b, 'bg-rose-600']].forEach(function (s) {
             if (s[0]) segs += '<div class="' + s[1] + ' h-full" style="width: ' + (Math.round(s[0] / t * 10000) / 100) + '%;"></div>';
           });
         }

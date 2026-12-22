@@ -73,7 +73,7 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 3. **Two-column readout:** left label `Guidance` + range (`text-sm text-slate-600`); right label `Result` + actual and exact deviation, or `Pending` (`text-sm font-medium text-slate-900`). Labels `text-xs text-slate-400`. Never the word `Actual` alone, never a bare date.
 4. Bottom row: left optional flag pill (`Revised (last)` / `Definition change`), right `Inspect statement →`.
 
-**Stacked outcome bar:** proportional segments `bg-emerald-600` (within) · `bg-slate-400` (above) · `bg-rose-600` (below), counts underneath. `h-3` in profile headers; `h-2` on homepage executive cards and per-metric blocks.
+**Stacked outcome bar:** proportional segments `bg-emerald-600` (within) · `bg-slate-300` (above) · `bg-rose-600` (below), counts underneath. `h-3` in profile headers; `h-2` on homepage executive cards and per-metric blocks.
 
 **Live track record (profiles):** bar, counts and median recompute live from the active pills. Headline counts use **first guidance with a range only**; `last` revisions never count.
 

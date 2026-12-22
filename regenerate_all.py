@@ -38,17 +38,15 @@ GITHUB_URL = "https://github.com/TittaDiGirolamo/trackrecord.info"
 _AVATAR_PALETTE = [
     "bg-blue-600",
     "bg-violet-600",
-    "bg-rose-600",
-    "bg-amber-600",
     "bg-indigo-600",
-    "bg-cyan-600",
+    "bg-cyan-700",
     "bg-fuchsia-600",
-    "bg-orange-600",
-    "bg-sky-600",
-    "bg-pink-600",
+    "bg-purple-600",
     "bg-teal-700",
     "bg-slate-600",
 ]
+# Semantic outcome colours are never avatar colours (permanent rule, VISUAL_SYSTEM.md).
+_AVATAR_EXCLUDED = ("rose", "red", "pink", "emerald", "green", "lime", "amber", "yellow", "orange", "sky")
 
 EXT_ICON = (
     '<svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" fill="none" stroke="currentColor" '
@@ -424,7 +422,8 @@ AVATAR_BY_NAME: dict = {}
 
 def assign_avatars(people: list[dict]) -> None:
     """One deterministic, distinct avatar badge per person_id, reused on every page."""
-    palette = [c for c in _AVATAR_PALETTE if c != "bg-sky-600"]
+    palette = [c for c in _AVATAR_PALETTE if c.split("-")[1] not in _AVATAR_EXCLUDED]
+    assert len(palette) >= len(people), "Avatar palette too small for distinct colours"
     used: set = set()
     for p in sorted(people, key=lambda x: x["person_id"]):
         idx = int(hashlib.md5(p["person_id"].encode("utf-8")).hexdigest()[:8], 16) % len(palette)

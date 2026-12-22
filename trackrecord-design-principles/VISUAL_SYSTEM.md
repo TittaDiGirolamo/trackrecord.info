@@ -44,7 +44,7 @@ Statement page scorecard tint: `bg-emerald-50` (within) · `bg-rose-50` (below) 
 
 ### Avatars (initials badges)
 - Deterministic badge derived from `person_id` (colour + initials), **identical on homepage, `/people/` and `/statements/`**. One helper in `regenerate_all.py` generates it; never hand-code a badge.
-- Never `bg-sky-600`. Avoid outcome colours (`emerald-600`, `rose-600`, `amber-500`) where they could be confused with outcome badges. *Open exception:* any existing collision is flagged for Koen, not silently changed.
+- **Permanent rule:** avatars never use semantic outcome colours or look-alikes: `emerald`/`green`/`lime`, `rose`/`red`/`pink`, `amber`/`yellow`/`orange`, and never `sky`. Avatar palette = neutral/cool only (`blue`, `violet`, `indigo`, `cyan`, `fuchsia`, `purple`, `teal`, `slate`); the generator filters via `_AVATAR_EXCLUDED` and asserts every person gets a distinct colour. Collisions with outcome badges are impossible by default.
 
 ---
 
@@ -126,6 +126,5 @@ No second typeface · no weight 600/700 · no mono · no grey borders/rules · n
 - Any non-CSS visualisation (chart library, canvas, sparklines with JS)
 - A new filter dimension or changing the default selection logic
 - Changing scoring/median rules (first vs. last guidance, units)
-- Avatar colour collisions with outcome colours
 
 *Living document. Last updated 22 December 2026 (Release 1 UI lock, PR #10).*

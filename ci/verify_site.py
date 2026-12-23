@@ -51,6 +51,7 @@ def main() -> int:
     # Required files
     required = [
         REPO_ROOT / "index.html",
+        REPO_ROOT / "forecasters.html",
         REPO_ROOT / "methodology.html",
         REPO_ROOT / "archive" / "wc2026" / "index.html",
         REPO_ROOT / "archive" / "wc2026" / "predictions.html",
@@ -66,6 +67,7 @@ def main() -> int:
     # Inspect all generated public HTML files
     public_pages = [
         REPO_ROOT / "index.html",
+        REPO_ROOT / "forecasters.html",
         REPO_ROOT / "methodology.html",
         REPO_ROOT / "archive" / "wc2026" / "index.html",
         *sorted((REPO_ROOT / "people").glob("*.html")),
@@ -120,9 +122,9 @@ def main() -> int:
     if expected_summary not in idx_text:
         errors.append(f"Homepage summary data missing exact deduplicated count: '{expected_summary}'")
     if "unique records (" in idx_text:
-        errors.append("Homepage hero must not show the loose record-count sentence (v1.3)")
-    if "v1.3 · People-first corporate guidance" not in idx_text:
-        errors.append("Homepage hero badge must read v1.3")
+        errors.append("Homepage hero must not show the loose record-count sentence (v1.4)")
+    if "v1.4 · People-first corporate guidance" not in idx_text:
+        errors.append("Homepage hero badge must read v1.4")
 
     # Person pages: Formspree + UTM + person_id
     for p in people:

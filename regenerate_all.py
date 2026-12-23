@@ -482,26 +482,59 @@ def assign_avatars(people: list[dict]) -> None:
 
 
 def range_geometry(record: dict):
-    """Proportional range-bar math: 12% padding, safe when high == low."""
+    """v1.6 fixed centered scale (Option A): track = midpoint ± 10 pp for % metrics, midpoint ± 15% for currency.
+    Returns (band_left, band_width, dot_left or None). Dot clamped to [2, 98]; band min width 3%."""
     try:
-        low = float(record["guidance_low"]); high = float(record["guidance_high"]); actual = float(record["actual_value"])
+        low = float(record["guidance_low"]); high = float(record["guidance_high"])
     except (TypeError, ValueError, KeyError):
         return None
     if high < low:
         low, high = high, low
-    lo_v = min(low, actual); hi_v = max(high, actual)
-    span = hi_v - lo_v
-    if span <= 0:
-        span = abs(hi_v) * 0.02 or 1.0
-    pad = span * 0.12
-    s_min = lo_v - pad
-    total = (hi_v + pad) - s_min
+    mid = (low + high) / 2
+    if record.get("unit") == "percent":
+        t_lo, span = mid - 10.0, 20.0
+    else:
+        if mid <= 0:
+            return None
+        t_lo, span = mid * 0.85, mid * 0.30
 
     def pct(v: float) -> float:
-        return round(max(0.0, min(100.0, (v - s_min) / total * 100)), 2)
+        return (v - t_lo) / span * 100
 
-    bl = pct(low)
-    return bl, max(round(pct(high) - bl, 2), 1.0), pct(actual)
+    bl, br = max(0.0, pct(low)), min(100.0, pct(high))
+    bw = br - bl
+    if bw < 3.0:
+        bl, bw = 50.0 - 1.5, 3.0
+    dot = None
+    try:
+        if record.get("actual_value") is not None and record["outcome"] != "Pending":
+            dot = round(max(2.0, min(98.0, pct(float(record["actual_value"])))), 2)
+    except (TypeError, ValueError):
+        dot = None
+    return round(bl, 2), round(bw, 2), dot
+
+
+def norm_fy(s):
+    """v1.6: fiscal years always 4-digit, no space: FY25 -> FY2025, FY 2024 -> FY2024."""
+    if not isinstance(s, str):
+        return s
+    s = re.sub(r"\bFY\s+(20\d\d)\b", r"FY\1", s)
+    return re.sub(r"\bFY(\d\d)\b", r"FY20\1", s)
+
+
+def norm_period(p: str) -> str:
+    p = norm_fy(p.strip())
+    return re.sub(r"^(Q[1-4]) (20\d\d)$", r"\1 FY\2", p)
+
+
+def bar_html(it: dict, cls: str = "") -> str:
+    if it.get("bl") is None:
+        return ""
+    dot = ""
+    if it.get("dl") is not None:
+        dot = (f'<div class="w-3.5 h-3.5 rounded-full {OUTCOME_DOT[it["outcome"]]} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {it["dl"]}%;"></div>')
+    return (f'<div class="{cls}relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">'
+            f'<div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: {it["bl"]}%; width: {it["bw"]}%;"></div></div>{dot}</div>')
 
 
 def metric_group(label: str) -> str:
@@ -542,7 +575,7 @@ def format_card_guidance(r: dict) -> str:
 
 
 def statement_item(r: dict) -> dict:
-    geo = range_geometry(r) if r["outcome"] in RANGED_OUTCOMES else None
+    geo = range_geometry(r) if (r["outcome"] in RANGED_OUTCOMES or r["outcome"] == "Pending") else None
     period = r["period"]
     quarter = "FY" if period.startswith("FY") else period.split()[0]
     roles = []
@@ -557,6 +590,7 @@ def statement_item(r: dict) -> dict:
     return {
         "id": r["record_id"],
         "title": format_card_period(r["company"], period),
+        "period": format_card_period(r["company"], period)[len(r["company"]) + 3:],
         "mtitle": re.sub(r"\s*\([^)]*\)", "", r["metric_label"]).strip(),
         "company": r["company"],
         "people": [ex["name"] for ex in r["executives_at_issue"]],
@@ -576,7 +610,7 @@ def statement_item(r: dict) -> dict:
         "result": result,
         "unit": r.get("deviation_unit"),
         "devnum": r.get("deviation_numeric"),
-        "ranged": geo is not None,
+        "ranged": geo is not None and r["outcome"] in RANGED_OUTCOMES,
         "bl": geo[0] if geo else None,
         "bw": geo[1] if geo else None,
         "dl": geo[2] if geo else None,
@@ -673,19 +707,18 @@ def result_html(value: str) -> str:
     return f'{esc(main)} <span class="whitespace-nowrap">({esc(rest)}</span>' if sep else esc(value)
 
 
-def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = False) -> str:
+def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = False, self_name: str = "") -> str:
     pills = []
     for d in card_dims:
         v = it[d]
         for x in (v if isinstance(v, list) else [v]):
+            if d == "people" and self_name and x == self_name:
+                pills.append(f'<span class="{STATIC_PILL} bg-white text-slate-700">{esc(x)}</span>')
+                continue
             lbl = it["metric_label"] if (d == "metric" and show_attr and it["metric_label"].startswith(("GAAP ", "Non-GAAP "))) else x
             pills.append(f'<button type="button" data-dim="{d}" data-val="{esc(x)}" class="{STMT_PILL_BASE} bg-white hover:bg-slate-200 text-slate-700">{esc(lbl)}</button>')
     href = f'/statements/{esc(it["id"])}.html'
-    bar = ""
-    if it["ranged"]:
-        bar = (f'<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">'
-               f'<div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: {it["bl"]}%; width: {it["bw"]}%;"></div></div>'
-               f'<div class="w-3.5 h-3.5 rounded-full {OUTCOME_DOT[it["outcome"]]} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {it["dl"]}%;"></div></div>')
+    bar = bar_html(it)
     flags = ""
     if it["version"] == "last":
         flags += f'<span class="{STATIC_PILL} bg-white text-slate-600">Revised (last)</span>'
@@ -693,10 +726,11 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
               f'<span class="font-medium">Definition change</span> · {esc(it["defnote"])}</div>') if it.get("defnote") else ""
     return (
         f'        <article class="stmt-card p-6 rounded-3xl {STMT_TINT[it["outcome"]]} flex flex-col justify-between gap-4">'
-        f'<div class="space-y-4"><div class="flex items-start justify-between gap-2"><div class="min-w-0">'
-        f'<p class="text-sm font-normal text-slate-500">{esc(it["title"])}</p>'
-        f'<a href="{href}" class="block mt-0.5 text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">{esc(it["mtitle"])}</a></div>'
+        f'<div class="space-y-4"><div><div class="flex items-center justify-between gap-2">'
+        f'<div class="flex items-center gap-2 min-w-0"><span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(it["company"])}</span>'
+        f'<span class="text-sm font-normal text-slate-500 whitespace-nowrap">{esc(it["period"])}</span></div>'
         f'<span class="{STATIC_PILL} {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span></div>'
+        f'<a href="{href}" class="block mt-1 text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">{esc(it["mtitle"])}</a></div>'
         + (f'<div class="flex flex-wrap gap-1.5">{"".join(pills)}</div>' if pills else "") + f'{bar}'
         f'<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>'
         f'<p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">{esc(it["guidance"])}</p></div>'
@@ -762,7 +796,7 @@ def render_latest_section(records: list[dict]) -> str:
       </div>
       <div class="flex flex-wrap items-center gap-4 mb-6">
         <button type="button" id="stmt-extra-toggle" data-label="More filters" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap" aria-expanded="false">+ More filters</button>
-        <button type="button" id="stmt-clear" class="hidden text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Clear filters</button>
+        <button type="button" id="stmt-clear" class="hidden text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">× Clear filters</button>
       </div>
       <div id="stmt-grid" class="grid md:grid-cols-3 gap-6">
 {cards}
@@ -813,7 +847,11 @@ STMT_JS = r"""  <script>
         return '<button type="button" data-dim="' + d + '" data-val="' + esc(v) + '" class="' + BASE + (on ? activeCls(d, v) : neutral) + '">' +
           esc(lbl || v) + (on ? ' <span aria-hidden="true">×</span>' : '') + '</button>';
       }
+      function ngPicked() { return active.metric.indexOf('Non-GAAP gross margin') !== -1; }
+      function inScope(it) { return !it.ng || ngPicked(); }
       function matches(it) {
+        if (!inScope(it)) return false;
+        if (active.outcome.length && it.version !== 'first') return false;
         return DIMS.every(function (d) {
           if (!active[d].length) return true;
           var vals = Array.isArray(it[d]) ? it[d] : [it[d]];
@@ -839,23 +877,25 @@ STMT_JS = r"""  <script>
           var v = it[d];
           (Array.isArray(v) ? v : [v]).forEach(function (x) {
             var lbl = (d === 'metric' && CFG.show_attr && /^(GAAP |Non-GAAP )/.test(it.metric_label || '')) ? it.metric_label : x;
+            if (d === 'people' && CFG.self && x === CFG.self) { pills.push('<span class="' + STATIC + 'bg-white text-slate-700">' + esc(x) + '</span>'); return; }
             pills.push(pillHtml(d, x, n, lbl));
           });
         });
         var href = '/statements/' + esc(it.id) + '.html';
-        var bar = it.ranged
+        var bar = it.bl !== null && it.bl !== undefined
           ? '<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">' +
             '<div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
-            '<div class="w-3.5 h-3.5 rounded-full ' + DOT[it.outcome] + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div></div>'
+            (it.dl !== null && it.dl !== undefined ? '<div class="w-3.5 h-3.5 rounded-full ' + DOT[it.outcome] + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div>' : '') + '</div>'
           : '';
         var flags = (it.version === 'last' ? '<span class="' + STATIC + 'bg-white text-slate-600">Revised (last)</span>' : '') +
           '';
         var defbox = it.defnote ? '<div class="bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed"><span class="font-medium">Definition change</span> · ' + esc(it.defnote) + '</div>' : '';
         return '<article class="stmt-card p-6 rounded-3xl ' + TINT[it.outcome] + ' flex flex-col justify-between gap-4">' +
-          '<div class="space-y-4"><div class="flex items-start justify-between gap-2"><div class="min-w-0">' +
-          '<p class="text-sm font-normal text-slate-500">' + esc(it.title) + '</p>' +
-          '<a href="' + href + '" class="block mt-0.5 text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">' + esc(it.mtitle) + '</a></div>' +
+          '<div class="space-y-4"><div><div class="flex items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-2 min-w-0"><span class="' + STATIC + 'bg-emerald-50 text-emerald-700">' + esc(it.company) + '</span>' +
+          '<span class="text-sm font-normal text-slate-500 whitespace-nowrap">' + esc(it.period) + '</span></div>' +
           '<span class="' + STATIC + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span></div>' +
+          '<a href="' + href + '" class="block mt-1 text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">' + esc(it.mtitle) + '</a></div>' +
           (pills.length ? '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' : '') + bar +
           '<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>' +
           '<p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">' + esc(it.guidance) + '</p></div>' +
@@ -877,9 +917,10 @@ STMT_JS = r"""  <script>
       }
       function updateTrack(list) {
         if (!tr) return;
-        if (!list) { tr.innerHTML = trDefault; if (eyebrow) eyebrow.textContent = eyebrowDefault; return; }
-        var ngPicked = active.metric.indexOf('Non-GAAP gross margin') !== -1;
-        var first = list.filter(function (it) { return it.version === 'first' && (!it.ng || ngPicked); });
+        var filtered = !!list;
+        if (!list && !CFG.outcome_boxes) { tr.innerHTML = trDefault; if (eyebrow) eyebrow.textContent = eyebrowDefault; return; }
+        if (!list) list = ITEMS.filter(inScope);
+        var first = list.filter(function (it) { return it.version === 'first' && inScope(it); });
         var ranged = first.filter(function (it) { return it.ranged; });
         var cnt = function (arr, o) { return arr.filter(function (it) { return it.outcome === o; }).length; };
         var w = cnt(ranged, 'Within range'), a = cnt(ranged, 'Above range'), b = cnt(ranged, 'Below range');
@@ -891,12 +932,17 @@ STMT_JS = r"""  <script>
           ? '<div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">' + (w + a) + '/' + tot + '</span>' +
             '<span class="text-sm font-normal text-slate-500 whitespace-nowrap">met or beat guidance</span></div>'
           : '<div class="flex items-baseline gap-x-2"><span class="text-xl font-medium tracking-tight text-slate-900">No ranged outcomes yet</span></div>';
+        var RING = { 'Below range': 'ring-rose-600', 'Within range': 'ring-slate-900', 'Above range': 'ring-emerald-600', 'Pending': 'ring-amber-500' };
         var boxes = [['Below range', 'bg-rose-600', b], ['Within range', 'bg-slate-300', w], ['Above range', 'bg-emerald-600', a], ['Pending', 'bg-amber-500', pend]].map(function (x) {
-          return '<div class="bg-white rounded-2xl px-3.5 py-3"><p class="flex items-center gap-x-1.5 text-xs font-normal text-slate-500">' +
+          var inner = '<p class="flex items-center gap-x-1.5 text-xs font-normal text-slate-500">' +
             '<span class="w-2 h-2 rounded-full ' + x[1] + '" aria-hidden="true"></span>' + x[0] + '</p>' +
-            '<p class="mt-0.5 text-base font-medium text-slate-900 tabular-nums">' + x[2] + '</p></div>';
+            '<p class="mt-0.5 text-base font-medium text-slate-900 tabular-nums">' + x[2] + '</p>';
+          if (!CFG.outcome_boxes) return '<div class="bg-white rounded-2xl px-3.5 py-3">' + inner + '</div>';
+          var on = isActive('outcome', x[0]);
+          return '<button type="button" data-outcome-box="' + x[0] + '" aria-pressed="' + on + '" aria-label="Filter by ' + x[0] + '" class="outcome-box text-left w-full bg-white rounded-2xl px-3.5 py-3 cursor-pointer transition-shadow ' +
+            (on ? 'ring-2 ' + RING[x[0]] + ' shadow-sm' : 'ring-1 ring-transparent hover:ring-slate-300 hover:shadow-sm') + ' focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900">' + inner + '</button>';
         }).join('');
-        if (eyebrow) eyebrow.textContent = 'Filtered track record · ' + labels.join(' · ');
+        if (eyebrow) eyebrow.textContent = filtered ? 'Filtered track record · ' + labels.join(' · ') : eyebrowDefault;
         tr.innerHTML = head + '<div class="mt-3">' + stacked(w, a, b, 'h-2') + '</div>' +
           '<div class="mt-4 grid grid-cols-2 gap-2.5">' + boxes + '</div>';
       }
@@ -908,7 +954,7 @@ STMT_JS = r"""  <script>
       }
       function render() {
         var n = activeCount();
-        var list = n ? ITEMS.filter(matches) : (DEFAULTS ? DEFAULTS.map(function (i) { return ITEMS[i]; }) : ITEMS.slice());
+        var list = n ? ITEMS.filter(matches) : (DEFAULTS ? DEFAULTS.map(function (i) { return ITEMS[i]; }) : ITEMS.filter(inScope));
         var shown = (MAX && n && !showAll) ? list.slice(0, MAX) : list;
         grid.innerHTML = shown.map(card).join('');
         if (note) {
@@ -943,6 +989,14 @@ STMT_JS = r"""  <script>
       }
       function clearAll() { DIMS.forEach(function (d) { active[d] = []; }); showAll = false; render(); }
       root.addEventListener('click', function (e) {
+        var box = e.target.closest('.outcome-box');
+        if (box) {
+          var ov = box.getAttribute('data-outcome-box');
+          active.outcome = isActive('outcome', ov) ? [] : [ov];
+          showAll = false;
+          render();
+          return;
+        }
         var pill = e.target.closest('.topic-pill');
         if (pill) {
           var d = pill.getAttribute('data-dim'), v = pill.getAttribute('data-val');
@@ -1038,7 +1092,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         <div class="max-w-3xl">
           <div class="{STATIC_PILL} gap-x-2 bg-white text-slate-600 mb-6">
             <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-            <span>v1.5 · People-first corporate guidance</span>
+            <span>v1.6 · People-first corporate guidance</span>
           </div>
           <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight mb-6 text-slate-900">
             Verify executive guidance against reported results
@@ -1450,20 +1504,19 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
     metrics = [g for g in ("Revenue / Sales", "Gross margin", "Non-GAAP gross margin") if any(it["metric"] == g for it in items)]
     years = sorted({it["year"] for it in items}, reverse=True)
     quarters = [q for q in ("Q1", "Q2", "Q3", "Q4", "FY") if any(it["quarter"] == q for it in items)]
-    card_people = sorted({n for it in items for n in it["people"]})
+    card_people = sorted({n for it in items for n in it["people"]} - {person["name"]})
     PN = "bg-white hover:bg-slate-200 text-slate-700"
     primary_rows = [
         filter_dim_row("Metric", [filter_bar_pill("metric", g, PN) for g in metrics], wrap=True),
     ]
     secondary_rows = [
-        filter_dim_row("Outcome", [filter_bar_pill("outcome", o, PN) for o in outs], wrap=True),
         filter_dim_row("Year", [filter_bar_pill("year", y, PN) for y in years], wrap=True),
         filter_dim_row("Quarter", [filter_bar_pill("quarter", q, PN) for q in quarters], wrap=True),
-        filter_dim_row("People", [filter_bar_pill("people", n, PN) for n in card_people], wrap=True) if len(card_people) > 1 else "",
+        filter_dim_row("People", [filter_bar_pill("people", n, PN) for n in card_people], wrap=True) if card_people else "",
     ]
     extra_row = "".join(secondary_rows)
-    payload = {"items": items, "defaults": None, "card_dims": PROFILE_CARD_DIMS, "max_shown": 0, "show_attr": True, "home": False, "filter_neutral": "bg-white hover:bg-slate-200 text-slate-700"}
-    cards = "\n".join(render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True) for it in items)
+    payload = {"items": items, "defaults": None, "card_dims": PROFILE_CARD_DIMS, "max_shown": 0, "show_attr": True, "home": False, "filter_neutral": "bg-white hover:bg-slate-200 text-slate-700", "outcome_boxes": True, "self": person["name"]}
+    cards = "\n".join(render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True, self_name=person["name"]) for it in items if not it["ng"])
 
     body = f"""    <div class="max-w-5xl mx-auto px-6 py-10">
       <nav class="mb-8">
@@ -1494,7 +1547,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
           </div>
           <div class="flex flex-wrap items-center gap-4 mt-3">
             {'<button type="button" id="stmt-extra-toggle" data-label="More filters" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap" aria-expanded="false">+ More filters</button>' if extra_row else ''}
-            <button type="button" id="stmt-clear" class="hidden text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Clear filters</button>
+            <button type="button" id="stmt-clear" class="hidden text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">× Clear filters</button>
           </div>
         </div>
       </section>
@@ -1715,107 +1768,109 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
           Awaiting primary results release.
         </p>"""
 
-    primary_person = record["person_ids"][0]
-    tint = scorecard_tint(record["outcome"])
+    it = statement_item(record)
+    tint = STMT_TINT[it["outcome"]]
     version_label = "Revised (last)" if record["guidance_version"] == "last" else "First"
+    company = record["company"]
+    period = it["title"][len(company) + 3:] if it["title"].startswith(company + " · ") else it["title"]
+    link_cls = "text-sm font-normal text-slate-600 hover:text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors inline-flex items-center"
+    person_pills = "".join(
+        f'<a href="/people/{esc(ex["person_id"])}.html" class="{STATIC_PILL} bg-white text-slate-700 hover:text-slate-900 transition-colors">{esc(ex["name"])}</a>'
+        for ex in record["executives_at_issue"]
+    )
+    bar = bar_html(it, "mt-4 ")
+    dev = str(record.get("deviation_text") or "").strip()
+    dev_html = ""
+    dev_ok = record["outcome"] in RANGED_OUTCOMES or record["outcome"].startswith("Unscored (point")
+    if dev_ok and record.get("actual_url") and dev and dev not in ("—", "-", "n/a", "N/A", "Pending"):
+        dev_html = (f'<div class="bg-white rounded-xl px-3.5 py-2.5 mt-2.5 flex items-center justify-between gap-3">'
+                    f'<p class="text-xs font-normal text-slate-500">Deviation from midpoint</p>'
+                    f'<p class="text-sm font-medium text-slate-900 tabular-nums">{esc(dev)}</p></div>')
+    sources = [f'<a href="{esc(record["guide_url"])}" target="_blank" rel="noopener noreferrer" class="{link_cls}">Original guidance filing{EXT_ICON}</a>']
+    if record.get("actual_url"):
+        sources.append(f'<a href="{esc(record["actual_url"])}" target="_blank" rel="noopener noreferrer" class="{link_cls}">Primary results filing{EXT_ICON}</a>')
+    defbox = ""
+    if it.get("defnote"):
+        defbox = (f'<div class="mt-3 bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed">'
+                  f'<span class="font-medium">Definition change</span> · {esc(it["defnote"])}</div>')
+
+    notify_html = ""
+    if record["outcome"] == "Pending":
+        subj = f'Trackrecord.info alert: {company} {record["period"]} {it["mtitle"]}'
+        notify_html = f"""
+      <section class="bg-white ring-1 ring-slate-300 rounded-2xl p-5 sm:p-6 mt-5" id="notify-resolve">
+        <h2 class="text-base font-medium text-slate-900">Get notified when this resolves</h2>
+        <p class="mt-1 text-sm font-normal text-slate-600">We'll email you once {esc(company)} reports {esc(record["period"])} results.</p>
+        <form action="https://formspree.io/f/xjgznjrr" method="POST" class="mt-4 flex flex-col sm:flex-row gap-2.5">
+          <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address" class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-slate-100 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900">
+          <input type="hidden" name="statement_id" value="{esc(rid)}">
+          <input type="hidden" name="company" value="{esc(company)}">
+          <input type="hidden" name="period" value="{esc(record["period"])}">
+          <input type="hidden" name="metric" value="{esc(it["mtitle"])}">
+          <input type="hidden" name="_subject" value="{esc(subj)}">
+          <button type="submit" class="bg-slate-900 text-white hover:bg-slate-800 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors whitespace-nowrap">Notify me</button>
+        </form>
+      </section>"""
+
+    rows = [
+        ("Stated guidance", f'{esc(record["guidance_text"])} <span class="text-slate-500">(band: {esc(record["band_width"])})</span>'),
+        ("Reported actual", esc(record["actual_text"] or "Awaiting primary results release")),
+        ("Published", esc(format_date(record["guidance_date"]))),
+        ("Period end", esc(format_date(record["period_end_date"]))),
+        ("Resolved", esc(format_date(record.get("actual_date")))),
+        ("Version", esc(version_label)),
+        ("Attribution", esc(record["attribution_type"])),
+        ("Executives", "<br>".join(f'{esc(ex["name"])}, {esc(ex["role_at_issue"])} <span class="text-slate-500">({esc(ex["attribution_basis"])})</span>' for ex in record["executives_at_issue"])),
+        ("Record status", esc(record["label"])),
+    ]
+    if record["guidance_version"] == "last" and record.get("supersedes_id"):
+        sid = record["supersedes_id"]
+        rows.append(("Revision", f'Last formal guidance, superseding <a href="/statements/{esc(sid)}.html" class="underline decoration-slate-300 underline-offset-4 hover:text-slate-900">first guidance</a>. Only first guidance counts in headline scores.'))
+    elif rid in superseded_by:
+        links = ", ".join(f'<a href="/statements/{esc(cid)}.html" class="underline decoration-slate-300 underline-offset-4 hover:text-slate-900">revision {i + 1}</a>' for i, cid in enumerate(superseded_by[rid]))
+        rows.append(("Revision", f'First formal guidance (counted in headline scores). Later revised: {links}.'))
+    if record.get("mid_quarter_disclosure"):
+        rows.append(("Mid-period disclosure", esc(record["mid_quarter_disclosure"])))
+    rows.append(("Verification", esc(record.get("note") or "Scored directly from primary company earnings releases and SEC filings under the original as-reported accounting definition.")))
+    rows_html = "".join(
+        f'<div class="py-2.5 grid sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5"><dt class="text-sm font-normal text-slate-500">{k}</dt>'
+        f'<dd class="text-sm font-normal text-slate-900 tabular-nums leading-relaxed [overflow-wrap:anywhere]">{v}</dd></div>'
+        for k, v in rows
+    )
 
     body = f"""    <div class="max-w-3xl mx-auto px-6 py-10">
-      <nav class="text-sm font-normal text-slate-500 flex flex-wrap gap-3 mb-8">
+      <nav class="mb-8">
         <a href="/forecasters.html" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors">← All forecasters</a>
-        <span class="text-slate-400">·</span>
-        <a href="/people/{esc(primary_person)}.html" class="hover:text-slate-900 transition-colors">{esc(record["executives_at_issue"][0]["name"])}</a>
       </nav>
 
-      <section class="{tint} rounded-3xl p-8">
-        <div class="flex flex-wrap items-start justify-between gap-4 mb-2">
-          <div>
-            <p class="text-lg font-normal text-slate-600">{esc(exec_names)}</p>
-            <p class="text-sm tabular-nums text-slate-500 mt-0.5">{esc(record["company"])} {esc(record["period"])} · {esc(record["metric_label"])}</p>
+      <article class="{tint} rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(company)}</span>
+            <span class="text-sm font-normal text-slate-500 whitespace-nowrap">{esc(period)}</span>
           </div>
-          {outcome_pill(record["outcome"])}
+          <span class="{STATIC_PILL} {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span>
         </div>
-
-        <p class="mt-5 text-slate-900 font-normal text-xl sm:text-2xl leading-snug">
-          “{esc(record["guidance_quote"])}”
-        </p>
-
-        <p class="mt-3">
-          <a href="{esc(record["guide_url"])}" target="_blank" rel="noopener noreferrer" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors underline underline-offset-2 inline-flex items-center">
-            Original guidance filing{EXT_ICON}
-          </a>
-        </p>
-
-{outcome_block}
-      </section>
-
-{render_range_bar(record)}
-      <section class="mt-10 space-y-4">
-        <p class="text-sm font-normal text-emerald-600">Guidance details</p>
-        <table class="w-full text-left text-sm font-normal text-slate-800">
-          <tbody>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500 w-44">Stated guidance</td>
-              <td class="py-2 text-slate-900">{esc(record["guidance_text"])} <span class="tabular-nums text-slate-500">(band: {esc(record["band_width"])})</span></td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Reported actual</td>
-              <td class="py-2 tabular-nums text-slate-900">{esc(record["actual_text"])}</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Deviation from midpoint</td>
-              <td class="py-2 tabular-nums text-slate-900">{esc(record["deviation_text"])}</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Published</td>
-              <td class="py-2 text-sm tabular-nums text-slate-500">{esc(format_date(record["guidance_date"]))}</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Period end</td>
-              <td class="py-2 text-sm tabular-nums text-slate-500">{esc(format_date(record["period_end_date"]))}</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Resolved</td>
-              <td class="py-2 text-sm tabular-nums text-slate-500">{esc(format_date(record.get("actual_date")))}</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Version</td>
-              <td class="py-2">{esc(version_label)}</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Attribution</td>
-              <td class="py-2">{esc(record["attribution_type"])}</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Record status</td>
-              <td class="py-2">
-                <div class="flex flex-wrap gap-2">
-                  {label_pill(record["label"])}
-                  <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(record["company"])}</span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-{revision_note}
-{def_html}
-{mid_q_html}
-
-      <section class="mt-10 space-y-3">
-        <p class="text-sm font-normal text-emerald-600">Attributed executives (locked on issue date)</p>
-        <div class="grid sm:grid-cols-2 gap-4">
-          {"".join(exec_cards)}
+        <h1 class="mt-1.5 text-xl font-medium text-slate-900 leading-snug">{esc(it["mtitle"])}</h1>
+        <div class="mt-3 flex flex-wrap gap-2">{person_pills}</div>
+        {bar}
+        <div class="mt-4 grid grid-cols-2 gap-2.5">
+          <div class="bg-white rounded-xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums">{esc(it["guidance"])}</p></div>
+          <div class="bg-white rounded-xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums">{esc(it["result"])}</p></div>
         </div>
-      </section>
-
-      <section class="mt-10 space-y-2">
-        <p class="text-sm font-normal text-emerald-600">Verification</p>
-        <p class="font-normal text-slate-800 leading-relaxed">
-          {esc(record.get("note") or "Scored directly from primary company earnings releases and SEC filings under the original as-reported accounting definition.")}
-        </p>
-        <p class="pt-3 text-xs text-slate-400">
-          Record ID: <span class="tabular-nums">{esc(rid)}</span> · Scored under Trackrecord.info <a href="/methodology.html" class="text-emerald-700 hover:text-emerald-800 transition-colors">corporate guidance methodology</a>.
+        {dev_html}
+        <div class="bg-white rounded-xl px-4 py-3.5 mt-3">
+          <p class="text-base font-normal text-slate-900 leading-relaxed">“{esc(record["guidance_quote"])}”</p>
+          <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1.5">{"".join(sources)}</div>
+        </div>
+        {defbox}
+      </article>
+{notify_html}
+      <section class="bg-slate-50 rounded-2xl p-5 sm:p-6 mt-6">
+        <h2 class="text-base font-medium text-slate-900">Details</h2>
+        <dl class="mt-2 divide-y divide-slate-200/70">{rows_html}</dl>
+        <p class="pt-4 text-xs font-normal text-slate-500">
+          Record ID: <span class="tabular-nums">{esc(rid)}</span> · Scored under the Trackrecord.info <a href="/methodology.html" class="underline decoration-slate-300 underline-offset-4 hover:text-slate-900">corporate guidance methodology</a>.
         </p>
       </section>
     </div>"""
@@ -1968,6 +2023,13 @@ def main() -> None:
         for _ex in _r.get("executives_at_issue", []):
             _ex["role_at_issue"] = clean_role(_ex["role_at_issue"])
     validate_data(people, records)
+    for _r in records:
+        _r["period"] = norm_period(_r["period"])
+        for k in ("metric_label", "guidance_text", "actual_text", "deviation_text", "note", "mid_quarter_disclosure", "band_width"):
+            if isinstance(_r.get(k), str):
+                _r[k] = norm_fy(_r[k])
+        if isinstance(_r.get("definition_change"), dict) and isinstance(_r["definition_change"].get("note"), str):
+            _r["definition_change"]["note"] = norm_fy(_r["definition_change"]["note"])
     assign_avatars(people)
 
     all_by_id = {r["record_id"]: r for r in records}

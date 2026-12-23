@@ -9,6 +9,43 @@ When a page diverges from this document, the document wins. Update this file fir
 
 ---
 
+## 0. Current rules — v1.6 (supersedes older version notes below)
+
+Where an older section (v1.0–v1.5 notes) contradicts this list, this list wins.
+
+**Profile scorecard (`/people/`)**
+- One grey card (`bg-slate-100 rounded-3xl p-6 sm:p-8`): avatar + name, `[Company pill] [role]` (roles never carry parentheticals), headline `X/Y met or beat guidance` (or `No ranged outcomes yet`), stacked bar Below (red) · Within (grey) · Above (green), 2×2 white outcome boxes, divider (`border-t border-slate-200/80 pt-4 mt-5`), then the filters.
+- The 4 white boxes (Below range · Within range · Above range · Pending) are `<button>` filter toggles with `aria-pressed`; the active box gets `ring-2` in its semantic colour (rose-600 / slate-900 / emerald-600 / amber-500). Clicking it again or `× Clear filters` resets. Profiles therefore have **no Outcome pill row** (the homepage keeps one).
+- Filter controls: Metric row always visible (all metrics, wrapping, incl. Non-GAAP gross margin); `+ More filters` / `− Hide filters` drawer with Year, Quarter, People; `× Clear filters` visible whenever any filter (incl. an outcome box) is active. Unselected pills `bg-white text-slate-700`, selected `bg-slate-900 text-white` with ×.
+- The profile owner is never a People filter pill on their own profile; in cards their name is a static, non-clickable pill. No co-forecasters → no People row.
+- Below the card: `Forecasts` heading (`text-xl font-medium`), then the Forecast cards. No per-metric cards, role timeline or separate notices block.
+
+**GAAP / Non-GAAP 1-to-1 consistency (site-wide)**
+- Unless the `Non-GAAP gross margin` Metric pill is selected, both the scorecard and the Forecasts list show GAAP records only; with it selected both include the Non-GAAP records. Outcome filters match first-guidance records only, so the scorecard count always equals the scored cards shown.
+
+**Company pills (site-wide)**
+- The company always appears as the uniform 24px pill (`px-3 py-1 rounded-full text-xs font-medium leading-4`, `bg-emerald-50 text-emerald-700`) on Forecaster cards, Forecast cards (homepage + profiles) and `/statements/` pages. No plain-text `NVIDIA · …` headers. One pill colour for all companies (no colour per company).
+
+**Forecast card & statement header (2 rows)**
+- Row 1 (`flex items-center justify-between gap-2`): `[Company pill]` + period (`FY2027 · Q3`, `FY2024`; `text-sm font-normal text-slate-500`) left, outcome pill right.
+- Row 2 (full width, `mt-1` / `mt-1.5`): metric title `text-xl font-medium text-slate-900` on one line wherever possible at 390px.
+- Then person pills, range bar, white Guidance / Result boxes, yellow `Definition change` notice when applicable (`bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs`), `Inspect statement →`.
+
+**Range bars: fixed centred scale (Option A)**
+- Track centred on the guidance midpoint: **±10 percentage points** for margin (%) metrics, **±15% of the midpoint** for revenue / currency metrics. Guidance band `bg-slate-400/60` (min width 3%), result dot clamped to 2–98% (rose below, slate-900 within, emerald above). Pending ranged statements show the band without a dot. Bars are comparable across cards.
+
+**Statement pages (`/statements/`)**
+- Single `← All forecasters` back link. Outcome-tinted card (`rounded-2xl p-5 sm:p-6`; Above `bg-emerald-50/70`, Below `bg-rose-50/70`, Pending `bg-amber-50/70`, Within/Unscored `bg-slate-50`) with the 2-row header, person pills linking to profiles, range bar, white Guidance/Result boxes, a full-width `Deviation from midpoint` box **only** for quantitatively scored results (never Pending or qualitative), a white quote box with quiet slate source links (`Original guidance filing ↗`, `Primary results filing ↗`), and the yellow Definition change box when applicable.
+- Pending pages only: compact `Get notified when this resolves` card (`bg-white ring-1 ring-slate-300 rounded-2xl p-5 sm:p-6 mt-5`, Formspree `xjgznjrr`, hidden statement_id / company / period / metric / _subject).
+- `Details` card (`bg-slate-50 rounded-2xl p-5 sm:p-6 mt-6`, heading `text-base font-medium text-slate-900`, `divide-y divide-slate-200/70` rows, slate-500 labels / slate-900 values). No green headings or emerald links.
+
+**Fiscal years**
+- Always 4 digits without a space: `FY2024`–`FY2027` (`NVIDIA · FY2027 · Q4`, `ASML · FY2026 · Q4`, `ASML · FY2024`). Verbatim quotes are never edited. Year filter pills remain calendar years of period end.
+
+**Hero badge:** `v1.6 · People-first corporate guidance`.
+
+---
+
 ## 1. Foundation
 
 | Rule | Default | Never |
@@ -129,23 +166,37 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 - Roles never carry parentheticals ("Founder & CEO", not "Founder & CEO (through …)"). Dates stay in the data.
 - Definition changes are shown as a yellow notice inside the statement card (bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs), below Guidance/Result and above "Inspect statement →".
 
+
+## v1.6 — Clickable outcomes and GAAP consistency (Dec 2026)
+
+- Profile scorecard: the four white boxes (Below / Within / Above / Pending) are button filter toggles (aria-pressed). Active box gets ring-2 in its semantic colour (rose-600, slate-900, emerald-600, amber-500); clicking again or Clear filters resets. The Outcome pill row is removed from profiles (kept on the homepage).
+- 1-to-1 rule site-wide: unless a Non-GAAP metric pill is selected, both the scorecard and the Forecasts list show GAAP records only; with Non-GAAP selected both switch to include those records. An outcome filter only matches first-guidance records, so counts always equal the scored cards shown.
+- Statement card header: row 1 = Company · Year · Quarter left, outcome pill right (flex items-center justify-between gap-2); row 2 = metric title (text-xl font-medium) at full card width (mt-1), so titles stay on one line on 390px.
+- Filter controls read + More filters / − Hide filters / × Clear filters; × Clear filters also resets a clicked outcome box.
+- Statement detail pages (/statements/*.html) use the card language: single ← All forecasters back link; outcome-tinted rounded-2xl card with row 1 company pill + period and outcome pill, row 2 full-width metric title, row 3 person pills linking to profiles, range bar, white Guidance/Result boxes, a full-width Deviation from midpoint box, a white quote box with quiet slate source links, and the yellow Definition change box when applicable. Below it a bg-slate-50 Details card with divide-y key-value rows (slate-500 labels, slate-900 values).
+- Range bars use a fixed scale centred on the guidance midpoint (Option A): ±10 percentage points for margin metrics, ±15% of the midpoint for revenue/sales. Band min width 3%, result dot clamped to 2–98%. Pending ranged statements show the band without a dot.
+- Fiscal years are always written FY2024 / FY2027 (4 digits, no space): NVIDIA · FY2027 · Q4, ASML · FY2026 · Q4, ASML · FY2024.
+- Pending statement pages carry a compact "Get notified when this resolves" Formspree card (bg-white ring-1 ring-slate-300 rounded-2xl) between the statement card and Details; resolved/unscored pages do not.
+- "Deviation from midpoint" only appears for quantitative scored results (Below/Within/Above or Unscored (point)), never for Pending or qualitative statements.
+- Profiles never offer the profile owner as a People filter pill; their name in card pills is a static, non-clickable pill. The People row is hidden when there are no co-forecasters.
+
 ---
 
 ## 5. Page layouts
 
 ### Homepage (top → bottom)
 1. Sticky 3-column nav, `max-w-7xl`: `T` logo (`w-7 h-7 bg-slate-900 rounded-lg`) + wordmark · links · `Follow` (`bg-slate-500 rounded-2xl`); mobile menu. No bottom border.
-2. Full-bleed `bg-slate-100` hero: white version badge with pulsing green dot (`v1.4 · People-first corporate guidance`), title, search box + help line. **No loose record-count sentence** (removed in v1.2). **No `Read methodology →` link in the hero** — Methodology lives in the nav and footer only.
+2. Full-bleed `bg-slate-100` hero: white version badge with pulsing green dot (`v1.6 · People-first corporate guidance`), title, search box + help line. **No loose record-count sentence** (removed in v1.2). **No `Read methodology →` link in the hero** — Methodology lives in the nav and footer only.
 3. People grid: **max 3 cards visible** + `Show all N executives` / `Show top 3` (hidden while searching/filtering).
 4. `Latest statements`: **3 varied default cards** from scored **GAAP** statements only (`non_gaap_gross_margin` excluded from the homepage feed to avoid back-to-back NVIDIA gross margin duplicates; kept intact on `/people/` and `/statements/`), with range bars + dimension-grouped topic pills.
 5. `Earnings alerts`: distinct `bg-white ring-1 ring-slate-900 rounded-3xl` CTA card with one `bg-slate-100` email field + button, Formspree `xjgznjrr`, `source=homepage` + UTM. Always **below** the data, never a pop-up, never above the fold.
 6. Footer (shared across all pages): copyright, nav links, data-source note, and subtle AI-assistance disclaimer (*"Data is extracted from primary filings with AI assistance and may contain errors. Verify against linked source filings."*). No mission/trust-principles block on the homepage.
 
 ### Executive profile (`/people/`)
-Back link · `Executive profile` eyebrow · `rounded-3xl` header card (avatar, name, role, company pill, unified forecaster scorecard: ratio, bar `h-2`, four white outcome boxes) · per-metric blocks · filter pills · statement scorecards · `Follow <name>` signup (Formspree, `source=profile`) · `Roster added: <date>` metadata note (`text-xs text-slate-500`, bottom of page, right above the footer) · footer. **`Roster added` never appears in the profile hero card** — it stays on the page for anti-selection-bias transparency, but as bottom metadata.
+`← All forecasters` · `Overall track record` eyebrow (switches to `Filtered track record · …`) · consolidated grey scorecard with clickable outcome boxes and embedded filters (see section 0) · `Forecasts` heading · Forecast cards (GAAP by default) · `Follow <name>` signup (Formspree) · roster footnote.
 
 ### Statement page (`/statements/`)
-Back link · status-tinted scorecard (badge, person, status pill, quote, source link ↗, range bar, Guidance/Result readout) · borderless detail table with labelled dates · `Verification` section · footnote.
+`← All forecasters` · outcome-tinted statement card (2-row header, person pills, fixed-scale range bar, Guidance/Result, Deviation only when scored, quote + quiet source links, Definition change when applicable) · `Get notified when this resolves` card on Pending pages only · `Details` card with Record ID and methodology link (see section 0).
 
 ---
 

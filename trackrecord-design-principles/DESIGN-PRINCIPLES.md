@@ -1,7 +1,7 @@
 # Trackrecord Design Principles
 
 **Last Updated**: 23 December 2026  
-**Version**: 2.5  
+**Version**: 2.7  
 **Status**: Active
 
 ## Overall Philosophy
@@ -14,6 +14,8 @@ Build calm, trustworthy experiences that respect user time and attention, suppor
 3. **Traceability** — every number links to a primary filing and to the named executive who issued it.
 
 Simplicity in practice (v1.2): one unified forecaster scorecard and one unified statement scorecard across the whole site, two text levels per card, calm white boxes instead of coloured ones, one quiet grey action-link style.
+
+Simplicity in practice (v1.6): one consolidated profile scorecard whose outcome boxes are the filters, counts that always equal the cards shown (GAAP by default, Non-GAAP only when chosen), one company pill style everywhere, one 2-row card header, range bars on one fixed comparable scale, and statement pages built from the same card language. See VISUAL_SYSTEM.md section 0.
 
 Every principle below serves these three values; a feature that adds noise fails review even if it is technically correct.
 

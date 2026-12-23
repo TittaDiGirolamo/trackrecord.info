@@ -35,6 +35,13 @@
       height: 1px;
       overflow: hidden;
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
   <script async src="https://plausible.io/js/pa-MQu87Y2WzO-sB_YzB2L-N.js"></script>
   <script>
@@ -129,6 +136,9 @@
       </div>
       <p class="text-xs text-slate-400">
         Data source: <span class="tabular-nums">data/people.jsonl</span> and <span class="tabular-nums">data/guidance_v1.jsonl</span> (primary company filings and official earnings releases).
+      </p>
+      <p class="text-xs text-slate-400">
+        Data is extracted from primary filings with AI assistance and may contain errors. Verify against linked source filings.
       </p>
     </div>
   </footer>

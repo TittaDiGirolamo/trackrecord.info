@@ -14,7 +14,7 @@ When a page diverges from this document, the document wins. Update this file fir
 | Typeface | Inter only, `Inter:wght@400;500` | A second typeface |
 | Weights | `font-normal` (400) for body; `font-medium` (500) for titles and key numbers | `font-semibold`, `font-bold`, `<strong>`, `font-mono` |
 | Numbers | `tabular-nums` (Inter) for any aligned figures | Monospace fonts |
-| Cards | Surface contrast: `bg-slate-100 rounded-3xl p-8` on white; nested `bg-white rounded-2xl` inside `bg-slate-100` | Grey card borders (`border-slate-*`), grey rules between sections |
+| Cards | Surface contrast: `bg-slate-100 rounded-3xl p-8` on white; nested `bg-white rounded-2xl` inside `bg-slate-100`. Exception: email-alert CTA cards (`Earnings alerts`, `Follow <name>`) use `bg-white ring-1 ring-slate-900 rounded-3xl` with `bg-slate-100` email inputs so they stand out cleanly from scorecards | Grey card borders (`border-slate-*`), grey rules between sections |
 | Colour | Palette in section 2 only | `bg-sky-600` (or any unregistered colour) |
 | Dates | `6 December 2025` (day, full month, year, English) | `2025-12-06`, `Dec 6`, bare unlabeled dates on cards |
 | Case | Sentence case chrome; proper nouns capitalised | Title Case labels, ALL CAPS chrome |
@@ -31,13 +31,13 @@ Colour is reserved for **outcomes and warnings**. Companies, people, metrics, qu
 | State | Classes | Meaning |
 |-------|---------|---------|
 | Within range | `bg-emerald-600 text-white` | Result inside first guidance range |
-| Above range | `bg-slate-200 text-slate-800` | Neutral on purpose (no "good"/"sandbagging" judgement); distinct from active filters |
+| Above range | `bg-emerald-100 text-emerald-800` | Soft positive green; clearly distinct from `Within range` (`bg-emerald-600 text-white`) and active neutral filters (`bg-slate-900 text-white`) |
 | Below range | `bg-rose-600 text-white` | Result under guidance range |
 | Pending | `bg-amber-500 text-white` | Not yet reported |
 | Unscored | `bg-white text-slate-600` | No scoreable range |
 | Definition change (flag) | amber pill | Metric definition changed |
 | Revised (last) (flag) | neutral pill (`bg-white text-slate-600`) | Last guidance of the period; not in headline score |
-| Active filter pill | `bg-slate-900 text-white` + `×` | Selected neutral filter. Active `Within range` = emerald-600, active `Below range` = rose-600 |
+| Active filter pill | `bg-slate-900 text-white` + `×` | Selected neutral filter. Active `Within range` = emerald-600, active `Above range` = emerald-100/emerald-800, active `Below range` = rose-600 |
 | Inactive filter / topic pill | `bg-white` or `bg-slate-100`, `text-slate-700` | Clickable topic |
 
 Statement page scorecard tint: `bg-emerald-50` (within) · `bg-rose-50` (below) · `bg-amber-50` (pending) · `bg-slate-100` (above / unscored).
@@ -58,8 +58,12 @@ Interactive topic filters (homepage `Latest statements` + profile pages):
 - Pills inside a card are clickable and mirror the top filter bar.
 - Dimensions: company, person, role (CEO/CFO), metric, outcome, quarter (Q1–Q4/FY), year.
 - **Year = calendar year of period end** (NVIDIA Q3 FY27 → 2026).
-- Secondary dimensions sit behind one toggle (`+ People, roles & quarters` on homepage, `+ Quarters` on profiles).
-- Search box filters client-side; supports `?search=`, `Escape` clears, `Enter` opens first match.
+- Filter pills are grouped into compact **single-line horizontally scrollable rows** (`overflow-x-auto flex-nowrap no-scrollbar`), one row per dimension with a left muted label (`w-16 shrink-0 text-[11px] text-slate-400`):
+  - Homepage primary rows: `Company`, `Metric`, `Outcome`, `Year` (all years together on one row).
+  - Homepage secondary rows (behind `+ People, roles & quarters`): `People`, `Role`, `Quarter`.
+  - Profile primary rows: `Outcome`, `Metric`, `Year`; secondary row (behind `+ Quarters`): `Quarter`.
+- The expand toggle (`+ People, roles & quarters` / `+ Quarters`), `Clear filters`, and the matching-count line sit **below** the entire pill block (underneath both primary and expanded secondary rows).
+- Search box filters client-side; supports `?search=`, `Escape` closes suggestions or clears, `Enter` opens first match. On focus (including when empty), it opens a compact dropdown (`bg-white rounded-2xl shadow-lg ring-1 ring-slate-200`) listing all tracked executives (person SVG icon + company hint) and key companies/metrics (tag SVG icon), filtering live as the user types.
 
 ---
 
@@ -68,7 +72,7 @@ Interactive topic filters (homepage `Latest statements` + profile pages):
 No multi-column statement tables (they overflow 390px mobile). No JS chart libraries. Pure HTML/CSS only.
 
 **Statement scorecard** (homepage + `/people/`; grid `grid md:grid-cols-2` or 3 cols on homepage desktop):
-1. Badge + person · topic pills (single line).
+1. Ultra-short anchor title `<Company> · <Period>` (e.g. `NVIDIA · Q3 FY27`, `ASML · Q3 2026`) + outcome badge, followed by single-line topic pills carrying the metric (`GAAP gross margin` / `Non-GAAP gross margin` on profiles, `Gross margin` / `Revenue / Sales`), people, roles, quarter and year. Standalone `/statements/` pages keep full descriptive titles.
 2. **Range bar** — on every resolved ranged record and on `/statements/` pages: track `h-2.5 bg-slate-200 rounded-full`, guidance band `bg-emerald-500/80`, actual dot `w-3.5 h-3.5 ring-2 ring-white` centred on the value (emerald-700 within, slate-900 above, rose-600 below). Omitted on Pending/Unscored.
 3. **Two-column readout:** left label `Guidance` + range (`text-sm text-slate-600`); right label `Result` + actual and exact deviation, or `Pending` (`text-sm font-medium text-slate-900`). Labels `text-xs text-slate-400`. Never the word `Actual` alone, never a bare date.
 4. Bottom row: left optional flag pill (`Revised (last)` / `Definition change`), right `Inspect statement →`.
@@ -79,7 +83,7 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 
 **Unit-safe median:** one prominent median when the selection has one unit (`%` or `bps`); per-metric medians when units are mixed. **Never combine % and bps into one median.**
 
-**Profile median readout:** the median(s) in the profile header track record (static and live-filtered) use the same label-over-value family as the scorecard Guidance/Result readout — never a wrapping prose line. One white cell per unit (`bg-white rounded-2xl p-3.5`, no borders) inside the `bg-slate-100` card: label `text-xs text-slate-500` (short metric name + `median`, parentheticals such as `(US GAAP)` dropped; `Median deviation` when the selection has one unit), value `text-base font-medium text-slate-900 tabular-nums mt-0.5`. Two units → `grid grid-cols-2 gap-3 mt-4`; one unit → single cell (`max-w-[12rem]`). Homepage executive cards keep their compact `label · within/total · med value` rows (no extra height).
+**Profile median readout:** the median(s) in the profile header track record (static and live-filtered) use the same label-over-value family as the scorecard Guidance/Result readout — never a wrapping prose line. One white cell per unit (`bg-white rounded-2xl p-3.5`, no borders) inside the `bg-slate-100` card: label `text-xs text-slate-500` (short metric name + `median`, parentheticals such as `(US GAAP)` dropped; `Median deviation` when the selection has one unit), value `text-base font-medium text-slate-900 tabular-nums mt-0.5`. Two units → `grid grid-cols-2 gap-3 mt-4`; one unit → single cell (`max-w-[12rem]`). Homepage executive cards keep their compact `label · within/total · med value` rows in a 2-column grid (`grid-cols-[minmax(0,1fr)_auto]`) with `whitespace-nowrap text-right tabular-nums` on the right column so figures align flush-right on one line. Executive names never truncate (`truncate` omitted); company badge and plain-text role (never topic pills) sit below the name.
 
 ---
 
@@ -89,10 +93,9 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 1. Sticky 3-column nav, `max-w-7xl`: `T` logo (`w-7 h-7 bg-slate-900 rounded-lg`) + wordmark · links · `Follow` (`bg-slate-500 rounded-2xl`); mobile menu. No bottom border.
 2. Full-bleed `bg-slate-100` hero: white version badge with pulsing green dot, title, search box.
 3. People grid: **max 3 cards visible** + `Show all N executives` / `Show top 3` (hidden while searching/filtering).
-4. `Latest statements`: **3 varied default cards** (max one metric per company/quarter, revenue first, mix outcomes) with range bars + topic pills.
-5. `Earnings alerts`: one email field + button, Formspree `xjgznjrr`, `source=homepage` + UTM. Always **below** the data, never a pop-up, never above the fold.
-6. Three trust principles — `Primary filings only` · `Attributed to the person` · `Exact deviations, no spin` — + Methodology link. No mission essay.
-7. Count footnote + footer.
+4. `Latest statements`: **3 varied default cards** from scored **GAAP** statements only (`non_gaap_gross_margin` excluded from the homepage feed to avoid back-to-back NVIDIA gross margin duplicates; kept intact on `/people/` and `/statements/`), with range bars + dimension-grouped topic pills.
+5. `Earnings alerts`: distinct `bg-white ring-1 ring-slate-900 rounded-3xl` CTA card with one `bg-slate-100` email field + button, Formspree `xjgznjrr`, `source=homepage` + UTM. Always **below** the data, never a pop-up, never above the fold.
+6. Footer (shared across all pages): copyright, nav links, data-source note, and subtle AI-assistance disclaimer (*"Data is extracted from primary filings with AI assistance and may contain errors. Verify against linked source filings."*). No mission/trust-principles block on the homepage.
 
 ### Executive profile (`/people/`)
 Back link · `Executive profile` eyebrow · `rounded-3xl` header card (avatar, name, role, company pill, stacked outcome bar `h-3`, counts, median readout grid) · per-metric blocks · filter pills · statement scorecards · `Follow <name>` signup (Formspree, `source=profile`) · `Roster added: <date>` metadata note (`text-xs text-slate-500`, bottom of page, right above the footer) · footer. **`Roster added` never appears in the profile hero card** — it stays on the page for anti-selection-bias transparency, but as bottom metadata.
@@ -117,6 +120,13 @@ No second typeface · no weight 600/700 · no mono · no grey borders/rules · n
 
 ---
 
+## 7b. Next scheduled check
+
+- One line under the intro of every email-alert block (homepage `Earnings alerts`, profile `Follow <name>`): `Next scheduled check: <Company> <Period> on 27 January 2027`.
+- `text-sm font-normal text-slate-600`, company + period in `text-slate-900`, the date links to the official IR event page (`text-emerald-700`).
+- Only dates confirmed on the company's own IR calendar go into `SCHEDULED_CHECKS` in `regenerate_all.py`. No confirmed date yet: show `date not yet announced`. Never estimates.
+- Profiles use that person's pending quarterly guidance; the homepage uses the nearest confirmed check across all records. No pending guidance: no line.
+
 ## 8. Default vs. exception
 
 **Default — apply without asking:** anything covered above, applied to new companies, people, metrics, quarters or statement pages; new filter values within existing dimensions; bug fixes that bring a page back in line with this file.
@@ -129,4 +139,4 @@ No second typeface · no weight 600/700 · no mono · no grey borders/rules · n
 - A new filter dimension or changing the default selection logic
 - Changing scoring/median rules (first vs. last guidance, units)
 
-*Living document. Last updated 22 December 2026 (Release 1 UI lock, PR #10).*
+*Living document. Last updated 22 December 2026 (Release 1 mobile UI polish, PR #11).*

@@ -120,9 +120,9 @@ def main() -> int:
     if expected_summary not in idx_text:
         errors.append(f"Homepage summary data missing exact deduplicated count: '{expected_summary}'")
     if "unique records (" in idx_text:
-        errors.append("Homepage hero must not show the loose record-count sentence (v1.2)")
-    if "v1.2 · People-first corporate guidance" not in idx_text:
-        errors.append("Homepage hero badge must read v1.2")
+        errors.append("Homepage hero must not show the loose record-count sentence (v1.3)")
+    if "v1.3 · People-first corporate guidance" not in idx_text:
+        errors.append("Homepage hero badge must read v1.3")
 
     # Person pages: Formspree + UTM + person_id
     for p in people:

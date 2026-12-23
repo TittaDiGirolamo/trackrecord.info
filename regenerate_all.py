@@ -165,8 +165,8 @@ def validate_data(people: list[dict], records: list[dict]) -> dict[str, dict]:
 def outcome_pill(outcome: str) -> str:
     """Shared pill family per VISUAL_SYSTEM.md section 2 — neutral slate/emerald/rose/amber only."""
     styles = {
-        "Within range": "bg-emerald-600 text-white",
-        "Above range": "bg-emerald-100 text-emerald-800",
+        "Within range": "bg-slate-200 text-slate-700",
+        "Above range": "bg-emerald-600 text-white",
         "Below range": "bg-rose-600 text-white",
         "Pending": "bg-amber-500 text-white",
         "Unscored (point)": "bg-slate-200 text-slate-700",
@@ -179,7 +179,7 @@ def outcome_pill(outcome: str) -> str:
 def scorecard_tint(outcome: str) -> str:
     """Status-tinted scorecard surface per VISUAL_SYSTEM.md section 1 & 6."""
     tints = {
-        "Within range": "bg-emerald-50",
+        "Above range": "bg-emerald-50",
         "Below range": "bg-rose-50",
         "Pending": "bg-amber-50",
     }
@@ -451,12 +451,12 @@ def select_latest_statements(records: list[dict], n: int = 3) -> list[dict]:
 
 
 OUTCOME_SOLID = {
-    "Within range": "bg-emerald-600 text-white",
-    "Above range": "bg-emerald-100 text-emerald-800",
+    "Within range": "bg-slate-200 text-slate-700",
+    "Above range": "bg-emerald-600 text-white",
     "Below range": "bg-rose-600 text-white",
 }
 OUTCOME_BADGE = dict(OUTCOME_SOLID, **{"Pending": "bg-amber-500 text-white", "Unscored": "bg-white text-slate-600"})
-OUTCOME_DOT = {"Within range": "bg-emerald-700", "Above range": "bg-slate-900", "Below range": "bg-rose-600"}
+OUTCOME_DOT = {"Within range": "bg-slate-900", "Above range": "bg-emerald-600", "Below range": "bg-rose-600"}
 STMT_PILL_BASE = "topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors"
 STATIC_PILL = "inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal"
 HOME_CARD_DIMS = ["company", "people", "roles", "metric", "quarter", "year"]
@@ -569,29 +569,29 @@ def stacked_bar(w: int, a: int, b: int, h: str = "h-2") -> str:
     total = w + a + b
     segs = ""
     if total:
-        for n, cls in ((w, "bg-emerald-600"), (a, "bg-slate-300"), (b, "bg-rose-600")):
+        for n, cls in ((b, "bg-rose-600"), (w, "bg-slate-300"), (a, "bg-emerald-600")):
             if n:
                 segs += f'<div class="{cls} h-full" style="width: {round(n / total * 100, 2)}%;"></div>'
     return f'<div class="{h} rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true">{segs}</div>'
 
 
-OUTCOME_BOXES = (("Within range", "bg-emerald-600"), ("Above range", "bg-slate-300"), ("Below range", "bg-rose-600"), ("Pending", "bg-amber-500"))
+OUTCOME_BOXES = (("Below range", "bg-rose-600"), ("Within range", "bg-slate-300"), ("Above range", "bg-emerald-600"), ("Pending", "bg-amber-500"))
 
 
 def forecaster_scorecard_html(w: int, a: int, b: int, pend: int, label: str = "") -> str:
-    """Unified forecaster scorecard body (v1.2): identical on homepage cards and profile headers."""
+    """Unified forecaster scorecard body (v1.3: met or beat = within + above): identical on homepage cards and profile headers."""
     total = w + a + b
     lbl = f'<p class="mb-2 text-xs font-normal text-slate-500">{esc(label)}</p>' if label else ""
     if total:
-        head = (f'<div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">{w}/{total}</span>'
-                f'<span class="text-xs font-normal text-slate-500 whitespace-nowrap">forecasts within range</span></div>')
+        head = (f'<div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">{w + a}/{total}</span>'
+                f'<span class="text-sm font-normal text-slate-500 whitespace-nowrap">met or beat guidance</span></div>')
     else:
         head = '<div class="flex items-baseline gap-x-2"><span class="text-xl font-medium tracking-tight text-slate-900">No ranged outcomes yet</span></div>'
     boxes = "".join(
         f'<div class="bg-white rounded-2xl px-3.5 py-3"><p class="flex items-center gap-x-1.5 text-xs font-normal text-slate-500">'
         f'<span class="w-2 h-2 rounded-full {dot}" aria-hidden="true"></span>{name}</p>'
         f'<p class="mt-0.5 text-base font-medium text-slate-900 tabular-nums">{n}</p></div>'
-        for (name, dot), n in zip(OUTCOME_BOXES, (w, a, b, pend))
+        for (name, dot), n in zip(OUTCOME_BOXES, (b, w, a, pend))
     )
     return f'{lbl}{head}<div class="mt-3">{stacked_bar(w, a, b, "h-2")}</div><div class="mt-4 grid grid-cols-2 gap-2.5">{boxes}</div>'
 
@@ -634,7 +634,7 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
     bar = ""
     if it["ranged"]:
         bar = (f'<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">'
-               f'<div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: {it["bl"]}%; width: {it["bw"]}%;"></div></div>'
+               f'<div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: {it["bl"]}%; width: {it["bw"]}%;"></div></div>'
                f'<div class="w-3.5 h-3.5 rounded-full {OUTCOME_DOT[it["outcome"]]} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {it["dl"]}%;"></div></div>')
     attr = f'<div class="mt-1 text-xs font-normal text-slate-500">{esc(it["attr"])}</div>' if show_attr else ""
     flags = ""
@@ -653,7 +653,7 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
         f'<div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p>'
         f'<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">{result_html(it["result"])}</p></div></div></div>'
         f'<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">{flags}</div>'
-        f'<a href="{href}" class="text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>'
+        f'<a href="{href}" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>'
     )
 
 
@@ -685,7 +685,7 @@ def render_latest_section(records: list[dict]) -> str:
     primary_rows = [
         filter_dim_row("Company", [filter_bar_pill("company", "NVIDIA"), filter_bar_pill("company", "ASML")]),
         filter_dim_row("Metric", [filter_bar_pill("metric", "Revenue / Sales"), filter_bar_pill("metric", "Gross margin")]),
-        filter_dim_row("Outcome", [filter_bar_pill("outcome", "Within range"), filter_bar_pill("outcome", "Above range"), filter_bar_pill("outcome", "Below range")]),
+        filter_dim_row("Outcome", [filter_bar_pill("outcome", "Below range"), filter_bar_pill("outcome", "Within range"), filter_bar_pill("outcome", "Above range")]),
         filter_dim_row("Year", [filter_bar_pill("year", y) for y in years]),
     ]
     people = []
@@ -743,8 +743,8 @@ STMT_JS = r"""  <script>
       var trDefault = tr ? tr.innerHTML : '';
       var BASE = 'topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors ';
       var STATIC = 'inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal ';
-      var BADGE = { 'Within range': 'bg-emerald-600 text-white', 'Above range': 'bg-emerald-100 text-emerald-800', 'Below range': 'bg-rose-600 text-white', 'Pending': 'bg-amber-500 text-white', 'Unscored': 'bg-white text-slate-600' };
-      var DOT = { 'Within range': 'bg-emerald-700', 'Above range': 'bg-slate-900', 'Below range': 'bg-rose-600' };
+      var BADGE = { 'Within range': 'bg-slate-200 text-slate-700', 'Above range': 'bg-emerald-600 text-white', 'Below range': 'bg-rose-600 text-white', 'Pending': 'bg-amber-500 text-white', 'Unscored': 'bg-white text-slate-600' };
+      var DOT = { 'Within range': 'bg-slate-900', 'Above range': 'bg-emerald-600', 'Below range': 'bg-rose-600' };
 
       function esc(v) {
         return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
@@ -752,8 +752,8 @@ STMT_JS = r"""  <script>
       function isActive(d, v) { return active[d].indexOf(v) !== -1; }
       function activeCount() { var n = 0; DIMS.forEach(function (d) { n += active[d].length; }); return n; }
       function activeCls(d, v) {
-        if (d === 'outcome' && v === 'Within range') return 'bg-emerald-600 text-white';
-        if (d === 'outcome' && v === 'Above range') return 'bg-emerald-100 text-emerald-800';
+        if (d === 'outcome' && v === 'Within range') return 'bg-slate-200 text-slate-700';
+        if (d === 'outcome' && v === 'Above range') return 'bg-emerald-600 text-white';
         if (d === 'outcome' && v === 'Below range') return 'bg-rose-600 text-white';
         return 'bg-slate-900 text-white';
       }
@@ -772,7 +772,7 @@ STMT_JS = r"""  <script>
       function stacked(w, a, b, h) {
         var t = w + a + b, segs = '';
         if (t) {
-          [[w, 'bg-emerald-600'], [a, 'bg-slate-300'], [b, 'bg-rose-600']].forEach(function (s) {
+          [[b, 'bg-rose-600'], [w, 'bg-slate-300'], [a, 'bg-emerald-600']].forEach(function (s) {
             if (s[0]) segs += '<div class="' + s[1] + ' h-full" style="width: ' + (Math.round(s[0] / t * 10000) / 100) + '%;"></div>';
           });
         }
@@ -794,7 +794,7 @@ STMT_JS = r"""  <script>
         var href = '/statements/' + esc(it.id) + '.html';
         var bar = it.ranged
           ? '<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">' +
-            '<div class="bg-emerald-500/80 h-2.5 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
+            '<div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
             '<div class="w-3.5 h-3.5 rounded-full ' + DOT[it.outcome] + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div></div>'
           : '';
         var attr = CFG.show_attr ? '<div class="mt-1 text-xs font-normal text-slate-500">' + esc(it.attr) + '</div>' : '';
@@ -810,7 +810,7 @@ STMT_JS = r"""  <script>
           '<div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p>' +
           '<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">' + resultHtml(it.result) + '</p></div></div></div>' +
           '<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">' + flags + '</div>' +
-          '<a href="' + href + '" class="text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>';
+          '<a href="' + href + '" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>';
       }
       function fmt(m, u) {
         var s = m > 0 ? '+' : '';
@@ -836,10 +836,10 @@ STMT_JS = r"""  <script>
         DIMS.forEach(function (d) { active[d].forEach(function (v) { labels.push(v); }); });
         var tot = w + a + b;
         var head = tot
-          ? '<div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">' + w + '/' + tot + '</span>' +
-            '<span class="text-xs font-normal text-slate-500 whitespace-nowrap">forecasts within range</span></div>'
+          ? '<div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">' + (w + a) + '/' + tot + '</span>' +
+            '<span class="text-sm font-normal text-slate-500 whitespace-nowrap">met or beat guidance</span></div>'
           : '<div class="flex items-baseline gap-x-2"><span class="text-xl font-medium tracking-tight text-slate-900">No ranged outcomes yet</span></div>';
-        var boxes = [['Within range', 'bg-emerald-600', w], ['Above range', 'bg-slate-300', a], ['Below range', 'bg-rose-600', b], ['Pending', 'bg-amber-500', pend]].map(function (x) {
+        var boxes = [['Below range', 'bg-rose-600', b], ['Within range', 'bg-slate-300', w], ['Above range', 'bg-emerald-600', a], ['Pending', 'bg-amber-500', pend]].map(function (x) {
           return '<div class="bg-white rounded-2xl px-3.5 py-3"><p class="flex items-center gap-x-1.5 text-xs font-normal text-slate-500">' +
             '<span class="w-2 h-2 rounded-full ' + x[1] + '" aria-hidden="true"></span>' + x[0] + '</p>' +
             '<p class="mt-0.5 text-base font-medium text-slate-900 tabular-nums">' + x[2] + '</p></div>';
@@ -966,7 +966,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
           </div>
 
           <div class="flex justify-end">
-            <span class="text-xs font-medium text-slate-500 group-hover:text-slate-900 transition-colors whitespace-nowrap">View profile →</span>
+            <span class="text-sm font-normal text-slate-500 group-hover:text-slate-900 transition-colors whitespace-nowrap">View profile →</span>
           </div>
         </a>""")
 
@@ -986,7 +986,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         <div class="max-w-3xl">
           <div class="inline-flex items-center gap-x-2 whitespace-nowrap px-3 py-1 bg-white rounded-full text-xs font-normal text-slate-600 mb-6">
             <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-            <span>v1.2 · People-first corporate guidance</span>
+            <span>v1.3 · People-first corporate guidance</span>
           </div>
           <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight mb-6 text-slate-900">
             Verify executive guidance against reported results
@@ -1317,9 +1317,9 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         ctx = " · context, not in headline score" if "non-gaap" in m["metric_label"].lower() else ""
         metric_cards.append(f"""        <div class="p-6 rounded-2xl bg-slate-100 space-y-3">
           <p class="text-sm font-normal text-slate-600">{esc(m["metric_label"] + ctx)}</p>
-          <p class="text-2xl font-medium tracking-tight text-slate-900 tabular-nums">{m["within"]}/{m["total"]} within range</p>
+          <p class="text-2xl font-medium tracking-tight text-slate-900 tabular-nums">{m["within"] + m["above"]}/{m["total"]} met or beat</p>
           {stacked_bar(m["within"], m["above"], m["below"], "h-2")}
-          <p class="text-sm font-normal text-slate-500 tabular-nums">Above: {m["above"]} · Below: {m["below"]} · Median: {esc(m["median"])}</p>
+          <p class="text-sm font-normal text-slate-500 tabular-nums">Below: {m["below"]} · Within: {m["within"]} · Above: {m["above"]} · Median: {esc(m["median"])}</p>
         </div>""")
 
     outs = [o for o in ("Within range", "Above range", "Below range", "Pending", "Unscored") if any(it["outcome"] == o for it in items)]
@@ -1515,15 +1515,15 @@ def render_range_bar(record: dict) -> str:
     band_width = max(round(pct(high) - band_left, 2), 1.0)
     dot = pct(actual)
     dot_cls = {
-        "Within range": "bg-emerald-700",
-        "Above range": "bg-slate-900",
+        "Within range": "bg-slate-900",
+        "Above range": "bg-emerald-600",
         "Below range": "bg-rose-600",
     }[record["outcome"]]
     return f"""      <section class="mt-10 space-y-3" aria-label="Guidance range versus reported actual">
         <p class="text-sm font-normal text-emerald-600">Guidance vs. actual</p>
         <div class="relative h-3.5 flex items-center">
           <div class="bg-slate-200 rounded-full h-2.5 relative w-full">
-            <div class="bg-emerald-500/80 rounded-full h-2.5 absolute top-0" style="left: {band_left}%; width: {band_width}%;"></div>
+            <div class="bg-slate-400/60 rounded-full h-2.5 absolute top-0" style="left: {band_left}%; width: {band_width}%;"></div>
           </div>
           <div class="w-3.5 h-3.5 rounded-full {dot_cls} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {dot}%;" title="Reported actual"></div>
         </div>
@@ -1754,7 +1754,7 @@ def build_methodology_page() -> str:
         ),
         (
             "7. Profile summaries",
-            "Executive profiles lead with outcome counts per metric (for example, 5/8 within range) and the median deviation from midpoint. We never lead with raw averages alone, so a single extreme quarter cannot distort an executive's long-term pattern.",
+            "Executive profiles lead with a headline met-or-beat-guidance ratio (resolved GAAP first-guidance ranged forecasts that landed within or above the stated range, out of all resolved ones), the full Below / Within / Above / Pending split, and per-metric counts with the median deviation from midpoint. Outcome colours are fixed site-wide: Below range red, Within range neutral grey, Above range green, Pending amber. We never lead with raw averages alone, so a single extreme quarter cannot distort an executive's long-term pattern.",
         ),
         (
             "8. Backfilled vs. pre-committed records (no Brier score)",

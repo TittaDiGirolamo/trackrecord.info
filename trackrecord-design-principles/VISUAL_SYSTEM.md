@@ -103,6 +103,9 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 - Stacked bar order left→right: Below (red) · Within (grey) · Above (green). White boxes 2×2: Below · Within / Above · Pending.
 - Statement range bar: guidance band neutral `bg-slate-400/60`; actual dot `bg-rose-600` below, `bg-slate-900` within, `bg-emerald-600` above.
 - `View profile →` and `Inspect statement →`: `text-sm font-normal text-slate-500 hover:text-slate-900`, right-aligned — identical to the `met or beat guidance` label. This supersedes the v1.2 `text-xs font-medium` link rule and the v1.2 within-green/above-grey colours.
+- **Name line (v1.3b):** under the executive name, one `flex flex-wrap items-center gap-x-2 gap-y-1` line: `[Company pill] [Role]`, identical on homepage cards and profile headers (role wraps below the pill on narrow screens).
+- **One secondary text style on forecaster scorecards:** role, `Overall track record (first guidance)` / `Filtered track record · …`, `met or beat guidance`, `View profile →` and `Inspect statement →` all use `text-sm font-normal text-slate-500`.
+- **Bracketed tolerances:** Guidance shows tolerances in brackets exactly like Result deviations: `74.0% (±50 bps)`, `$108.0B (±2%)`, `€11.0B–€12.0B (±4.3%)` vs `74.8% (+80 bps)`. The bracketed part sits in a `whitespace-nowrap` span so it never splits.
 
 ---
 

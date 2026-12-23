@@ -507,6 +507,12 @@ def metric_group(label: str) -> str:
     return "Revenue / Sales" if ("revenue" in ml or "sales" in ml) else "Gross margin"
 
 
+def paren_tolerance(text: str) -> str:
+    """'74.0% ± 50 bps' -> '74.0% (±50 bps)' so Guidance matches the bracketed Result deviation."""
+    text = text.replace("(± ", "(±")
+    return re.sub(r"\s*±\s*([^()]+?)\s*$", r" (±\1)", text) if "(±" not in text else text
+
+
 def statement_item(r: dict) -> dict:
     geo = range_geometry(r) if r["outcome"] in RANGED_OUTCOMES else None
     period = r["period"]
@@ -537,7 +543,7 @@ def statement_item(r: dict) -> dict:
         "version": r["guidance_version"],
         "defchange": bool(r.get("definition_change", {}).get("flag")),
         "attr": r["attribution_type"],
-        "guidance": r["guidance_text"],
+        "guidance": paren_tolerance(r["guidance_text"]),
         "result": result,
         "unit": r.get("deviation_unit"),
         "devnum": r.get("deviation_numeric"),
@@ -581,7 +587,7 @@ OUTCOME_BOXES = (("Below range", "bg-rose-600"), ("Within range", "bg-slate-300"
 def forecaster_scorecard_html(w: int, a: int, b: int, pend: int, label: str = "") -> str:
     """Unified forecaster scorecard body (v1.3: met or beat = within + above): identical on homepage cards and profile headers."""
     total = w + a + b
-    lbl = f'<p class="mb-2 text-xs font-normal text-slate-500">{esc(label)}</p>' if label else ""
+    lbl = f'<p class="mb-2 text-sm font-normal text-slate-500">{esc(label)}</p>' if label else ""
     if total:
         head = (f'<div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">{w + a}/{total}</span>'
                 f'<span class="text-sm font-normal text-slate-500 whitespace-nowrap">met or beat guidance</span></div>')
@@ -649,7 +655,7 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
         f'<span class="{STATIC_PILL} {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span></div>'
         f'<div class="flex flex-wrap gap-1.5">{"".join(pills)}</div>{bar}'
         f'<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>'
-        f'<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">{esc(it["guidance"])}</p></div>'
+        f'<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">{result_html(it["guidance"])}</p></div>'
         f'<div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p>'
         f'<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">{result_html(it["result"])}</p></div></div></div>'
         f'<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">{flags}</div>'
@@ -806,7 +812,7 @@ STMT_JS = r"""  <script>
           '<span class="' + STATIC + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span></div>' +
           '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' + bar +
           '<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>' +
-          '<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">' + esc(it.guidance) + '</p></div>' +
+          '<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">' + resultHtml(it.guidance) + '</p></div>' +
           '<div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p>' +
           '<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">' + resultHtml(it.result) + '</p></div></div></div>' +
           '<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">' + flags + '</div>' +
@@ -844,7 +850,7 @@ STMT_JS = r"""  <script>
             '<span class="w-2 h-2 rounded-full ' + x[1] + '" aria-hidden="true"></span>' + x[0] + '</p>' +
             '<p class="mt-0.5 text-base font-medium text-slate-900 tabular-nums">' + x[2] + '</p></div>';
         }).join('');
-        tr.innerHTML = '<p class="mb-2 text-xs font-normal text-slate-500">' + esc('Filtered track record · ' + labels.join(' · ')) + '</p>' +
+        tr.innerHTML = '<p class="mb-2 text-sm font-normal text-slate-500">' + esc('Filtered track record · ' + labels.join(' · ')) + '</p>' +
           head + '<div class="mt-3">' + stacked(w, a, b, 'h-2') + '</div>' +
           '<div class="mt-4 grid grid-cols-2 gap-2.5">' + boxes + '</div>';
       }
@@ -955,7 +961,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
                 <div class="font-medium text-xl text-slate-900 leading-snug">{esc(p["name"])}</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700">{esc(p["current_company"])}</span>
-                  <span class="text-xs font-normal text-slate-500">{esc(p["current_role"])}</span>
+                  <span class="text-sm font-normal text-slate-500">{esc(p["current_role"])}</span>
                 </div>
               </div>
             </div>
@@ -1349,11 +1355,11 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
             <div class="w-14 h-14 {avatar_bg} rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">{esc(initials)}</div>
             <div>
               <h1 class="text-3xl md:text-4xl font-medium tracking-tight leading-tight text-slate-900">{esc(person["name"])}</h1>
-              <p class="mt-1 text-sm font-normal text-slate-500">{esc(person["current_role"])}</p>
+              <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(person["current_company"])}</span>
+                <span class="text-sm font-normal text-slate-500">{esc(person["current_role"])}</span>
+              </div>
             </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(person["current_company"])}</span>
           </div>
         </div>
         <div id="tr-summary" class="max-w-xl" aria-live="polite">

@@ -904,7 +904,7 @@ STMT_JS = r"""  <script>
         if (!extraRow || !extraBtn) return;
         extraRow.classList.toggle('hidden', !open);
         extraBtn.setAttribute('aria-expanded', String(open));
-        extraBtn.textContent = (open ? '− ' : '+ ') + extraBtn.getAttribute('data-label');
+        extraBtn.textContent = open ? '− Hide filters' : '+ More filters';
       }
       function render() {
         var n = activeCount();

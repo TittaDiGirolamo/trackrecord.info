@@ -129,7 +129,7 @@ def main() -> int:
     # v1.5 rules: no parentheticals in roles, no Role timeline / per-metric cards on profiles
     for pg in [REPO_ROOT / "index.html", REPO_ROOT / "forecasters.html", *sorted((REPO_ROOT / "people").glob("*.html"))]:
         txt = pg.read_text(encoding="utf-8")
-        for bad in ("(through Q3 FY27 guidance)", "(until April 2024)", "Role timeline", "met or beat</p>", "Definition and reporting-scope notices"):
+        for bad in ("(through Q3 FY27 guidance)", "(until April 2024)", "Role timeline", "met or beat</p>", "Definition and reporting-scope notices", "− More filters", "- More filters"):
             if bad in txt:
                 errors.append(f"v1.5 rule violated in {pg.relative_to(REPO_ROOT)}: {bad}")
 

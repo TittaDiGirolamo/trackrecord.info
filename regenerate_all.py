@@ -1099,7 +1099,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         <div class="max-w-3xl">
           <div class="{STATIC_PILL} gap-x-2 bg-white text-slate-600 mb-6">
             <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-            <span>v1.6 · People-first corporate guidance</span>
+            <span>People-first corporate guidance</span>
           </div>
           <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight mb-6 text-slate-900">
             Verify executive guidance against reported results
@@ -1811,15 +1811,59 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
       <section class="bg-white ring-1 ring-slate-300 rounded-2xl p-5 sm:p-6 mt-5" id="notify-resolve">
         <h2 class="text-base font-medium text-slate-900">Get notified when this resolves</h2>
         <p class="mt-1 text-sm font-normal text-slate-600">We'll email you once {esc(company)} reports {esc(record["period"])} results.</p>
-        <form action="https://formspree.io/f/xjgznjrr" method="POST" class="mt-4 flex flex-col sm:flex-row gap-2.5">
+        <form id="notify-form" action="https://formspree.io/f/xjgznjrr" method="POST" class="mt-4 flex flex-col sm:flex-row gap-2.5">
           <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address" class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-slate-100 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900">
           <input type="hidden" name="statement_id" value="{esc(rid)}">
           <input type="hidden" name="company" value="{esc(company)}">
           <input type="hidden" name="period" value="{esc(record["period"])}">
           <input type="hidden" name="metric" value="{esc(it["mtitle"])}">
           <input type="hidden" name="_subject" value="{esc(subj)}">
-          <button type="submit" class="bg-slate-900 text-white hover:bg-slate-800 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors whitespace-nowrap">Notify me</button>
+          <input type="hidden" name="source_page" id="notify-field-source-page" value="/statements/{esc(rid)}.html">
+          <input type="hidden" name="utm_source" id="notify-field-utm-source" value="">
+          <input type="hidden" name="utm_medium" id="notify-field-utm-medium" value="">
+          <input type="hidden" name="utm_campaign" id="notify-field-utm-campaign" value="">
+          <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="honeypot" aria-hidden="true">
+          <button type="submit" id="notify-submit" class="bg-slate-900 text-white hover:bg-slate-800 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors whitespace-nowrap">Notify me</button>
         </form>
+        <p id="notify-status" class="mt-3 text-sm font-normal hidden" role="status" aria-live="polite"></p>
+        <script>
+        (function () {{
+          var params = new URLSearchParams(window.location.search);
+          var setVal = function (id, val) {{ var el = document.getElementById(id); if (el && val) el.value = val; }};
+          setVal('notify-field-source-page', window.location.href);
+          setVal('notify-field-utm-source', params.get('utm_source') || '');
+          setVal('notify-field-utm-medium', params.get('utm_medium') || '');
+          setVal('notify-field-utm-campaign', params.get('utm_campaign') || '');
+          var form = document.getElementById('notify-form');
+          var btn = document.getElementById('notify-submit');
+          var status = document.getElementById('notify-status');
+          if (!form || !btn || !status) return;
+          form.addEventListener('submit', async function (e) {{
+            e.preventDefault();
+            btn.disabled = true;
+            var orig = btn.textContent;
+            btn.textContent = 'Sending...';
+            status.classList.add('hidden');
+            try {{
+              var res = await fetch(form.action, {{ method: 'POST', body: new FormData(form), headers: {{ 'Accept': 'application/json' }} }});
+              if (res.ok) {{
+                status.textContent = 'Subscribed. We will email you when this resolves.';
+                status.className = 'mt-3 text-sm font-normal text-emerald-700';
+                form.reset();
+              }} else {{
+                status.textContent = 'Submission failed. Please try again.';
+                status.className = 'mt-3 text-sm font-normal text-rose-600';
+              }}
+            }} catch (err) {{
+              status.textContent = 'Connection error. Please try again.';
+              status.className = 'mt-3 text-sm font-normal text-rose-600';
+            }} finally {{
+              btn.disabled = false;
+              btn.textContent = orig;
+            }}
+          }});
+        }})();
+        </script>
       </section>"""
 
     rows = [

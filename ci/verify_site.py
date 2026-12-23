@@ -123,8 +123,8 @@ def main() -> int:
         errors.append(f"Homepage summary data missing exact deduplicated count: '{expected_summary}'")
     if "unique records (" in idx_text:
         errors.append("Homepage hero must not show the loose record-count sentence (v1.6)")
-    if "v1.6 · People-first corporate guidance" not in idx_text:
-        errors.append("Homepage hero badge must read v1.6")
+    if "People-first corporate guidance" not in idx_text or "v1.6 ·" in idx_text:
+        errors.append("Footer must read 'People-first corporate guidance' without version number")
 
     # v1.6 rules: no parentheticals in roles, no Role timeline / per-metric cards on profiles
     for pg in [REPO_ROOT / "index.html", REPO_ROOT / "forecasters.html", *sorted((REPO_ROOT / "people").glob("*.html"))]:

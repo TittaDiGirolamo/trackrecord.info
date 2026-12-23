@@ -509,6 +509,11 @@ def metric_group(label: str) -> str:
     return "Revenue / Sales" if ("revenue" in ml or "sales" in ml) else "Gross margin"
 
 
+def clean_role(role: str) -> str:
+    """Strip parenthetical explanations from role titles (v1.5): 'Founder & CEO (through ...)' -> 'Founder & CEO'."""
+    return re.sub(r"\s*\([^)]*\)", "", str(role or "")).strip()
+
+
 def format_card_period(company: str, period: str) -> str:
     """'Q3 FY27' -> 'NVIDIA · FY27 · Q3'; 'FY 2026' -> 'ASML · FY2026'."""
     p_str = period.strip()
@@ -565,6 +570,7 @@ def statement_item(r: dict) -> dict:
         "outcome_label": r["outcome"],
         "version": r["guidance_version"],
         "defchange": bool(r.get("definition_change", {}).get("flag")),
+        "defnote": (r.get("definition_change") or {}).get("note", "") if (r.get("definition_change") or {}).get("flag") else "",
         "attr": r["attribution_type"],
         "guidance": format_card_guidance(r),
         "result": result,
@@ -683,8 +689,8 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
     flags = ""
     if it["version"] == "last":
         flags += f'<span class="{STATIC_PILL} bg-white text-slate-600">Revised (last)</span>'
-    if it["defchange"]:
-        flags += f'<span class="{STATIC_PILL} bg-amber-500 text-white">Definition change</span>'
+    defbox = (f'<div class="bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed">'
+              f'<span class="font-medium">Definition change</span> · {esc(it["defnote"])}</div>') if it.get("defnote") else ""
     return (
         f'        <article class="stmt-card p-6 rounded-3xl {STMT_TINT[it["outcome"]]} flex flex-col justify-between gap-4">'
         f'<div class="space-y-4"><div class="flex items-start justify-between gap-2"><div class="min-w-0">'
@@ -695,23 +701,24 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
         f'<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>'
         f'<p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">{esc(it["guidance"])}</p></div>'
         f'<div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p>'
-        f'<p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">{esc(it["result"])}</p></div></div></div>'
+        f'<p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">{esc(it["result"])}</p></div></div>' + defbox + '</div>'
         f'<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">{flags}</div>'
         f'<a href="{href}" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>'
     )
 
 
-def filter_bar_pill(dim: str, val: str) -> str:
-    return f'<button type="button" data-dim="{dim}" data-val="{esc(val)}" class="{STMT_PILL_BASE} bg-slate-100 hover:bg-slate-200 text-slate-600">{esc(val)}</button>'
+def filter_bar_pill(dim: str, val: str, neutral: str = "bg-slate-100 hover:bg-slate-200 text-slate-600") -> str:
+    return f'<button type="button" data-dim="{dim}" data-val="{esc(val)}" class="{STMT_PILL_BASE} {neutral}">{esc(val)}</button>'
 
 
-def filter_dim_row(label: str, pills: list[str]) -> str:
+def filter_dim_row(label: str, pills: list[str], wrap: bool = False) -> str:
     if not pills:
         return ""
+    inner = "flex flex-wrap items-center gap-1.5 py-0.5 min-w-0" if wrap else "flex items-center gap-1.5 overflow-x-auto flex-nowrap no-scrollbar py-0.5 min-w-0"
     return (
-        f'<div class="flex items-center gap-2">'
-        f'<span class="w-16 shrink-0 text-[11px] font-normal text-slate-400">{esc(label)}</span>'
-        f'<div class="flex items-center gap-1.5 overflow-x-auto flex-nowrap no-scrollbar py-0.5 min-w-0">{"".join(pills)}</div>'
+        f'<div class="flex {"items-start" if wrap else "items-center"} gap-2">'
+        f'<span class="w-16 shrink-0 text-[11px] font-normal text-slate-400{" pt-1.5" if wrap else ""}">{esc(label)}</span>'
+        f'<div class="{inner}">{"".join(pills)}</div>'
         f'</div>'
     )
 
@@ -842,7 +849,8 @@ STMT_JS = r"""  <script>
             '<div class="w-3.5 h-3.5 rounded-full ' + DOT[it.outcome] + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div></div>'
           : '';
         var flags = (it.version === 'last' ? '<span class="' + STATIC + 'bg-white text-slate-600">Revised (last)</span>' : '') +
-          (it.defchange ? '<span class="' + STATIC + 'bg-amber-500 text-white">Definition change</span>' : '');
+          '';
+        var defbox = it.defnote ? '<div class="bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed"><span class="font-medium">Definition change</span> · ' + esc(it.defnote) + '</div>' : '';
         return '<article class="stmt-card p-6 rounded-3xl ' + TINT[it.outcome] + ' flex flex-col justify-between gap-4">' +
           '<div class="space-y-4"><div class="flex items-start justify-between gap-2"><div class="min-w-0">' +
           '<p class="text-sm font-normal text-slate-500">' + esc(it.title) + '</p>' +
@@ -852,7 +860,7 @@ STMT_JS = r"""  <script>
           '<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>' +
           '<p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">' + esc(it.guidance) + '</p></div>' +
           '<div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p>' +
-          '<p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">' + esc(it.result) + '</p></div></div></div>' +
+          '<p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">' + esc(it.result) + '</p></div></div>' + defbox + '</div>' +
           '<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">' + flags + '</div>' +
           '<a href="' + href + '" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>';
       }
@@ -922,7 +930,7 @@ STMT_JS = r"""  <script>
         if (clearBtn) clearBtn.classList.toggle('hidden', n === 0);
         root.querySelectorAll('#stmt-filter .topic-pill').forEach(function (b) {
           var tmp = document.createElement('div');
-          tmp.innerHTML = pillHtml(b.getAttribute('data-dim'), b.getAttribute('data-val'), 'bg-slate-100 hover:bg-slate-200 text-slate-600');
+          tmp.innerHTML = pillHtml(b.getAttribute('data-dim'), b.getAttribute('data-val'), CFG.filter_neutral || 'bg-slate-100 hover:bg-slate-200 text-slate-600');
           b.className = tmp.firstChild.className;
           b.innerHTML = tmp.firstChild.innerHTML;
         });
@@ -1030,7 +1038,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         <div class="max-w-3xl">
           <div class="{STATIC_PILL} gap-x-2 bg-white text-slate-600 mb-6">
             <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-            <span>v1.4 · People-first corporate guidance</span>
+            <span>v1.5 · People-first corporate guidance</span>
           </div>
           <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight mb-6 text-slate-900">
             Verify executive guidance against reported results
@@ -1432,139 +1440,74 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         if r["guidance_version"] == "last" and r.get("supersedes_id"):
             revisions_for[r["supersedes_id"]].append(r)
 
-    role_items = []
-    for role in person["roles"]:
-        start = format_date(role["start_date"])
-        end = format_date(role["end_date"]) if role.get("end_date") else "present"
-        role_items.append(
-            f'<li class="flex flex-wrap items-baseline justify-between gap-2 text-sm">'
-            f'<span class="text-slate-900 font-normal">{esc(role["role"])} · {esc(role["company"])}</span>'
-            f'<span class="text-sm tabular-nums text-slate-500">{esc(start)} to {esc(end)}</span>'
-            f'</li>'
-        )
-
-    def_flags = [r for r in p_recs if r.get("definition_change", {}).get("flag")]
-    scope_notes = []
-    for r in p_recs:
-        if "discontinued reporting quarterly Net bookings" in (r.get("note") or ""):
-            scope_notes.append(
-                "ASML Q1 2026 reporting-scope note: starting Q1 2026, ASML discontinued reporting quarterly Net bookings in the earnings summary table (not a core guidance metric, logged for reporting-scope tracking)."
-            )
-            break
-
-    flags_html = ""
-    if def_flags or scope_notes:
-        items = []
-        for r in def_flags:
-            items.append(
-                f'<p class="text-sm font-normal text-slate-800 leading-relaxed">'
-                f'<span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-amber-500 text-white mr-2">Definition change</span>'
-                f'<a href="/statements/{esc(r["record_id"])}.html" class="text-emerald-700 hover:text-emerald-800 transition-colors">{esc(r["period"])} {esc(r["metric_label"])}</a>: {esc(r["definition_change"]["note"])}</p>'
-            )
-        for s in scope_notes:
-            items.append(
-                f'<p class="text-sm font-normal text-slate-800 leading-relaxed">'
-                f'<span class="{STATIC_PILL} bg-slate-200 text-slate-700 mr-2">Reporting scope</span>{esc(s)}</p>'
-            )
-        flags_html = f"""      <section class="mt-8 p-6 rounded-2xl bg-amber-50 space-y-3">
-        <p class="text-sm font-normal text-amber-800">Definition and reporting-scope notices</p>
-        {"".join(items)}
-      </section>"""
-
     items = [statement_item(r) for r in p_recs]
     track_html = track_summary_html(
         "",
         c["Within range"], c["Above range"], c["Below range"], c["Pending"], c["Unscored"],
     )
 
-    metric_cards = []
-    for m in full_stats["metrics"]:
-        ctx = " · context, not in headline score" if "non-gaap" in m["metric_label"].lower() else ""
-        metric_cards.append(f"""        <div class="p-6 rounded-2xl bg-slate-100 space-y-3">
-          <p class="text-sm font-normal text-slate-600">{esc(m["metric_label"] + ctx)}</p>
-          <p class="text-2xl font-medium tracking-tight text-slate-900 tabular-nums">{m["within"] + m["above"]}/{m["total"]} met or beat</p>
-          {stacked_bar(m["within"], m["above"], m["below"], "h-2")}
-          <p class="text-sm font-normal text-slate-500 tabular-nums">Below: {m["below"]} · Within: {m["within"]} · Above: {m["above"]} · Median: {esc(m["median"])}</p>
-        </div>""")
-
     outs = [o for o in ("Below range", "Within range", "Above range", "Pending", "Unscored") if any(it["outcome"] == o for it in items)]
     metrics = [g for g in ("Revenue / Sales", "Gross margin", "Non-GAAP gross margin") if any(it["metric"] == g for it in items)]
     years = sorted({it["year"] for it in items}, reverse=True)
     quarters = [q for q in ("Q1", "Q2", "Q3", "Q4", "FY") if any(it["quarter"] == q for it in items)]
     card_people = sorted({n for it in items for n in it["people"]})
+    PN = "bg-white hover:bg-slate-200 text-slate-700"
     primary_rows = [
-        filter_dim_row("Metric", [filter_bar_pill("metric", g) for g in metrics]),
+        filter_dim_row("Metric", [filter_bar_pill("metric", g, PN) for g in metrics], wrap=True),
     ]
     secondary_rows = [
-        filter_dim_row("Outcome", [filter_bar_pill("outcome", o) for o in outs]),
-        filter_dim_row("Year", [filter_bar_pill("year", y) for y in years]),
-        filter_dim_row("Quarter", [filter_bar_pill("quarter", q) for q in quarters]),
-        filter_dim_row("People", [filter_bar_pill("people", n) for n in card_people]) if len(card_people) > 1 else "",
+        filter_dim_row("Outcome", [filter_bar_pill("outcome", o, PN) for o in outs], wrap=True),
+        filter_dim_row("Year", [filter_bar_pill("year", y, PN) for y in years], wrap=True),
+        filter_dim_row("Quarter", [filter_bar_pill("quarter", q, PN) for q in quarters], wrap=True),
+        filter_dim_row("People", [filter_bar_pill("people", n, PN) for n in card_people], wrap=True) if len(card_people) > 1 else "",
     ]
     extra_row = "".join(secondary_rows)
-    payload = {"items": items, "defaults": None, "card_dims": PROFILE_CARD_DIMS, "max_shown": 0, "show_attr": True, "home": False}
+    payload = {"items": items, "defaults": None, "card_dims": PROFILE_CARD_DIMS, "max_shown": 0, "show_attr": True, "home": False, "filter_neutral": "bg-white hover:bg-slate-200 text-slate-700"}
     cards = "\n".join(render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True) for it in items)
-    metric_section = "".join(metric_cards) if metric_cards else '<div class="p-6 rounded-2xl bg-slate-100 md:col-span-3 text-sm font-normal text-slate-600">No ranged resolved first-guidance records yet; see the scorecards below for qualitative and revision records.</div>'
 
     body = f"""    <div class="max-w-5xl mx-auto px-6 py-10">
       <nav class="mb-8">
         <a href="/forecasters.html" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors">← All forecasters</a>
       </nav>
 
+      <div data-stmt-root>
       <div id="tr-eyebrow" class="text-sm font-normal text-emerald-600 mb-2">Overall track record</div>
 
-      <section class="bg-slate-100 rounded-3xl p-8 space-y-6">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          <div class="flex items-center gap-x-4">
-            <div class="w-14 h-14 {avatar_bg} rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">{esc(initials)}</div>
-            <div>
-              <h1 class="text-3xl md:text-4xl font-medium tracking-tight leading-tight text-slate-900">{esc(person["name"])}</h1>
-              <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(person["current_company"])}</span>
-                <span class="text-sm font-normal text-slate-500">{esc(person["current_role"])}</span>
-              </div>
+      <section class="bg-slate-100 rounded-3xl p-6 sm:p-8">
+        <div class="flex items-center gap-x-4">
+          <div class="w-14 h-14 {avatar_bg} rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">{esc(initials)}</div>
+          <div class="min-w-0">
+            <h1 class="text-3xl md:text-4xl font-medium tracking-tight leading-tight text-slate-900">{esc(person["name"])}</h1>
+            <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(person["current_company"])}</span>
+              <span class="text-sm font-normal text-slate-500">{esc(person["current_role"])}</span>
             </div>
           </div>
         </div>
-        <div id="tr-summary" class="max-w-xl" aria-live="polite">
+        <div id="tr-summary" class="mt-6 max-w-xl" aria-live="polite">
           {track_html}
         </div>
+        <div class="border-t border-slate-200/80 pt-4 mt-5">
+          <div id="stmt-filter" class="space-y-2">
+            {"".join(primary_rows)}
+            <div id="stmt-extra" class="hidden space-y-2">{extra_row}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 mt-3">
+            {'<button type="button" id="stmt-extra-toggle" data-label="More filters" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap" aria-expanded="false">+ More filters</button>' if extra_row else ''}
+            <button type="button" id="stmt-clear" class="hidden text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Clear filters</button>
+          </div>
+        </div>
       </section>
 
-      <section class="mt-8 grid md:grid-cols-3 gap-5">
-        {metric_section}
-      </section>
-      <p class="mt-3 text-xs text-slate-400">
-        Track record counts and medians use first-guidance ranged outcomes only; revised (last) guidance and unscored point or qualitative guidance stay visible as context. Medians are never combined across % and bps.
-      </p>
-
-{flags_html}
-
-      <section class="mt-8 p-6 rounded-2xl bg-slate-100 space-y-3 max-w-3xl">
-        <p class="text-sm font-normal text-emerald-600">Role timeline</p>
-        <ul class="space-y-2">
-          {"".join(role_items)}
-        </ul>
-      </section>
-
-      <section class="mt-12" data-stmt-root>
-        <div class="mb-6">
-          <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">Forecasts</h2>
-        </div>
-        <div id="stmt-filter" class="space-y-2 mb-3">
-          {"".join(primary_rows)}
-          <div id="stmt-extra" class="hidden space-y-2">{extra_row}</div>
-        </div>
-        <div class="flex flex-wrap items-center gap-4 mb-6">
-          {'<button type="button" id="stmt-extra-toggle" data-label="More filters" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap" aria-expanded="false">+ More filters</button>' if extra_row else ''}
-          <button type="button" id="stmt-clear" class="hidden text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Clear filters</button>
-        </div>
+      <section class="mt-10">
+        <h2 class="text-xl font-medium text-slate-900 mb-4">Forecasts</h2>
         <div id="stmt-grid" class="grid md:grid-cols-2 gap-4">
 {cards}
         </div>
         <p id="stmt-empty" class="hidden mt-4 text-sm font-normal text-slate-500">No forecasts match these filters. <button type="button" class="stmt-clear-inline text-slate-900 underline underline-offset-2 hover:text-emerald-700 transition-colors">Clear filters</button></p>
         {data_script(payload)}
       </section>
+      </div>
 
       <section class="mt-14 p-8 rounded-3xl bg-white ring-1 ring-slate-300 max-w-2xl space-y-4" id="follow-person">
         <div>
@@ -2017,6 +1960,13 @@ def build_archive_index() -> str:
 def main() -> None:
     people = load_jsonl(PEOPLE_PATH)
     records = load_jsonl(GUIDANCE_PATH)
+    for _p in people:
+        _p["current_role"] = clean_role(_p["current_role"])
+        for _r in _p.get("roles", []):
+            _r["role"] = clean_role(_r["role"])
+    for _r in records:
+        for _ex in _r.get("executives_at_issue", []):
+            _ex["role_at_issue"] = clean_role(_ex["role_at_issue"])
     validate_data(people, records)
     assign_avatars(people)
 

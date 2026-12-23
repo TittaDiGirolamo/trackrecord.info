@@ -122,9 +122,16 @@ def main() -> int:
     if expected_summary not in idx_text:
         errors.append(f"Homepage summary data missing exact deduplicated count: '{expected_summary}'")
     if "unique records (" in idx_text:
-        errors.append("Homepage hero must not show the loose record-count sentence (v1.4)")
-    if "v1.4 · People-first corporate guidance" not in idx_text:
-        errors.append("Homepage hero badge must read v1.4")
+        errors.append("Homepage hero must not show the loose record-count sentence (v1.5)")
+    if "v1.5 · People-first corporate guidance" not in idx_text:
+        errors.append("Homepage hero badge must read v1.5")
+
+    # v1.5 rules: no parentheticals in roles, no Role timeline / per-metric cards on profiles
+    for pg in [REPO_ROOT / "index.html", REPO_ROOT / "forecasters.html", *sorted((REPO_ROOT / "people").glob("*.html"))]:
+        txt = pg.read_text(encoding="utf-8")
+        for bad in ("(through Q3 FY27 guidance)", "(until April 2024)", "Role timeline", "met or beat</p>", "Definition and reporting-scope notices"):
+            if bad in txt:
+                errors.append(f"v1.5 rule violated in {pg.relative_to(REPO_ROOT)}: {bad}")
 
     # Person pages: Formspree + UTM + person_id
     for p in people:

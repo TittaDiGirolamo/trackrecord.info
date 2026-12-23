@@ -120,6 +120,15 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 - **Minimal filter bar:** only the `Metric` pill row shows by default, plus quiet gray `+ More filters` (expanding Company, Outcome, Year, People, Role, Quarter; auto-opens whenever a secondary filter or card person pill is active). No statement-count helper line; `Show all X matches` uses the same quiet gray link style.
 - **Uniform pills, soft CTA ring, uniform footer:** every pill site-wide uses `inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0`. CTA cards use `ring-1 ring-slate-300`. All footer text and links share `text-xs font-normal text-slate-500`.
 
+
+## v1.5 — Consolidated profile scorecard (Dec 2026)
+
+- One grey profile card (bg-slate-100 rounded-3xl): avatar + name, company pill + clean role, headline "X/Y met or beat guidance" + stacked bar, 2×2 white count boxes, divider (border-t border-slate-200/80 pt-4 mt-5), then the filters.
+- Profile filter pills: unselected bg-white text-slate-700, selected bg-slate-900 text-white with ×; rows wrap so every metric is visible. Drawer (+/− More filters) holds Outcome, Year, Quarter, People.
+- Removed from profiles: per-metric summary cards, the disclaimer line, the Role timeline and the standalone definition/reporting-scope section.
+- Roles never carry parentheticals ("Founder & CEO", not "Founder & CEO (through …)"). Dates stay in the data.
+- Definition changes are shown as a yellow notice inside the statement card (bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs), below Guidance/Result and above "Inspect statement →".
+
 ---
 
 ## 5. Page layouts

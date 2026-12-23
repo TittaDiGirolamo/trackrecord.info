@@ -343,7 +343,7 @@
           : '';
         var flags = (it.version === 'last' ? '<span class="' + STATIC + 'bg-white text-slate-600">Revised (last)</span>' : '') +
           '';
-        var defbox = it.defnote ? '<div class="bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed"><span class="font-medium">Definition change</span> · ' + esc(it.defnote) + '</div>' : '';
+        var defbox = it.defnote ? '<details class="group bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2 text-xs leading-relaxed"><summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-2 font-medium select-none"><span>Note: Definition change</span><svg class="w-3.5 h-3.5 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg></summary><div class="pt-2 font-normal">' + esc(it.defnote) + '</div></details>' : '';
         return '<article class="stmt-card p-6 rounded-3xl ' + TINT[it.outcome] + ' flex flex-col justify-between gap-4">' +
           '<div class="space-y-4"><div>' +
           '<a href="' + href + '" class="block text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">' + esc(it.mtitle) + '</a>' +

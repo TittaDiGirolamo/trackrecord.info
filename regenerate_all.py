@@ -792,6 +792,7 @@ def render_latest_section(records: list[dict]) -> str:
     cards = "\n".join(render_statement_card(items[i], HOME_CARD_DIMS) for i in defaults)
     return f"""      <div class="mb-6">
         <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">Forecasts</h2>
+        <p class="mt-2 text-sm font-normal text-slate-500">Official GAAP revenue and margin guidance, compared against reported outcomes.</p>
       </div>
       <div id="stmt-filter" class="space-y-2 mb-3">
         {"".join(primary_rows)}

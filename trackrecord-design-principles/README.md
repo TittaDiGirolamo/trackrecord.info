@@ -1,6 +1,6 @@
 # Trackrecord Design Principles
 
-**Version**: 2.3  
+**Version**: 2.4  
 **Last Updated**: 23 December 2026
 
 This folder contains the official design principles that guide the development of Trackrecord.info.

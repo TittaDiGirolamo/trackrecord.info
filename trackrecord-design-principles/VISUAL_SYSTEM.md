@@ -113,13 +113,20 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 - **Person-only inner pills:** statement scorecards carry only clickable person pills (`bg-white text-slate-700`); company, role, metric, quarter and year live only in the filter bar above the list.
 - **Homepage default feed:** with no filter active, Latest statements shows the 3 most recent resolved GAAP `Revenue / Sales` statements (one per company first, then the next most recent), helper line `Showing 3 recent Revenue / Sales statements — tap any filter above to explore more`. `Gross margin` stays one tap away in the Metric filter.
 
+**v1.4 — Forecasters & Forecasts, clean 1-line boxes, uniform pills (locked):**
+- **Terminology & navigation:** site uses `Forecasters` and `Forecasts` (replacing `People`/`Tracked executives` and `Latest statements`/`Recently scored guidance`). Dedicated `/forecasters.html` lists all forecasters with search + company filter (`← Home`); homepage shows top 3 + right-aligned `All forecasters →`. Back links on profiles, statements and methodology read `← All forecasters` (`/forecasters.html`). Hero search placeholder is `Search a forecaster...` with no helper line underneath, and no explanatory paragraph below the homepage forecaster cards.
+- **Inverted statement scorecard header:** top secondary line `<Company> · <Year> · <Quarter>` (`NVIDIA · FY27 · Q3`, `ASML · 2026 · Q3`, `ASML · FY2026`) in `text-sm font-normal text-slate-500`; metric title underneath in `text-xl font-medium text-slate-900 leading-snug` (exact match to forecaster names).
+- **Clean 1-line Guidance / Result boxes:** Guidance shows only the clean low–high range (`51%–52%`, `73.5%–74.5%`, `$105.8B–$110.2B`, `€8.4B–€9.0B`); Result shows only the clean reported number (`54%`, `74.8%`, `$115.844B`, `Pending`) — no `bps` or parenthetical math on cards (full deviations stay on `/statements/*.html`).
+- **Minimal filter bar:** only the `Metric` pill row shows by default, plus quiet gray `+ More filters` (expanding Company, Outcome, Year, People, Role, Quarter; auto-opens whenever a secondary filter or card person pill is active). No statement-count helper line; `Show all X matches` uses the same quiet gray link style.
+- **Uniform pills, soft CTA ring, uniform footer:** every pill site-wide uses `inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0`. CTA cards use `ring-1 ring-slate-300`. All footer text and links share `text-xs font-normal text-slate-500`.
+
 ---
 
 ## 5. Page layouts
 
 ### Homepage (top → bottom)
 1. Sticky 3-column nav, `max-w-7xl`: `T` logo (`w-7 h-7 bg-slate-900 rounded-lg`) + wordmark · links · `Follow` (`bg-slate-500 rounded-2xl`); mobile menu. No bottom border.
-2. Full-bleed `bg-slate-100` hero: white version badge with pulsing green dot (`v1.3 · People-first corporate guidance`), title, search box + help line. **No loose record-count sentence** (removed in v1.2). **No `Read methodology →` link in the hero** — Methodology lives in the nav and footer only.
+2. Full-bleed `bg-slate-100` hero: white version badge with pulsing green dot (`v1.4 · People-first corporate guidance`), title, search box + help line. **No loose record-count sentence** (removed in v1.2). **No `Read methodology →` link in the hero** — Methodology lives in the nav and footer only.
 3. People grid: **max 3 cards visible** + `Show all N executives` / `Show top 3` (hidden while searching/filtering).
 4. `Latest statements`: **3 varied default cards** from scored **GAAP** statements only (`non_gaap_gross_margin` excluded from the homepage feed to avoid back-to-back NVIDIA gross margin duplicates; kept intact on `/people/` and `/statements/`), with range bars + dimension-grouped topic pills.
 5. `Earnings alerts`: distinct `bg-white ring-1 ring-slate-900 rounded-3xl` CTA card with one `bg-slate-100` email field + button, Formspree `xjgznjrr`, `source=homepage` + UTM. Always **below** the data, never a pop-up, never above the fold.

@@ -726,11 +726,12 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
               f'<span class="font-medium">Definition change</span> · {esc(it["defnote"])}</div>') if it.get("defnote") else ""
     return (
         f'        <article class="stmt-card p-6 rounded-3xl {STMT_TINT[it["outcome"]]} flex flex-col justify-between gap-4">'
-        f'<div class="space-y-4"><div><div class="flex items-center justify-between gap-2">'
+        f'<div class="space-y-4"><div>'
+        f'<a href="{href}" class="block text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">{esc(it["mtitle"])}</a>'
+        f'<div class="flex items-center justify-between gap-2 mt-1.5">'
         f'<div class="flex items-center gap-2 min-w-0"><span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(it["company"])}</span>'
         f'<span class="text-sm font-normal text-slate-500 whitespace-nowrap">{esc(it["period"])}</span></div>'
-        f'<span class="{STATIC_PILL} {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span></div>'
-        f'<a href="{href}" class="block mt-1 text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">{esc(it["mtitle"])}</a></div>'
+        f'<span class="{STATIC_PILL} {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span></div></div>'
         + (f'<div class="flex flex-wrap gap-1.5">{"".join(pills)}</div>' if pills else "") + f'{bar}'
         f'<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>'
         f'<p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">{esc(it["guidance"])}</p></div>'
@@ -891,11 +892,12 @@ STMT_JS = r"""  <script>
           '';
         var defbox = it.defnote ? '<div class="bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed"><span class="font-medium">Definition change</span> · ' + esc(it.defnote) + '</div>' : '';
         return '<article class="stmt-card p-6 rounded-3xl ' + TINT[it.outcome] + ' flex flex-col justify-between gap-4">' +
-          '<div class="space-y-4"><div><div class="flex items-center justify-between gap-2">' +
+          '<div class="space-y-4"><div>' +
+          '<a href="' + href + '" class="block text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">' + esc(it.mtitle) + '</a>' +
+          '<div class="flex items-center justify-between gap-2 mt-1.5">' +
           '<div class="flex items-center gap-2 min-w-0"><span class="' + STATIC + 'bg-emerald-50 text-emerald-700">' + esc(it.company) + '</span>' +
           '<span class="text-sm font-normal text-slate-500 whitespace-nowrap">' + esc(it.period) + '</span></div>' +
-          '<span class="' + STATIC + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span></div>' +
-          '<a href="' + href + '" class="block mt-1 text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">' + esc(it.mtitle) + '</a></div>' +
+          '<span class="' + STATIC + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span></div></div>' +
           (pills.length ? '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' : '') + bar +
           '<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>' +
           '<p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">' + esc(it.guidance) + '</p></div>' +
@@ -1844,14 +1846,14 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
       </nav>
 
       <article class="{tint} rounded-2xl p-5 sm:p-6">
-        <div class="flex items-center justify-between gap-2">
+        <h1 class="text-xl font-medium text-slate-900 leading-snug">{esc(it["mtitle"])}</h1>
+        <div class="flex items-center justify-between gap-2 mt-1.5">
           <div class="flex items-center gap-2 min-w-0">
             <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(company)}</span>
             <span class="text-sm font-normal text-slate-500 whitespace-nowrap">{esc(period)}</span>
           </div>
           <span class="{STATIC_PILL} {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span>
         </div>
-        <h1 class="mt-1.5 text-xl font-medium text-slate-900 leading-snug">{esc(it["mtitle"])}</h1>
         <div class="mt-3 flex flex-wrap gap-2">{person_pills}</div>
         {bar}
         <div class="mt-4 grid grid-cols-2 gap-2.5">

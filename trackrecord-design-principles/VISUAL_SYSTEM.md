@@ -26,9 +26,9 @@ Where an older section (v1.0–v1.5 notes) contradicts this list, this list wins
 **Company pills (site-wide)**
 - The company always appears as the uniform 24px pill (`px-3 py-1 rounded-full text-xs font-medium leading-4`, `bg-emerald-50 text-emerald-700`) on Forecaster cards, Forecast cards (homepage + profiles) and `/statements/` pages. No plain-text `NVIDIA · …` headers. One pill colour for all companies (no colour per company).
 
-**Forecast card & statement header (2 rows)**
-- Row 1 (`flex items-center justify-between gap-2`): `[Company pill]` + period (`FY2027 · Q3`, `FY2024`; `text-sm font-normal text-slate-500`) left, outcome pill right.
-- Row 2 (full width, `mt-1` / `mt-1.5`): metric title `text-xl font-medium text-slate-900` on one line wherever possible at 390px.
+**Forecast card & statement header (2 rows, same hierarchy as Forecaster cards: name first, then [company pill] + detail)**
+- Row 1 (full width): metric title `text-xl font-medium text-slate-900` (`Revenue`, `Total net sales`, `GAAP gross margin`), one line wherever possible at 390px.
+- Row 2 (`flex items-center justify-between gap-2 mt-1.5`): `[Company pill]` + period (`FY2027 · Q3`, `FY2024`; `text-sm font-normal text-slate-500`) left, outcome pill right.
 - Then person pills, range bar, white Guidance / Result boxes, yellow `Definition change` notice when applicable (`bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs`), `Inspect statement →`.
 
 **Range bars: fixed centred scale (Option A)**

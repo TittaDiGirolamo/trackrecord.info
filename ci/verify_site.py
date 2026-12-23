@@ -175,8 +175,8 @@ def main() -> int:
     for pg in sorted((REPO_ROOT / "statements").glob("*.html")):
         txt = pg.read_text(encoding="utf-8")
         rel = pg.relative_to(REPO_ROOT)
-        pending = ">Pending</span>" in txt.split("</h1>", 1)[0]
-        qual = "Unscored (qualitative)" in txt.split("</h1>", 1)[0]
+        pending = ">Pending</span>" in txt.split("<article", 1)[1].split("mt-3 flex flex-wrap gap-2", 1)[0]
+        qual = "Unscored (qualitative)" in txt.split("<article", 1)[1].split("mt-3 flex flex-wrap gap-2", 1)[0]
         has_form = "Get notified when this resolves" in txt
         if pending != has_form:
             errors.append(f"v1.6: notify form {'missing' if pending else 'unexpected'} on {rel}")
@@ -190,6 +190,17 @@ def main() -> int:
             errors.append(f"v1.6: plain-text company header on Forecast card in {pg.relative_to(REPO_ROOT)}")
         if 'bg-emerald-50 text-emerald-700">\' + esc(it.company)' not in txt and "esc(it.company)" not in txt:
             errors.append(f"v1.6: company pill missing in card template of {pg.relative_to(REPO_ROOT)}")
+
+    # Header order: metric title before the company/outcome row (cards + statements)
+    for pg in sorted((REPO_ROOT / "statements").glob("*.html")):
+        txt = pg.read_text(encoding="utf-8")
+        art = txt.split("<article", 1)[1]
+        if art.find("<h1") > art.find("bg-emerald-50 text-emerald-700"):
+            errors.append(f"header order: metric title must come before company pill in {pg.relative_to(REPO_ROOT)}")
+    for pg in [REPO_ROOT / "index.html", *sorted((REPO_ROOT / "people").glob("*.html"))]:
+        txt = pg.read_text(encoding="utf-8")
+        if "'<div class=\"space-y-4\"><div>' +" not in txt:
+            errors.append(f"header order: card template not metric-first in {pg.relative_to(REPO_ROOT)}")
 
     # Person pages: Formspree + UTM + person_id
     for p in people:

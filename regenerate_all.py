@@ -617,6 +617,12 @@ def short_metric_label(label: str) -> str:
     return re.sub(r"\s*\([^)]*\)", "", label).strip()
 
 
+def result_html(value: str) -> str:
+    """Keep a trailing deviation like '(+80 bps)' on one line so it wraps as a unit."""
+    main, sep, rest = str(value).partition(" (")
+    return f'{esc(main)} <span class="whitespace-nowrap">({esc(rest)}</span>' if sep else esc(value)
+
+
 def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = False) -> str:
     pills = []
     for d in card_dims:
@@ -645,7 +651,7 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
         f'<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>'
         f'<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">{esc(it["guidance"])}</p></div>'
         f'<div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p>'
-        f'<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">{esc(it["result"])}</p></div></div></div>'
+        f'<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">{result_html(it["result"])}</p></div></div></div>'
         f'<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">{flags}</div>'
         f'<a href="{href}" class="text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>'
     )
@@ -772,6 +778,10 @@ STMT_JS = r"""  <script>
         }
         return '<div class="' + h + ' rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true">' + segs + '</div>';
       }
+      function resultHtml(v) {
+        var s = String(v), i = s.indexOf(' (');
+        return i === -1 ? esc(s) : esc(s.slice(0, i)) + ' <span class="whitespace-nowrap">' + esc(s.slice(i + 1)) + '</span>';
+      }
       function card(it) {
         var n = 'bg-white hover:bg-slate-200 text-slate-600', pills = [];
         CARD_DIMS.forEach(function (d) {
@@ -798,7 +808,7 @@ STMT_JS = r"""  <script>
           '<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>' +
           '<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">' + esc(it.guidance) + '</p></div>' +
           '<div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p>' +
-          '<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">' + esc(it.result) + '</p></div></div></div>' +
+          '<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">' + resultHtml(it.result) + '</p></div></div></div>' +
           '<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">' + flags + '</div>' +
           '<a href="' + href + '" class="text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>';
       }
@@ -837,24 +847,6 @@ STMT_JS = r"""  <script>
         tr.innerHTML = '<p class="mb-2 text-xs font-normal text-slate-500">' + esc('Filtered track record · ' + labels.join(' · ')) + '</p>' +
           head + '<div class="mt-3">' + stacked(w, a, b, 'h-2') + '</div>' +
           '<div class="mt-4 grid grid-cols-2 gap-2.5">' + boxes + '</div>';
-        if (!units.length) {
-          medHtml = '<p class="mt-4 text-sm font-normal text-slate-600">No resolved ranged first guidance in this selection</p>';
-        } else if (units.length === 1) {
-          medHtml = '<div class="mt-4 grid grid-cols-1 max-w-[12rem] gap-3">' + cell('Median deviation', fmt(median(byUnit[units[0]].vals), units[0])) + '</div>';
-        } else {
-          medHtml = '<div class="mt-4 grid grid-cols-2 gap-3">' + units.map(function (u) { return cell(byUnit[u].groups.join(' / ') + ' median', fmt(median(byUnit[u].vals), u)); }).join('') + '</div>';
-        }
-        var labels = [];
-        DIMS.forEach(function (d) { active[d].forEach(function (v) { labels.push(v); }); });
-        var parts = [a + ' above', b + ' below'];
-        if (pend) parts.push(pend + ' pending');
-        if (uns) parts.push(uns + ' unscored');
-        tr.innerHTML = '<p class="text-xs font-normal text-slate-500">' + esc('Filtered track record · ' + labels.join(' · ')) + '</p>' +
-          '<div class="mt-2 flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">' + w + '/' + (w + a + b) + '</span>' +
-          '<span class="text-sm font-normal text-slate-600 whitespace-nowrap">forecasts within range</span></div>' +
-          '<div class="mt-3">' + stacked(w, a, b, 'h-3') + '</div>' +
-          '<p class="mt-3 text-sm font-normal text-slate-600 tabular-nums">' + parts.join(' · ') + '</p>' +
-          medHtml;
       }
       function setExtra(open) {
         if (!extraRow || !extraBtn) return;

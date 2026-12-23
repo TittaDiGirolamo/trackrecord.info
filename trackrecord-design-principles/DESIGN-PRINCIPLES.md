@@ -1,7 +1,7 @@
 # Trackrecord Design Principles
 
 **Last Updated**: 23 December 2026  
-**Version**: 2.4  
+**Version**: 2.5  
 **Status**: Active
 
 ## Overall Philosophy

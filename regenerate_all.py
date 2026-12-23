@@ -460,8 +460,8 @@ STMT_TINT = {"Above range": "bg-emerald-50/70", "Within range": "bg-slate-50", "
 OUTCOME_DOT = {"Within range": "bg-slate-900", "Above range": "bg-emerald-600", "Below range": "bg-rose-600"}
 STMT_PILL_BASE = "topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors"
 STATIC_PILL = "inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal"
-HOME_CARD_DIMS = ["company", "people", "roles", "metric", "quarter", "year"]
-PROFILE_CARD_DIMS = ["metric", "quarter", "year"]
+HOME_CARD_DIMS = ["people"]
+PROFILE_CARD_DIMS = ["people"]
 AVATAR_BY_NAME: dict = {}
 
 
@@ -531,6 +531,7 @@ def statement_item(r: dict) -> dict:
     return {
         "id": r["record_id"],
         "title": f"{r['company']} · {period}",
+        "mtitle": re.sub(r"\s*\([^)]*\)", "", r["metric_label"]).strip(),
         "company": r["company"],
         "people": [ex["name"] for ex in r["executives_at_issue"]],
         "roles": roles,
@@ -560,6 +561,21 @@ def build_statement_items(records: list[dict]) -> list[dict]:
     pool.sort(key=lambda r: r["record_id"])
     pool.sort(key=lambda r: r["actual_date"], reverse=True)
     return [statement_item(r) for r in pool]
+
+
+def select_revenue_defaults(items: list[dict], n: int = 3) -> list[int]:
+    """Homepage default: the most recent resolved Revenue / Sales statements, one per company first, then the next most recent."""
+    rev = [i for i, x in enumerate(items) if x["metric"] == "Revenue / Sales"]
+    picked, seen = [], set()
+    for i in rev:
+        if items[i]["company"] not in seen:
+            seen.add(items[i]["company"]); picked.append(i)
+    for i in rev:
+        if len(picked) >= n:
+            break
+        if i not in picked:
+            picked.append(i)
+    return sorted(picked[:n]) or list(range(min(n, len(items))))
 
 
 def select_varied_defaults(items: list[dict], n: int = 3) -> list[int]:
@@ -636,14 +652,14 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
         v = it[d]
         for x in (v if isinstance(v, list) else [v]):
             lbl = it["metric_label"] if (d == "metric" and show_attr and it["metric_label"].startswith(("GAAP ", "Non-GAAP "))) else x
-            pills.append(f'<button type="button" data-dim="{d}" data-val="{esc(x)}" class="{STMT_PILL_BASE} bg-white hover:bg-slate-200 text-slate-600">{esc(lbl)}</button>')
+            pills.append(f'<button type="button" data-dim="{d}" data-val="{esc(x)}" class="{STMT_PILL_BASE} bg-white hover:bg-slate-200 text-slate-700">{esc(lbl)}</button>')
     href = f'/statements/{esc(it["id"])}.html'
     bar = ""
     if it["ranged"]:
         bar = (f'<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">'
                f'<div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: {it["bl"]}%; width: {it["bw"]}%;"></div></div>'
                f'<div class="w-3.5 h-3.5 rounded-full {OUTCOME_DOT[it["outcome"]]} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {it["dl"]}%;"></div></div>')
-    attr = f'<div class="mt-1 text-xs font-normal text-slate-500">{esc(it["attr"])}</div>' if show_attr else ""
+    attr = f' · {esc(it["attr"])}' if show_attr else ""
     flags = ""
     if it["version"] == "last":
         flags += f'<span class="{STATIC_PILL} bg-white text-slate-600">Revised (last)</span>'
@@ -651,10 +667,11 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
         flags += f'<span class="{STATIC_PILL} bg-amber-500 text-white">Definition change</span>'
     return (
         f'        <article class="stmt-card p-6 rounded-3xl {STMT_TINT[it["outcome"]]} flex flex-col justify-between gap-4">'
-        f'<div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0">'
-        f'<a href="{href}" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">{esc(it["title"])}</a>{attr}</div>'
-        f'<span class="{STATIC_PILL} {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span></div>'
-        f'<div class="flex flex-wrap gap-1.5">{"".join(pills)}</div>{bar}'
+        f'<div class="space-y-4"><div class="flex items-start justify-between gap-2"><div class="min-w-0">'
+        f'<a href="{href}" class="text-base font-medium text-slate-900 hover:text-emerald-700 transition-colors">{esc(it["mtitle"])}</a>'
+        f'<p class="mt-0.5 text-sm font-normal text-slate-500">{esc(it["title"])}{attr}</p></div>'
+        f'<span class="{STATIC_PILL} shrink-0 {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span></div>'
+        + (f'<div class="flex flex-wrap gap-1.5">{"".join(pills)}</div>' if pills else "") + f'{bar}'
         f'<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>'
         f'<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">{result_html(it["guidance"])}</p></div>'
         f'<div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p>'
@@ -687,7 +704,7 @@ def data_script(payload: dict) -> str:
 def render_latest_section(records: list[dict]) -> str:
     gaap_records = [r for r in records if r.get("metric") != "non_gaap_gross_margin"]
     items = build_statement_items(gaap_records)
-    defaults = select_varied_defaults(items)
+    defaults = select_revenue_defaults(items)
     years = sorted({x["year"] for x in items}, reverse=True)
     primary_rows = [
         filter_dim_row("Company", [filter_bar_pill("company", "NVIDIA"), filter_bar_pill("company", "ASML")]),
@@ -721,7 +738,7 @@ def render_latest_section(records: list[dict]) -> str:
         <button type="button" id="stmt-extra-toggle" data-label="People, roles &amp; quarters" class="inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-emerald-700 hover:text-emerald-800 transition-colors" aria-expanded="false">+ People, roles &amp; quarters</button>
         <button type="button" id="stmt-clear" class="hidden inline-flex items-center whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal text-slate-600 hover:text-slate-900 transition-colors">Clear filters</button>
       </div>
-      <p id="stmt-note" class="mb-6 text-xs text-slate-400">Showing 3 varied highlights of {len(items)} scored GAAP statements — tap any topic pill to filter</p>
+      <p id="stmt-note" class="mb-6 text-xs text-slate-400">Showing 3 recent Revenue / Sales statements — tap any filter above to explore more</p>
       <div id="stmt-grid" class="grid md:grid-cols-3 gap-6">
 {cards}
       </div>
@@ -792,7 +809,7 @@ STMT_JS = r"""  <script>
         return i === -1 ? esc(s) : esc(s.slice(0, i)) + ' <span class="whitespace-nowrap">' + esc(s.slice(i + 1)) + '</span>';
       }
       function card(it) {
-        var n = 'bg-white hover:bg-slate-200 text-slate-600', pills = [];
+        var n = 'bg-white hover:bg-slate-200 text-slate-700', pills = [];
         CARD_DIMS.forEach(function (d) {
           var v = it[d];
           (Array.isArray(v) ? v : [v]).forEach(function (x) {
@@ -806,14 +823,15 @@ STMT_JS = r"""  <script>
             '<div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
             '<div class="w-3.5 h-3.5 rounded-full ' + DOT[it.outcome] + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div></div>'
           : '';
-        var attr = CFG.show_attr ? '<div class="mt-1 text-xs font-normal text-slate-500">' + esc(it.attr) + '</div>' : '';
+        var attr = CFG.show_attr ? ' · ' + esc(it.attr) : '';
         var flags = (it.version === 'last' ? '<span class="' + STATIC + 'bg-white text-slate-600">Revised (last)</span>' : '') +
           (it.defchange ? '<span class="' + STATIC + 'bg-amber-500 text-white">Definition change</span>' : '');
         return '<article class="stmt-card p-6 rounded-3xl ' + TINT[it.outcome] + ' flex flex-col justify-between gap-4">' +
-          '<div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0">' +
-          '<a href="' + href + '" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">' + esc(it.title) + '</a>' + attr + '</div>' +
-          '<span class="' + STATIC + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span></div>' +
-          '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' + bar +
+          '<div class="space-y-4"><div class="flex items-start justify-between gap-2"><div class="min-w-0">' +
+          '<a href="' + href + '" class="text-base font-medium text-slate-900 hover:text-emerald-700 transition-colors">' + esc(it.mtitle) + '</a>' +
+          '<p class="mt-0.5 text-sm font-normal text-slate-500">' + esc(it.title) + attr + '</p></div>' +
+          '<span class="' + STATIC + 'shrink-0 ' + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span></div>' +
+          (pills.length ? '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' : '') + bar +
           '<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>' +
           '<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">' + resultHtml(it.guidance) + '</p></div>' +
           '<div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p>' +
@@ -872,7 +890,7 @@ STMT_JS = r"""  <script>
           if (CFG.home) {
             note.textContent = n
               ? list.length + ' matching statement' + (list.length === 1 ? '' : 's') + ' of ' + ITEMS.length + ' scored GAAP statements'
-              : 'Showing 3 varied highlights of ' + ITEMS.length + ' scored GAAP statements — tap any topic pill to filter';
+              : 'Showing 3 recent Revenue / Sales statements — tap any filter above to explore more';
           } else {
             note.textContent = n
               ? list.length + ' matching statement' + (list.length === 1 ? '' : 's') + ' of ' + ITEMS.length + ' statements'

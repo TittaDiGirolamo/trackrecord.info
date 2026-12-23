@@ -1,7 +1,7 @@
 # Contributing to Trackrecord Design Principles
 
 Thank you for your interest in improving these principles.  
-All changes should align with Trackrecord’s core values of **transparency**, **evidence**, and **respect for the user**.
+All changes should align with Trackrecord’s core values of **simplicity** (every element must earn its place or be deleted), **transparency**, **evidence**, and **respect for the user**.
 
 ## How to Propose Changes
 

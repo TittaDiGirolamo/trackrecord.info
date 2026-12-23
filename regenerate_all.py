@@ -203,6 +203,11 @@ def format_median(values: list[float], unit: str | None) -> str:
     return f"{sign}{med:.2f}"
 
 
+def headline_records(person_records: list[dict]) -> list[dict]:
+    """Headline scoring is GAAP-only: Non-GAAP gross margin stays as profile context, never double-weights gross margin."""
+    return [r for r in person_records if r.get("metric") != "non_gaap_gross_margin"]
+
+
 def compute_person_stats(person_records: list[dict]) -> dict:
     """Headline counts + median deviations from first-guidance ranged resolved records only."""
     first_records = [r for r in person_records if r["guidance_version"] == "first"]
@@ -522,7 +527,8 @@ def statement_item(r: dict) -> dict:
         "company": r["company"],
         "people": [ex["name"] for ex in r["executives_at_issue"]],
         "roles": roles,
-        "metric": metric_group(r["metric_label"]),
+        "metric": "Non-GAAP gross margin" if r.get("metric") == "non_gaap_gross_margin" else metric_group(r["metric_label"]),
+        "ng": r.get("metric") == "non_gaap_gross_margin",
         "metric_label": r["metric_label"],
         "quarter": quarter,
         "year": r["period_end_date"][:4],
@@ -576,7 +582,7 @@ def track_summary_html(label: str, w: int, a: int, b: int, pend: int, uns: int, 
     if uns:
         parts.append(f"{uns} unscored")
     return f"""<p class="text-xs font-normal text-slate-500">{esc(label)}</p>
-          <div class="mt-2 flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">{w}/{w + a + b}</span><span class="text-sm font-normal text-slate-600">within range</span></div>
+          <div class="mt-2 flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">{w}/{w + a + b}</span><span class="text-sm font-normal text-slate-600 whitespace-nowrap">forecasts within range</span></div>
           <div class="mt-3">{stacked_bar(w, a, b, "h-3")}</div>
           <p class="mt-3 text-sm font-normal text-slate-600 tabular-nums">{" · ".join(parts)}</p>
           {medians_html}"""
@@ -798,7 +804,8 @@ STMT_JS = r"""  <script>
       function updateTrack(list) {
         if (!tr) return;
         if (!list) { tr.innerHTML = trDefault; return; }
-        var first = list.filter(function (it) { return it.version === 'first'; });
+        var ngPicked = active.metric.indexOf('Non-GAAP gross margin') !== -1;
+        var first = list.filter(function (it) { return it.version === 'first' && (!it.ng || ngPicked); });
         var ranged = first.filter(function (it) { return it.ranged; });
         var cnt = function (arr, o) { return arr.filter(function (it) { return it.outcome === o; }).length; };
         var w = cnt(ranged, 'Within range'), a = cnt(ranged, 'Above range'), b = cnt(ranged, 'Below range');
@@ -830,7 +837,7 @@ STMT_JS = r"""  <script>
         if (uns) parts.push(uns + ' unscored');
         tr.innerHTML = '<p class="text-xs font-normal text-slate-500">' + esc('Filtered track record · ' + labels.join(' · ')) + '</p>' +
           '<div class="mt-2 flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">' + w + '/' + (w + a + b) + '</span>' +
-          '<span class="text-sm font-normal text-slate-600">within range</span></div>' +
+          '<span class="text-sm font-normal text-slate-600 whitespace-nowrap">forecasts within range</span></div>' +
           '<div class="mt-3">' + stacked(w, a, b, 'h-3') + '</div>' +
           '<p class="mt-3 text-sm font-normal text-slate-600 tabular-nums">' + parts.join(' · ') + '</p>' +
           medHtml;
@@ -928,7 +935,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
     for p in people:
         pid = p["person_id"]
         p_recs = [r for r in records if pid in r["person_ids"]]
-        stats = compute_person_stats(p_recs)
+        stats = compute_person_stats(headline_records(p_recs))
         c = stats["counts"]
         company_slugs = sorted({r["company_slug"] for r in p_recs} | {p["current_company_slug"]})
         initials, avatar_bg = initials_and_color(p["name"])
@@ -937,7 +944,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
             headline_html = (
                 f'<div class="flex items-baseline gap-x-2">'
                 f'<span class="text-4xl font-medium tracking-tight text-slate-900">{c["Within range"]}/{c["Total ranged"]}</span>'
-                f'<span class="text-sm font-normal text-slate-600">within range</span>'
+                f'<span class="text-sm font-normal text-slate-600 whitespace-nowrap">forecasts within range</span>'
                 f'</div>'
             )
             breakdown_parts = [f'{c["Above range"]} above', f'{c["Below range"]} below']
@@ -959,18 +966,10 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
                 else ""
             )
 
-        metric_lines = []
-        for m in stats["metrics"]:
-            metric_lines.append(
-                f'<div class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 items-baseline text-sm">'
-                f'<span class="text-slate-600">{esc(m["metric_label"])}</span>'
-                f'<span class="whitespace-nowrap text-right tabular-nums text-slate-800">{m["within"]}/{m["total"]} · med {esc(m["median"])}</span>'
-                f'</div>'
-            )
-        if not metric_lines:
-            metric_lines.append(
-                '<p class="text-sm font-normal text-slate-500">Qualitative and revision records listed on profile.</p>'
-            )
+        metric_boxes = median_readout_html(
+            [(f'{short_metric_label(m["metric_label"])} median', m["median"]) for m in stats["metrics"]],
+            empty="Qualitative and revision records listed on profile.",
+        ).replace('class="mt-4 grid', 'class="grid', 1)
 
         search_blob = " ".join([p["name"], p["current_role"], p["current_company"], " ".join(company_slugs)] + [m["metric_label"] for m in stats["metrics"]] + [r["company"] for r in p_recs[:1]]).lower()
         cards_html.append(f"""        <a href="/people/{esc(pid)}.html" data-companies="{esc(','.join(company_slugs))}" data-search="{esc(search_blob)}" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
@@ -987,15 +986,12 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
             </div>
 
             <div>
-              <div class="text-xs font-normal text-slate-500 mb-1">First-guidance ranged outcomes</div>
               {headline_html}
               <div class="mt-3">{stacked_bar(c["Within range"], c["Above range"], c["Below range"], "h-2")}</div>
               {breakdown_html}
             </div>
 
-            <div class="space-y-1.5">
-              {"".join(metric_lines)}
-            </div>
+            {metric_boxes}
           </div>
 
           <div class="text-xs tabular-nums text-slate-400">
@@ -1019,7 +1015,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         <div class="max-w-3xl">
           <div class="inline-flex items-center gap-x-2 whitespace-nowrap px-3 py-1 bg-white rounded-full text-xs font-normal text-slate-600 mb-6">
             <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-            <span>v1.0 · People-first corporate guidance</span>
+            <span>v1.1 · People-first corporate guidance</span>
           </div>
           <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight mb-6 text-slate-900">
             Verify executive guidance against reported results
@@ -1034,7 +1030,6 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
           </div>
           <p id="hero-search-help" class="mb-8 text-sm font-normal text-slate-500">Type a name, company, role or metric to filter the tracked executives below.</p>
           <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <a href="/methodology.html" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors">Read methodology →</a>
             <span id="site-totals" class="text-sm tabular-nums text-slate-500">
               {len(people)} executives · {tot["total"]} unique records ({tot["resolved"]} resolved, {tot["pending"]} pending)
             </span>
@@ -1048,7 +1043,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         <div>
           <div class="text-sm font-normal text-emerald-600 mb-2">Tracked executives</div>
           <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">People</h2>
-          <p class="mt-2 text-slate-600 font-normal">Headline counts show first-guidance ranged outcomes only. Select an executive to inspect every filing and revision.</p>
+          <p class="mt-2 text-slate-600 font-normal">Headline counts reflect first-guidance GAAP ranged outcomes; Non-GAAP and revised guidance are shown on each profile.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by company">
           {"".join(filter_buttons)}
@@ -1302,7 +1297,8 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         key=lambda r: (r["guidance_date"], r["record_id"]),
         reverse=True,
     )
-    stats = compute_person_stats(p_recs)
+    stats = compute_person_stats(headline_records(p_recs))
+    full_stats = compute_person_stats(p_recs)
     c = stats["counts"]
     initials, avatar_bg = initials_and_color(person["name"])
 
@@ -1358,16 +1354,17 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
     )
 
     metric_cards = []
-    for m in stats["metrics"]:
+    for m in full_stats["metrics"]:
+        ctx = " · context, not in headline score" if "non-gaap" in m["metric_label"].lower() else ""
         metric_cards.append(f"""        <div class="p-6 rounded-2xl bg-slate-100 space-y-3">
-          <p class="text-sm font-normal text-slate-600">{esc(m["metric_label"])}</p>
+          <p class="text-sm font-normal text-slate-600">{esc(m["metric_label"] + ctx)}</p>
           <p class="text-2xl font-medium tracking-tight text-slate-900 tabular-nums">{m["within"]}/{m["total"]} within range</p>
           {stacked_bar(m["within"], m["above"], m["below"], "h-2")}
           <p class="text-sm font-normal text-slate-500 tabular-nums">Above: {m["above"]} · Below: {m["below"]} · Median: {esc(m["median"])}</p>
         </div>""")
 
     outs = [o for o in ("Within range", "Above range", "Below range", "Pending", "Unscored") if any(it["outcome"] == o for it in items)]
-    metrics = [g for g in ("Revenue / Sales", "Gross margin") if any(it["metric"] == g for it in items)]
+    metrics = [g for g in ("Revenue / Sales", "Gross margin", "Non-GAAP gross margin") if any(it["metric"] == g for it in items)]
     years = sorted({it["year"] for it in items}, reverse=True)
     quarters = [q for q in ("Q1", "Q2", "Q3", "Q4", "FY") if any(it["quarter"] == q for it in items)]
     primary_rows = [

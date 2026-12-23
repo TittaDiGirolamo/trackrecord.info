@@ -163,6 +163,26 @@ def main() -> int:
         if "text-emerald-700 hover:text-emerald-800" in txt:
             errors.append(f"v1.6 statement layout: loud emerald link in {rel}")
 
+    # v1.6: FY normalisation, pending notify form, deviation applicability
+    _fy_bad = re.compile(r"\bFY\d\d\b|\bFY 20\d\d\b")
+    for pg in [REPO_ROOT / "index.html", REPO_ROOT / "forecasters.html", *sorted((REPO_ROOT / "people").glob("*.html")), *sorted((REPO_ROOT / "statements").glob("*.html"))]:
+        txt = pg.read_text(encoding="utf-8")
+        for q in re.findall(r"“[^”]*”", txt):
+            txt = txt.replace(q, "")
+        m = _fy_bad.search(re.sub(r'"guidance_quote":"[^"]*"', "", txt))
+        if m:
+            errors.append(f"v1.6: non-normalised fiscal year {m.group(0)!r} in {pg.relative_to(REPO_ROOT)}")
+    for pg in sorted((REPO_ROOT / "statements").glob("*.html")):
+        txt = pg.read_text(encoding="utf-8")
+        rel = pg.relative_to(REPO_ROOT)
+        pending = ">Pending</span>" in txt.split("</h1>", 1)[0]
+        qual = "Unscored (qualitative)" in txt.split("</h1>", 1)[0]
+        has_form = "Get notified when this resolves" in txt
+        if pending != has_form:
+            errors.append(f"v1.6: notify form {'missing' if pending else 'unexpected'} on {rel}")
+        if (pending or qual) and "Deviation from midpoint" in txt:
+            errors.append(f"v1.6: Deviation from midpoint shown on pending/qualitative {rel}")
+
     # Person pages: Formspree + UTM + person_id
     for p in people:
         ptext = (REPO_ROOT / "people" / f"{p['person_id']}.html").read_text(encoding="utf-8")

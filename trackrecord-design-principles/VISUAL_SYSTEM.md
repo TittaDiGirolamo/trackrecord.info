@@ -137,6 +137,10 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 - Statement card header: row 1 = Company · Year · Quarter left, outcome pill right (flex items-center justify-between gap-2); row 2 = metric title (text-xl font-medium) at full card width (mt-1), so titles stay on one line on 390px.
 - Filter controls read + More filters / − Hide filters / × Clear filters; × Clear filters also resets a clicked outcome box.
 - Statement detail pages (/statements/*.html) use the card language: single ← All forecasters back link; outcome-tinted rounded-2xl card with row 1 company pill + period and outcome pill, row 2 full-width metric title, row 3 person pills linking to profiles, range bar, white Guidance/Result boxes, a full-width Deviation from midpoint box, a white quote box with quiet slate source links, and the yellow Definition change box when applicable. Below it a bg-slate-50 Details card with divide-y key-value rows (slate-500 labels, slate-900 values).
+- Range bars use a fixed scale centred on the guidance midpoint (Option A): ±10 percentage points for margin metrics, ±15% of the midpoint for revenue/sales. Band min width 3%, result dot clamped to 2–98%. Pending ranged statements show the band without a dot.
+- Fiscal years are always written FY2024 / FY2027 (4 digits, no space): NVIDIA · FY2027 · Q4, ASML · FY2026 · Q4, ASML · FY2024.
+- Pending statement pages carry a compact "Get notified when this resolves" Formspree card (bg-white ring-1 ring-slate-300 rounded-2xl) between the statement card and Details; resolved/unscored pages do not.
+- "Deviation from midpoint" only appears for quantitative scored results (Below/Within/Above or Unscored (point)), never for Pending or qualitative statements.
 - Profiles never offer the profile owner as a People filter pill; their name in card pills is a static, non-clickable pill. The People row is hidden when there are no co-forecasters.
 
 ---

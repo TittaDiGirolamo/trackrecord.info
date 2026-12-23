@@ -482,26 +482,59 @@ def assign_avatars(people: list[dict]) -> None:
 
 
 def range_geometry(record: dict):
-    """Proportional range-bar math: 12% padding, safe when high == low."""
+    """v1.6 fixed centered scale (Option A): track = midpoint ± 10 pp for % metrics, midpoint ± 15% for currency.
+    Returns (band_left, band_width, dot_left or None). Dot clamped to [2, 98]; band min width 3%."""
     try:
-        low = float(record["guidance_low"]); high = float(record["guidance_high"]); actual = float(record["actual_value"])
+        low = float(record["guidance_low"]); high = float(record["guidance_high"])
     except (TypeError, ValueError, KeyError):
         return None
     if high < low:
         low, high = high, low
-    lo_v = min(low, actual); hi_v = max(high, actual)
-    span = hi_v - lo_v
-    if span <= 0:
-        span = abs(hi_v) * 0.02 or 1.0
-    pad = span * 0.12
-    s_min = lo_v - pad
-    total = (hi_v + pad) - s_min
+    mid = (low + high) / 2
+    if record.get("unit") == "percent":
+        t_lo, span = mid - 10.0, 20.0
+    else:
+        if mid <= 0:
+            return None
+        t_lo, span = mid * 0.85, mid * 0.30
 
     def pct(v: float) -> float:
-        return round(max(0.0, min(100.0, (v - s_min) / total * 100)), 2)
+        return (v - t_lo) / span * 100
 
-    bl = pct(low)
-    return bl, max(round(pct(high) - bl, 2), 1.0), pct(actual)
+    bl, br = max(0.0, pct(low)), min(100.0, pct(high))
+    bw = br - bl
+    if bw < 3.0:
+        bl, bw = 50.0 - 1.5, 3.0
+    dot = None
+    try:
+        if record.get("actual_value") is not None and record["outcome"] != "Pending":
+            dot = round(max(2.0, min(98.0, pct(float(record["actual_value"])))), 2)
+    except (TypeError, ValueError):
+        dot = None
+    return round(bl, 2), round(bw, 2), dot
+
+
+def norm_fy(s):
+    """v1.6: fiscal years always 4-digit, no space: FY25 -> FY2025, FY 2024 -> FY2024."""
+    if not isinstance(s, str):
+        return s
+    s = re.sub(r"\bFY\s+(20\d\d)\b", r"FY\1", s)
+    return re.sub(r"\bFY(\d\d)\b", r"FY20\1", s)
+
+
+def norm_period(p: str) -> str:
+    p = norm_fy(p.strip())
+    return re.sub(r"^(Q[1-4]) (20\d\d)$", r"\1 FY\2", p)
+
+
+def bar_html(it: dict, cls: str = "") -> str:
+    if it.get("bl") is None:
+        return ""
+    dot = ""
+    if it.get("dl") is not None:
+        dot = (f'<div class="w-3.5 h-3.5 rounded-full {OUTCOME_DOT[it["outcome"]]} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {it["dl"]}%;"></div>')
+    return (f'<div class="{cls}relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">'
+            f'<div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: {it["bl"]}%; width: {it["bw"]}%;"></div></div>{dot}</div>')
 
 
 def metric_group(label: str) -> str:
@@ -542,7 +575,7 @@ def format_card_guidance(r: dict) -> str:
 
 
 def statement_item(r: dict) -> dict:
-    geo = range_geometry(r) if r["outcome"] in RANGED_OUTCOMES else None
+    geo = range_geometry(r) if (r["outcome"] in RANGED_OUTCOMES or r["outcome"] == "Pending") else None
     period = r["period"]
     quarter = "FY" if period.startswith("FY") else period.split()[0]
     roles = []
@@ -576,7 +609,7 @@ def statement_item(r: dict) -> dict:
         "result": result,
         "unit": r.get("deviation_unit"),
         "devnum": r.get("deviation_numeric"),
-        "ranged": geo is not None,
+        "ranged": geo is not None and r["outcome"] in RANGED_OUTCOMES,
         "bl": geo[0] if geo else None,
         "bw": geo[1] if geo else None,
         "dl": geo[2] if geo else None,
@@ -684,11 +717,7 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
             lbl = it["metric_label"] if (d == "metric" and show_attr and it["metric_label"].startswith(("GAAP ", "Non-GAAP "))) else x
             pills.append(f'<button type="button" data-dim="{d}" data-val="{esc(x)}" class="{STMT_PILL_BASE} bg-white hover:bg-slate-200 text-slate-700">{esc(lbl)}</button>')
     href = f'/statements/{esc(it["id"])}.html'
-    bar = ""
-    if it["ranged"]:
-        bar = (f'<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">'
-               f'<div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: {it["bl"]}%; width: {it["bw"]}%;"></div></div>'
-               f'<div class="w-3.5 h-3.5 rounded-full {OUTCOME_DOT[it["outcome"]]} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {it["dl"]}%;"></div></div>')
+    bar = bar_html(it)
     flags = ""
     if it["version"] == "last":
         flags += f'<span class="{STATIC_PILL} bg-white text-slate-600">Revised (last)</span>'
@@ -851,10 +880,10 @@ STMT_JS = r"""  <script>
           });
         });
         var href = '/statements/' + esc(it.id) + '.html';
-        var bar = it.ranged
+        var bar = it.bl !== null && it.bl !== undefined
           ? '<div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">' +
             '<div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
-            '<div class="w-3.5 h-3.5 rounded-full ' + DOT[it.outcome] + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div></div>'
+            (it.dl !== null && it.dl !== undefined ? '<div class="w-3.5 h-3.5 rounded-full ' + DOT[it.outcome] + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div>' : '') + '</div>'
           : '';
         var flags = (it.version === 'last' ? '<span class="' + STATIC + 'bg-white text-slate-600">Revised (last)</span>' : '') +
           '';
@@ -1746,14 +1775,11 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
         f'<a href="/people/{esc(ex["person_id"])}.html" class="{STATIC_PILL} bg-white text-slate-700 hover:text-slate-900 transition-colors">{esc(ex["name"])}</a>'
         for ex in record["executives_at_issue"]
     )
-    bar = ""
-    if it["ranged"]:
-        bar = (f'<div class="mt-4 relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">'
-               f'<div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: {it["bl"]}%; width: {it["bw"]}%;"></div></div>'
-               f'<div class="w-3.5 h-3.5 rounded-full {OUTCOME_DOT[it["outcome"]]} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {it["dl"]}%;"></div></div>')
+    bar = bar_html(it, "mt-4 ")
     dev = str(record.get("deviation_text") or "").strip()
     dev_html = ""
-    if record.get("actual_url") and dev and dev not in ("—", "-", "n/a", "N/A"):
+    dev_ok = record["outcome"] in RANGED_OUTCOMES or record["outcome"].startswith("Unscored (point")
+    if dev_ok and record.get("actual_url") and dev and dev not in ("—", "-", "n/a", "N/A", "Pending"):
         dev_html = (f'<div class="bg-white rounded-xl px-3.5 py-2.5 mt-2.5 flex items-center justify-between gap-3">'
                     f'<p class="text-xs font-normal text-slate-500">Deviation from midpoint</p>'
                     f'<p class="text-sm font-medium text-slate-900 tabular-nums">{esc(dev)}</p></div>')
@@ -1764,6 +1790,24 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
     if it.get("defnote"):
         defbox = (f'<div class="mt-3 bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed">'
                   f'<span class="font-medium">Definition change</span> · {esc(it["defnote"])}</div>')
+
+    notify_html = ""
+    if record["outcome"] == "Pending":
+        subj = f'Trackrecord.info alert: {company} {record["period"]} {it["mtitle"]}'
+        notify_html = f"""
+      <section class="bg-white ring-1 ring-slate-300 rounded-2xl p-5 sm:p-6 mt-5" id="notify-resolve">
+        <h2 class="text-base font-medium text-slate-900">Get notified when this resolves</h2>
+        <p class="mt-1 text-sm font-normal text-slate-600">We'll email you once {esc(company)} reports {esc(record["period"])} results.</p>
+        <form action="https://formspree.io/f/xjgznjrr" method="POST" class="mt-4 flex flex-col sm:flex-row gap-2.5">
+          <input type="email" name="email" required placeholder="you@example.com" aria-label="Email address" class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-slate-100 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900">
+          <input type="hidden" name="statement_id" value="{esc(rid)}">
+          <input type="hidden" name="company" value="{esc(company)}">
+          <input type="hidden" name="period" value="{esc(record["period"])}">
+          <input type="hidden" name="metric" value="{esc(it["mtitle"])}">
+          <input type="hidden" name="_subject" value="{esc(subj)}">
+          <button type="submit" class="bg-slate-900 text-white hover:bg-slate-800 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors whitespace-nowrap">Notify me</button>
+        </form>
+      </section>"""
 
     rows = [
         ("Stated guidance", f'{esc(record["guidance_text"])} <span class="text-slate-500">(band: {esc(record["band_width"])})</span>'),
@@ -1818,7 +1862,7 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
         </div>
         {defbox}
       </article>
-
+{notify_html}
       <section class="bg-slate-50 rounded-2xl p-5 sm:p-6 mt-6">
         <h2 class="text-base font-medium text-slate-900">Details</h2>
         <dl class="mt-2 divide-y divide-slate-200/70">{rows_html}</dl>
@@ -1976,6 +2020,13 @@ def main() -> None:
         for _ex in _r.get("executives_at_issue", []):
             _ex["role_at_issue"] = clean_role(_ex["role_at_issue"])
     validate_data(people, records)
+    for _r in records:
+        _r["period"] = norm_period(_r["period"])
+        for k in ("metric_label", "guidance_text", "actual_text", "deviation_text", "note", "mid_quarter_disclosure", "band_width"):
+            if isinstance(_r.get(k), str):
+                _r[k] = norm_fy(_r[k])
+        if isinstance(_r.get("definition_change"), dict) and isinstance(_r["definition_change"].get("note"), str):
+            _r["definition_change"]["note"] = norm_fy(_r["definition_change"]["note"])
     assign_avatars(people)
 
     all_by_id = {r["record_id"]: r for r in records}

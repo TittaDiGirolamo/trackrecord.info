@@ -98,11 +98,11 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 
 
 **v1.3 — met or beat guidance & colour semantics (locked):**
-- Headline = \`(within + above)/(within + above + below)\` resolved GAAP first-guidance ranged forecasts, label \`met or beat guidance\` (\`text-sm font-normal text-slate-500\`). Homepage, profile header and live filter JS compute it identically (NVIDIA 15/16, ASML 18/18 at release). Per-metric blocks read \`X/Y met or beat\` with \`Below · Within · Above · Median\`.
-- Colours site-wide (badges, bars, dots, filter pills): Below range red \`bg-rose-600\` (badge \`bg-rose-600 text-white\`); Within range neutral grey \`bg-slate-300\` (badge \`bg-slate-200 text-slate-700\`); Above range green \`bg-emerald-600\` (badge \`bg-emerald-600 text-white\`); Pending amber \`bg-amber-500\`; Unscored \`bg-white text-slate-600\`. Statement pages tint Above \`bg-emerald-50\`, Below \`bg-rose-50\`, Pending \`bg-amber-50\`, Within neutral \`bg-slate-100\`.
+- Headline = `(within + above)/(within + above + below)` resolved GAAP first-guidance ranged forecasts, label `met or beat guidance` (`text-sm font-normal text-slate-500`). Homepage, profile header and live filter JS compute it identically (NVIDIA 15/16, ASML 18/18 at release). Per-metric blocks read `X/Y met or beat` with `Below · Within · Above · Median`.
+- Colours site-wide (badges, bars, dots, filter pills): Below range red `bg-rose-600` (badge `bg-rose-600 text-white`); Within range neutral grey `bg-slate-300` (badge `bg-slate-200 text-slate-700`); Above range green `bg-emerald-600` (badge `bg-emerald-600 text-white`); Pending amber `bg-amber-500`; Unscored `bg-white text-slate-600`. Statement pages tint Above `bg-emerald-50`, Below `bg-rose-50`, Pending `bg-amber-50`, Within neutral `bg-slate-100`.
 - Stacked bar order left→right: Below (red) · Within (grey) · Above (green). White boxes 2×2: Below · Within / Above · Pending.
-- Statement range bar: guidance band neutral \`bg-slate-400/60\`; actual dot \`bg-rose-600\` below, \`bg-slate-900\` within, \`bg-emerald-600\` above.
-- \`View profile →\` and \`Inspect statement →\`: \`text-sm font-normal text-slate-500 hover:text-slate-900\`, right-aligned — identical to the \`met or beat guidance\` label. This supersedes the v1.2 \`text-xs font-medium\` link rule and the v1.2 within-green/above-grey colours.
+- Statement range bar: guidance band neutral `bg-slate-400/60`; actual dot `bg-rose-600` below, `bg-slate-900` within, `bg-emerald-600` above.
+- `View profile →` and `Inspect statement →`: `text-sm font-normal text-slate-500 hover:text-slate-900`, right-aligned — identical to the `met or beat guidance` label. This supersedes the v1.2 `text-xs font-medium` link rule and the v1.2 within-green/above-grey colours.
 
 ---
 
@@ -110,7 +110,7 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 
 ### Homepage (top → bottom)
 1. Sticky 3-column nav, `max-w-7xl`: `T` logo (`w-7 h-7 bg-slate-900 rounded-lg`) + wordmark · links · `Follow` (`bg-slate-500 rounded-2xl`); mobile menu. No bottom border.
-2. Full-bleed `bg-slate-100` hero: white version badge with pulsing green dot (`v1.2 · People-first corporate guidance`), title, search box + help line. **No loose record-count sentence** (removed in v1.2). **No `Read methodology →` link in the hero** — Methodology lives in the nav and footer only.
+2. Full-bleed `bg-slate-100` hero: white version badge with pulsing green dot (`v1.3 · People-first corporate guidance`), title, search box + help line. **No loose record-count sentence** (removed in v1.2). **No `Read methodology →` link in the hero** — Methodology lives in the nav and footer only.
 3. People grid: **max 3 cards visible** + `Show all N executives` / `Show top 3` (hidden while searching/filtering).
 4. `Latest statements`: **3 varied default cards** from scored **GAAP** statements only (`non_gaap_gross_margin` excluded from the homepage feed to avoid back-to-back NVIDIA gross margin duplicates; kept intact on `/people/` and `/statements/`), with range bars + dimension-grouped topic pills.
 5. `Earnings alerts`: distinct `bg-white ring-1 ring-slate-900 rounded-3xl` CTA card with one `bg-slate-100` email field + button, Formspree `xjgznjrr`, `source=homepage` + UTM. Always **below** the data, never a pop-up, never above the fold.

@@ -116,9 +116,13 @@ def main() -> int:
     idx_text = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
     expected_resolved = sum(1 for r in records if r["outcome"] != "Pending")
     expected_pending = sum(1 for r in records if r["outcome"] == "Pending")
-    expected_summary = f"{len(unique_ids)} unique records ({expected_resolved} resolved, {expected_pending} pending)"
+    expected_summary = f'"all": {{"total": {len(unique_ids)}, "resolved": {expected_resolved}, "pending": {expected_pending}'
     if expected_summary not in idx_text:
-        errors.append(f"Homepage missing exact deduplicated count: '{expected_summary}'")
+        errors.append(f"Homepage summary data missing exact deduplicated count: '{expected_summary}'")
+    if "unique records (" in idx_text:
+        errors.append("Homepage hero must not show the loose record-count sentence (v1.2)")
+    if "v1.2 · People-first corporate guidance" not in idx_text:
+        errors.append("Homepage hero badge must read v1.2")
 
     # Person pages: Formspree + UTM + person_id
     for p in people:

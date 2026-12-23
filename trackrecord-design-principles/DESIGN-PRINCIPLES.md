@@ -1,7 +1,7 @@
 # Trackrecord Design Principles
 
 **Last Updated**: 23 December 2026  
-**Version**: 2.1  
+**Version**: 2.2  
 **Status**: Active
 
 ## Overall Philosophy
@@ -12,6 +12,8 @@ Build calm, trustworthy experiences that respect user time and attention, suppor
 1. **Simplicity** — every element, label, metric and link must earn its place for the investor or be deleted. Applied via The Algorithm: question every requirement, delete, then simplify what remains. When in doubt, remove it.
 2. **Neutrality** — we show what was promised and what was reported; no opinions, rankings or loaded language.
 3. **Traceability** — every number links to a primary filing and to the named executive who issued it.
+
+Simplicity in practice (v1.2): one unified forecaster scorecard and one unified statement scorecard across the whole site, two text levels per card, calm white boxes instead of coloured ones, one quiet grey action-link style.
 
 Every principle below serves these three values; a feature that adds noise fails review even if it is technically correct.
 

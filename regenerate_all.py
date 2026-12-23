@@ -575,17 +575,29 @@ def stacked_bar(w: int, a: int, b: int, h: str = "h-2") -> str:
     return f'<div class="{h} rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true">{segs}</div>'
 
 
-def track_summary_html(label: str, w: int, a: int, b: int, pend: int, uns: int, medians_html: str) -> str:
-    parts = [f"{a} above", f"{b} below"]
-    if pend:
-        parts.append(f"{pend} pending")
-    if uns:
-        parts.append(f"{uns} unscored")
-    return f"""<p class="text-xs font-normal text-slate-500">{esc(label)}</p>
-          <div class="mt-2 flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">{w}/{w + a + b}</span><span class="text-sm font-normal text-slate-600 whitespace-nowrap">forecasts within range</span></div>
-          <div class="mt-3">{stacked_bar(w, a, b, "h-3")}</div>
-          <p class="mt-3 text-sm font-normal text-slate-600 tabular-nums">{" · ".join(parts)}</p>
-          {medians_html}"""
+OUTCOME_BOXES = (("Within range", "bg-emerald-600"), ("Above range", "bg-slate-300"), ("Below range", "bg-rose-600"), ("Pending", "bg-amber-500"))
+
+
+def forecaster_scorecard_html(w: int, a: int, b: int, pend: int, label: str = "") -> str:
+    """Unified forecaster scorecard body (v1.2): identical on homepage cards and profile headers."""
+    total = w + a + b
+    lbl = f'<p class="mb-2 text-xs font-normal text-slate-500">{esc(label)}</p>' if label else ""
+    if total:
+        head = (f'<div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">{w}/{total}</span>'
+                f'<span class="text-xs font-normal text-slate-500 whitespace-nowrap">forecasts within range</span></div>')
+    else:
+        head = '<div class="flex items-baseline gap-x-2"><span class="text-xl font-medium tracking-tight text-slate-900">No ranged outcomes yet</span></div>'
+    boxes = "".join(
+        f'<div class="bg-white rounded-2xl px-3.5 py-3"><p class="flex items-center gap-x-1.5 text-xs font-normal text-slate-500">'
+        f'<span class="w-2 h-2 rounded-full {dot}" aria-hidden="true"></span>{name}</p>'
+        f'<p class="mt-0.5 text-base font-medium text-slate-900 tabular-nums">{n}</p></div>'
+        for (name, dot), n in zip(OUTCOME_BOXES, (w, a, b, pend))
+    )
+    return f'{lbl}{head}<div class="mt-3">{stacked_bar(w, a, b, "h-2")}</div><div class="mt-4 grid grid-cols-2 gap-2.5">{boxes}</div>'
+
+
+def track_summary_html(label: str, w: int, a: int, b: int, pend: int, uns: int, medians_html: str = "") -> str:
+    return forecaster_scorecard_html(w, a, b, pend, label)
 
 
 def median_readout_html(cells: list[tuple[str, str]], empty: str = "No resolved ranged first guidance yet") -> str:
@@ -603,6 +615,12 @@ def median_readout_html(cells: list[tuple[str, str]], empty: str = "No resolved 
 
 def short_metric_label(label: str) -> str:
     return re.sub(r"\s*\([^)]*\)", "", label).strip()
+
+
+def result_html(value: str) -> str:
+    """Keep a trailing deviation like '(+80 bps)' on one line so it wraps as a unit."""
+    main, sep, rest = str(value).partition(" (")
+    return f'{esc(main)} <span class="whitespace-nowrap">({esc(rest)}</span>' if sep else esc(value)
 
 
 def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = False) -> str:
@@ -630,12 +648,12 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
         f'<a href="{href}" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">{esc(it["title"])}</a>{attr}</div>'
         f'<span class="{STATIC_PILL} {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span></div>'
         f'<div class="flex flex-wrap gap-1.5">{"".join(pills)}</div>{bar}'
-        f'<div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div>'
-        f'<div class="text-sm text-slate-600 tabular-nums">{esc(it["guidance"])}</div></div>'
-        f'<div class="text-right"><div class="text-xs text-slate-400">Result</div>'
-        f'<div class="text-sm font-medium text-slate-900 tabular-nums">{esc(it["result"])}</div></div></div></div>'
+        f'<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>'
+        f'<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">{esc(it["guidance"])}</p></div>'
+        f'<div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p>'
+        f'<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">{result_html(it["result"])}</p></div></div></div>'
         f'<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">{flags}</div>'
-        f'<a href="{href}" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>'
+        f'<a href="{href}" class="text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>'
     )
 
 
@@ -760,6 +778,10 @@ STMT_JS = r"""  <script>
         }
         return '<div class="' + h + ' rounded-full bg-slate-200 overflow-hidden flex" aria-hidden="true">' + segs + '</div>';
       }
+      function resultHtml(v) {
+        var s = String(v), i = s.indexOf(' (');
+        return i === -1 ? esc(s) : esc(s.slice(0, i)) + ' <span class="whitespace-nowrap">' + esc(s.slice(i + 1)) + '</span>';
+      }
       function card(it) {
         var n = 'bg-white hover:bg-slate-200 text-slate-600', pills = [];
         CARD_DIMS.forEach(function (d) {
@@ -783,12 +805,12 @@ STMT_JS = r"""  <script>
           '<a href="' + href + '" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">' + esc(it.title) + '</a>' + attr + '</div>' +
           '<span class="' + STATIC + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span></div>' +
           '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' + bar +
-          '<div class="grid grid-cols-2 gap-3"><div><div class="text-xs text-slate-400">Guidance</div>' +
-          '<div class="text-sm text-slate-600 tabular-nums">' + esc(it.guidance) + '</div></div>' +
-          '<div class="text-right"><div class="text-xs text-slate-400">Result</div>' +
-          '<div class="text-sm font-medium text-slate-900 tabular-nums">' + esc(it.result) + '</div></div></div></div>' +
+          '<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>' +
+          '<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">' + esc(it.guidance) + '</p></div>' +
+          '<div class="bg-white rounded-2xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p>' +
+          '<p class="mt-0.5 text-sm font-medium text-slate-900 tabular-nums break-words">' + resultHtml(it.result) + '</p></div></div></div>' +
           '<div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5">' + flags + '</div>' +
-          '<a href="' + href + '" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>';
+          '<a href="' + href + '" class="text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>';
       }
       function fmt(m, u) {
         var s = m > 0 ? '+' : '';
@@ -810,37 +832,21 @@ STMT_JS = r"""  <script>
         var cnt = function (arr, o) { return arr.filter(function (it) { return it.outcome === o; }).length; };
         var w = cnt(ranged, 'Within range'), a = cnt(ranged, 'Above range'), b = cnt(ranged, 'Below range');
         var pend = cnt(first, 'Pending'), uns = cnt(first, 'Unscored');
-        var byUnit = {}, units = [];
-        ranged.forEach(function (it) {
-          if (it.devnum === null || it.devnum === undefined) return;
-          if (!byUnit[it.unit]) { byUnit[it.unit] = { vals: [], groups: [] }; units.push(it.unit); }
-          byUnit[it.unit].vals.push(it.devnum);
-          if (byUnit[it.unit].groups.indexOf(it.metric) === -1) byUnit[it.unit].groups.push(it.metric);
-        });
-        units.sort();
-        var cell = function (lbl, val) {
-          return '<div class="bg-white rounded-2xl p-3.5"><p class="text-xs font-normal text-slate-500">' + esc(lbl) + '</p>' +
-            '<p class="text-base font-medium text-slate-900 tabular-nums mt-0.5">' + esc(val) + '</p></div>';
-        };
-        var medHtml;
-        if (!units.length) {
-          medHtml = '<p class="mt-4 text-sm font-normal text-slate-600">No resolved ranged first guidance in this selection</p>';
-        } else if (units.length === 1) {
-          medHtml = '<div class="mt-4 grid grid-cols-1 max-w-[12rem] gap-3">' + cell('Median deviation', fmt(median(byUnit[units[0]].vals), units[0])) + '</div>';
-        } else {
-          medHtml = '<div class="mt-4 grid grid-cols-2 gap-3">' + units.map(function (u) { return cell(byUnit[u].groups.join(' / ') + ' median', fmt(median(byUnit[u].vals), u)); }).join('') + '</div>';
-        }
         var labels = [];
         DIMS.forEach(function (d) { active[d].forEach(function (v) { labels.push(v); }); });
-        var parts = [a + ' above', b + ' below'];
-        if (pend) parts.push(pend + ' pending');
-        if (uns) parts.push(uns + ' unscored');
-        tr.innerHTML = '<p class="text-xs font-normal text-slate-500">' + esc('Filtered track record · ' + labels.join(' · ')) + '</p>' +
-          '<div class="mt-2 flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">' + w + '/' + (w + a + b) + '</span>' +
-          '<span class="text-sm font-normal text-slate-600 whitespace-nowrap">forecasts within range</span></div>' +
-          '<div class="mt-3">' + stacked(w, a, b, 'h-3') + '</div>' +
-          '<p class="mt-3 text-sm font-normal text-slate-600 tabular-nums">' + parts.join(' · ') + '</p>' +
-          medHtml;
+        var tot = w + a + b;
+        var head = tot
+          ? '<div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">' + w + '/' + tot + '</span>' +
+            '<span class="text-xs font-normal text-slate-500 whitespace-nowrap">forecasts within range</span></div>'
+          : '<div class="flex items-baseline gap-x-2"><span class="text-xl font-medium tracking-tight text-slate-900">No ranged outcomes yet</span></div>';
+        var boxes = [['Within range', 'bg-emerald-600', w], ['Above range', 'bg-slate-300', a], ['Below range', 'bg-rose-600', b], ['Pending', 'bg-amber-500', pend]].map(function (x) {
+          return '<div class="bg-white rounded-2xl px-3.5 py-3"><p class="flex items-center gap-x-1.5 text-xs font-normal text-slate-500">' +
+            '<span class="w-2 h-2 rounded-full ' + x[1] + '" aria-hidden="true"></span>' + x[0] + '</p>' +
+            '<p class="mt-0.5 text-base font-medium text-slate-900 tabular-nums">' + x[2] + '</p></div>';
+        }).join('');
+        tr.innerHTML = '<p class="mb-2 text-xs font-normal text-slate-500">' + esc('Filtered track record · ' + labels.join(' · ')) + '</p>' +
+          head + '<div class="mt-3">' + stacked(w, a, b, 'h-2') + '</div>' +
+          '<div class="mt-4 grid grid-cols-2 gap-2.5">' + boxes + '</div>';
       }
       function setExtra(open) {
         if (!extraRow || !extraBtn) return;
@@ -940,39 +946,8 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         company_slugs = sorted({r["company_slug"] for r in p_recs} | {p["current_company_slug"]})
         initials, avatar_bg = initials_and_color(p["name"])
 
-        if c["Total ranged"] > 0:
-            headline_html = (
-                f'<div class="flex items-baseline gap-x-2">'
-                f'<span class="text-4xl font-medium tracking-tight text-slate-900">{c["Within range"]}/{c["Total ranged"]}</span>'
-                f'<span class="text-sm font-normal text-slate-600 whitespace-nowrap">forecasts within range</span>'
-                f'</div>'
-            )
-            breakdown_parts = [f'{c["Above range"]} above', f'{c["Below range"]} below']
-            if c["Pending"]:
-                breakdown_parts.append(f'{c["Pending"]} pending')
-            if c["Unscored"]:
-                breakdown_parts.append(f'{c["Unscored"]} unscored')
-            breakdown_html = f'<div class="text-xs tabular-nums text-slate-500 mt-1.5">{" · ".join(breakdown_parts)}</div>'
-        else:
-            headline_html = '<div class="text-xl font-medium text-slate-700">No ranged outcomes yet</div>'
-            breakdown_parts = []
-            if c["Unscored"]:
-                breakdown_parts.append(f'{c["Unscored"]} unscored')
-            if c["Pending"]:
-                breakdown_parts.append(f'{c["Pending"]} pending')
-            breakdown_html = (
-                f'<div class="text-xs tabular-nums text-slate-500 mt-1.5">{" · ".join(breakdown_parts)}</div>'
-                if breakdown_parts
-                else ""
-            )
-
-        metric_boxes = median_readout_html(
-            [(f'{short_metric_label(m["metric_label"])} median', m["median"]) for m in stats["metrics"]],
-            empty="Qualitative and revision records listed on profile.",
-        ).replace('class="mt-4 grid', 'class="grid', 1)
-
         search_blob = " ".join([p["name"], p["current_role"], p["current_company"], " ".join(company_slugs)] + [m["metric_label"] for m in stats["metrics"]] + [r["company"] for r in p_recs[:1]]).lower()
-        cards_html.append(f"""        <a href="/people/{esc(pid)}.html" data-companies="{esc(','.join(company_slugs))}" data-search="{esc(search_blob)}" class="person-card block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
+        cards_html.append(f"""        <a href="/people/{esc(pid)}.html" data-companies="{esc(','.join(company_slugs))}" data-search="{esc(search_blob)}" class="person-card group block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
           <div class="space-y-6">
             <div class="flex items-start gap-x-4">
               <div class="w-12 h-12 {avatar_bg} rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">{esc(initials)}</div>
@@ -980,22 +955,18 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
                 <div class="font-medium text-xl text-slate-900 leading-snug">{esc(p["name"])}</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span class="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-50 text-emerald-700">{esc(p["current_company"])}</span>
-                  <span class="text-sm font-normal text-slate-500">{esc(p["current_role"])}</span>
+                  <span class="text-xs font-normal text-slate-500">{esc(p["current_role"])}</span>
                 </div>
               </div>
             </div>
 
             <div>
-              {headline_html}
-              <div class="mt-3">{stacked_bar(c["Within range"], c["Above range"], c["Below range"], "h-2")}</div>
-              {breakdown_html}
+              {forecaster_scorecard_html(c["Within range"], c["Above range"], c["Below range"], c["Pending"])}
             </div>
-
-            {metric_boxes}
           </div>
 
-          <div class="text-xs tabular-nums text-slate-400">
-            {c["Total first"]} first-guidance records{f' · {c["Revisions"]} revision(s)' if c["Revisions"] else ''} · View profile →
+          <div class="flex justify-end">
+            <span class="text-xs font-medium text-slate-500 group-hover:text-slate-900 transition-colors whitespace-nowrap">View profile →</span>
           </div>
         </a>""")
 
@@ -1015,7 +986,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         <div class="max-w-3xl">
           <div class="inline-flex items-center gap-x-2 whitespace-nowrap px-3 py-1 bg-white rounded-full text-xs font-normal text-slate-600 mb-6">
             <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-            <span>v1.1 · People-first corporate guidance</span>
+            <span>v1.2 · People-first corporate guidance</span>
           </div>
           <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight mb-6 text-slate-900">
             Verify executive guidance against reported results
@@ -1028,12 +999,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
             <input type="search" id="hero-search" placeholder="Search an executive… e.g. Huang, Kress, ASML" class="w-full pl-14 pr-5 py-4 rounded-3xl text-lg font-normal text-slate-900 placeholder-slate-400 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" autocomplete="off" aria-label="Search executives by name, company, role or metric" aria-describedby="hero-search-help" aria-expanded="false" aria-controls="hero-search-suggestions">
             <div id="hero-search-suggestions" role="listbox" class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-lg ring-1 ring-slate-200 py-2 z-30 overflow-hidden"></div>
           </div>
-          <p id="hero-search-help" class="mb-8 text-sm font-normal text-slate-500">Type a name, company, role or metric to filter the tracked executives below.</p>
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <span id="site-totals" class="text-sm tabular-nums text-slate-500">
-              {len(people)} executives · {tot["total"]} unique records ({tot["resolved"]} resolved, {tot["pending"]} pending)
-            </span>
-          </div>
+          <p id="hero-search-help" class="text-sm font-normal text-slate-500">Type a name, company, role or metric to filter the tracked executives below.</p>
         </div>
       </div>
     </div>
@@ -1105,7 +1071,6 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
       var SUGGESTIONS = {json.dumps(suggestions_data)};
       var buttons = document.querySelectorAll('.company-filter-btn');
       var cards = document.querySelectorAll('.person-card');
-      var totalsEl = document.getElementById('site-totals');
       var searchEl = document.getElementById('hero-search');
       var searchWrap = document.getElementById('hero-search-wrapper');
       var sugEl = document.getElementById('hero-search-suggestions');
@@ -1151,11 +1116,6 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
           capBtn.setAttribute('aria-expanded', String(expanded));
         }}
         visiblePeople = matches;
-        var s = SUMMARY[slug] || SUMMARY.all;
-        if (totalsEl) {{
-          totalsEl.textContent = visiblePeople + ' executive' + (visiblePeople === 1 ? '' : 's') +
-            ' · ' + s.total + ' unique records (' + s.resolved + ' resolved, ' + s.pending + ' pending)';
-        }}
       }}
 
       buttons.forEach(function (btn) {{
@@ -1347,10 +1307,9 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
       </section>"""
 
     items = [statement_item(r) for r in p_recs]
-    default_medians = median_readout_html([(f'{short_metric_label(m["metric_label"])} median', m["median"]) for m in stats["metrics"]])
     track_html = track_summary_html(
         "Overall track record (first guidance)",
-        c["Within range"], c["Above range"], c["Below range"], c["Pending"], c["Unscored"], default_medians,
+        c["Within range"], c["Above range"], c["Below range"], c["Pending"], c["Unscored"],
     )
 
     metric_cards = []
@@ -1390,7 +1349,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
             <div class="w-14 h-14 {avatar_bg} rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">{esc(initials)}</div>
             <div>
               <h1 class="text-3xl md:text-4xl font-medium tracking-tight leading-tight text-slate-900">{esc(person["name"])}</h1>
-              <p class="mt-1 text-lg font-normal text-slate-600">{esc(person["current_role"])}</p>
+              <p class="mt-1 text-sm font-normal text-slate-500">{esc(person["current_role"])}</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-3">

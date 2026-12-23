@@ -150,6 +150,19 @@ def main() -> int:
         if "Non-GAAP gross margin" in grid:
             errors.append(f"v1.6: Non-GAAP card in GAAP default grid of {rel}")
 
+    # v1.6 statements + clear label
+    for pg in [REPO_ROOT / "index.html", *sorted((REPO_ROOT / "people").glob("*.html"))]:
+        if "× Clear filters" not in pg.read_text(encoding="utf-8"):
+            errors.append(f"v1.6: '× Clear filters' missing in {pg.relative_to(REPO_ROOT)}")
+    for pg in sorted((REPO_ROOT / "statements").glob("*.html")):
+        txt = pg.read_text(encoding="utf-8")
+        rel = pg.relative_to(REPO_ROOT)
+        for need in ("← All forecasters", ">Details</h2>", "Original guidance filing", "divide-y divide-slate-200/70"):
+            if need not in txt:
+                errors.append(f"v1.6 statement layout: missing {need!r} in {rel}")
+        if "text-emerald-700 hover:text-emerald-800" in txt:
+            errors.append(f"v1.6 statement layout: loud emerald link in {rel}")
+
     # Person pages: Formspree + UTM + person_id
     for p in people:
         ptext = (REPO_ROOT / "people" / f"{p['person_id']}.html").read_text(encoding="utf-8")

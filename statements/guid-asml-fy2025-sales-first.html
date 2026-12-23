@@ -88,125 +88,38 @@
 
   <main>
     <div class="max-w-3xl mx-auto px-6 py-10">
-      <nav class="text-sm font-normal text-slate-500 flex flex-wrap gap-3 mb-8">
+      <nav class="mb-8">
         <a href="/forecasters.html" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors">← All forecasters</a>
-        <span class="text-slate-400">·</span>
-        <a href="/people/roger-dassen.html" class="hover:text-slate-900 transition-colors">Roger Dassen</a>
       </nav>
 
-      <section class="bg-slate-100 rounded-3xl p-8">
-        <div class="flex flex-wrap items-start justify-between gap-4 mb-2">
-          <div>
-            <p class="text-lg font-normal text-slate-600">Roger Dassen &amp; Christophe Fouquet</p>
-            <p class="text-sm tabular-nums text-slate-500 mt-0.5">ASML FY 2025 · Total net sales (US GAAP)</p>
+      <article class="bg-slate-50 rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">ASML</span>
+            <span class="text-sm font-normal text-slate-500 whitespace-nowrap">FY2025</span>
           </div>
           <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-slate-200 text-slate-700">Within range</span>
         </div>
-
-        <p class="mt-5 text-slate-900 font-normal text-xl sm:text-2xl leading-snug">
-          “ASML expects 2025 total net sales to be between €30 billion and €35 billion, with a gross margin between 51% and 53%.”
-        </p>
-
-        <p class="mt-3">
-          <a href="https://www.sec.gov/Archives/edgar/data/937966/000093796624000022/pressreleasequarterlyresul.htm" target="_blank" rel="noopener noreferrer" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors underline underline-offset-2 inline-flex items-center">
-            Original guidance filing<svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-          </a>
-        </p>
-
-        <p class="mt-6 font-normal text-slate-800 leading-relaxed">
-          Reported actual: €32.667B (Within range; deviation from midpoint: +0.51%).
-        </p>
-        <p class="mt-3">
-          <a href="https://www.sec.gov/Archives/edgar/data/937966/000162828026003701/pressreleasefinancialresul.htm" target="_blank" rel="noopener noreferrer" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors underline underline-offset-2 inline-flex items-center">
-            Primary results filing<svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-          </a>
-        </p>
-      </section>
-
-      <section class="mt-10 space-y-3" aria-label="Guidance range versus reported actual">
-        <p class="text-sm font-normal text-emerald-600">Guidance vs. actual</p>
-        <div class="relative h-3.5 flex items-center">
-          <div class="bg-slate-200 rounded-full h-2.5 relative w-full">
-            <div class="bg-slate-400/60 rounded-full h-2.5 absolute top-0" style="left: 9.68%; width: 80.64%;"></div>
-          </div>
-          <div class="w-3.5 h-3.5 rounded-full bg-slate-900 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 52.69%;" title="Reported actual"></div>
+        <h1 class="mt-1.5 text-xl font-medium text-slate-900 leading-snug">Total net sales</h1>
+        <div class="mt-3 flex flex-wrap gap-2"><a href="/people/roger-dassen.html" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-white text-slate-700 hover:text-slate-900 transition-colors">Roger Dassen</a><a href="/people/christophe-fouquet.html" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-white text-slate-700 hover:text-slate-900 transition-colors">Christophe Fouquet</a></div>
+        <div class="mt-4 relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: 9.68%; width: 80.64%;"></div></div><div class="w-3.5 h-3.5 rounded-full bg-slate-900 absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: 52.69%;"></div></div>
+        <div class="mt-4 grid grid-cols-2 gap-2.5">
+          <div class="bg-white rounded-xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums">€30.0B–€35.0B</p></div>
+          <div class="bg-white rounded-xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums">€32.667B</p></div>
         </div>
-        <div class="flex flex-wrap justify-between gap-x-6 gap-y-1 text-xs tabular-nums text-slate-500">
-          <span>Guidance band: €30.0B–€35.0B (±7.7%)</span>
-          <span>Actual: €32.667B (+0.51%)</span>
+        <div class="bg-white rounded-xl px-3.5 py-2.5 mt-2.5 flex items-center justify-between gap-3"><p class="text-xs font-normal text-slate-500">Deviation from midpoint</p><p class="text-sm font-medium text-slate-900 tabular-nums">+0.51%</p></div>
+        <div class="bg-white rounded-xl px-4 py-3.5 mt-3">
+          <p class="text-base font-normal text-slate-900 leading-relaxed">“ASML expects 2025 total net sales to be between €30 billion and €35 billion, with a gross margin between 51% and 53%.”</p>
+          <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1.5"><a href="https://www.sec.gov/Archives/edgar/data/937966/000093796624000022/pressreleasequarterlyresul.htm" target="_blank" rel="noopener noreferrer" class="text-sm font-normal text-slate-600 hover:text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors inline-flex items-center">Original guidance filing<svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a><a href="https://www.sec.gov/Archives/edgar/data/937966/000162828026003701/pressreleasefinancialresul.htm" target="_blank" rel="noopener noreferrer" class="text-sm font-normal text-slate-600 hover:text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors inline-flex items-center">Primary results filing<svg class="w-3.5 h-3.5 inline-block ml-1 -mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg></a></div>
         </div>
-      </section>
+        
+      </article>
 
-      <section class="mt-10 space-y-4">
-        <p class="text-sm font-normal text-emerald-600">Guidance details</p>
-        <table class="w-full text-left text-sm font-normal text-slate-800">
-          <tbody>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500 w-44">Stated guidance</td>
-              <td class="py-2 text-slate-900">€30.0B–€35.0B (±7.7%) <span class="tabular-nums text-slate-500">(band: ±7.7%)</span></td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Reported actual</td>
-              <td class="py-2 tabular-nums text-slate-900">€32.667B</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Deviation from midpoint</td>
-              <td class="py-2 tabular-nums text-slate-900">+0.51%</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Published</td>
-              <td class="py-2 text-sm tabular-nums text-slate-500">15 October 2024</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Period end</td>
-              <td class="py-2 text-sm tabular-nums text-slate-500">31 December 2025</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Resolved</td>
-              <td class="py-2 text-sm tabular-nums text-slate-500">28 January 2026</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Version</td>
-              <td class="py-2">First</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Attribution</td>
-              <td class="py-2">Company Outlook (CFO + CEO)</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Record status</td>
-              <td class="py-2">
-                <div class="flex flex-wrap gap-2">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-slate-100 text-slate-600">Backfilled</span>
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">ASML</span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-<section class="mt-8 p-6 rounded-2xl bg-slate-100 space-y-1"><p class="text-sm font-normal text-emerald-600">Revision context</p><p class="text-sm font-normal text-slate-800 leading-relaxed">This is the first formal guidance for FY 2025 (counted in headline scores). Later revised by: <a href="/statements/guid-asml-fy2025-sales-last.html" class="text-emerald-700 hover:text-emerald-800 tabular-nums">guid-asml-fy2025-sales-last</a>.</p></section>
-
-      <section class="mt-8 p-6 rounded-2xl bg-slate-100 space-y-2">
-        <p class="text-sm font-normal text-emerald-600">Mid-period disclosure</p>
-        <p class="text-sm font-normal text-slate-800 leading-relaxed">Reaffirmed €30B–€35B in Q4 2024 (2025-01-29) and Q1 2025 (2025-04-16).</p>
-      </section>
-
-      <section class="mt-10 space-y-3">
-        <p class="text-sm font-normal text-emerald-600">Attributed executives (locked on issue date)</p>
-        <div class="grid sm:grid-cols-2 gap-4">
-          <a href="/people/roger-dassen.html" class="flex items-center gap-x-4 p-5 rounded-2xl bg-slate-100 hover:bg-slate-50 transition-colors"><div class="w-11 h-11 bg-indigo-600 rounded-2xl flex items-center justify-center text-white font-normal text-base flex-shrink-0">RD</div><div class="min-w-0"><p class="text-base font-medium text-slate-900">Roger Dassen</p><p class="text-sm font-normal text-slate-600">EVP &amp; CFO · ASML</p><p class="mt-0.5 text-xs font-normal text-slate-400">Primary guidance owner (CFO video interview &amp; financial reporting)</p></div></a><a href="/people/christophe-fouquet.html" class="flex items-center gap-x-4 p-5 rounded-2xl bg-slate-100 hover:bg-slate-50 transition-colors"><div class="w-11 h-11 bg-blue-600 rounded-2xl flex items-center justify-center text-white font-normal text-base flex-shrink-0">CF</div><div class="min-w-0"><p class="text-base font-medium text-slate-900">Christophe Fouquet</p><p class="text-sm font-normal text-slate-600">President &amp; CEO · ASML</p><p class="mt-0.5 text-xs font-normal text-slate-400">Executive lead &amp; Outlook signatory on official earnings press release</p></div></a>
-        </div>
-      </section>
-
-      <section class="mt-10 space-y-2">
-        <p class="text-sm font-normal text-emerald-600">Verification</p>
-        <p class="font-normal text-slate-800 leading-relaxed">
-          Initial formal FY 2025 range lowered vs 2022 Investor Day long-term scenarios; actual landed right near midpoint (+0.51%).
-        </p>
-        <p class="pt-3 text-xs text-slate-400">
-          Record ID: <span class="tabular-nums">guid-asml-fy2025-sales-first</span> · Scored under Trackrecord.info <a href="/methodology.html" class="text-emerald-700 hover:text-emerald-800 transition-colors">corporate guidance methodology</a>.
+      <section class="bg-slate-50 rounded-2xl p-5 sm:p-6 mt-6">
+        <h2 class="text-base font-medium text-slate-900">Details</h2>
+        <dl class="mt-2 divide-y divide-slate-200/70"><div class="py-2.5 grid sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5"><dt class="text-sm font-normal text-slate-500">Stated guidance</dt><dd class="text-sm font-normal text-slate-900 tabular-nums leading-relaxed [overflow-wrap:anywhere]">€30.0B–€35.0B (±7.7%) <span class="text-slate-500">(band: ±7.7%)</span></dd></div><div class="py-2.5 grid sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5"><dt class="text-sm font-normal text-slate-500">Reported actual</dt><dd class="text-sm font-normal text-slate-900 tabular-nums leading-relaxed [overflow-wrap:anywhere]">€32.667B</dd></div><div class="py-2.5 grid sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5"><dt class="text-sm font-normal text-slate-500">Published</dt><dd class="text-sm font-normal text-slate-900 tabular-nums leading-relaxed [overflow-wrap:anywhere]">15 October 2024</dd></div><div class="py-2.5 grid sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5"><dt class="text-sm font-normal text-slate-500">Period end</dt><dd class="text-sm font-normal text-slate-900 tabular-nums leading-relaxed [overflow-wrap:anywhere]">31 December 2025</dd></div><div class="py-2.5 grid sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5"><dt class="text-sm font-normal text-slate-500">Resolved</dt><dd class="text-sm font-normal text-slate-900 tabular-nums leading-relaxed [overflow-wrap:anywhere]">28 January 2026</dd></div><div class="py-2.5 grid sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5"><dt class="text-sm font-normal text-slate-500">Version</dt><dd class="text-sm font-normal text-slate-900 tabular-nums leading-relaxed [overflow-wrap:anywhere]">First</dd></div><div class="py-2.5 grid sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5"><dt class="text-sm font-normal text-slate-500">Attribution</dt><dd class="text-sm font-normal text-slate-900 tabular-nums leading-relaxed [overflow-wrap:anywhere]">Company Outlook (CFO + CEO)</dd></div><div class="py-2.5 grid sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5"><dt class="text-sm font-normal text-slate-500">Executives</dt><dd class="text-sm font-normal text-slate-900 tabular-nums leading-relaxed [overflow-wrap:anywhere]">Roger Dassen, EVP &amp; CFO <span class="text-slate-500">(Primary guidance owner (CFO video interview &amp; financial reporting))</span><br>Christophe Fouquet, President &amp; CEO <span class="text-slate-500">(Executive lead &amp; Outlook signatory on official earnings press release)</span></dd></div><div class="py-2.5 grid sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5"><dt class="text-sm font-normal text-slate-500">Record status</dt><dd class="text-sm font-normal text-slate-900 tabular-nums leading-relaxed [overflow-wrap:anywhere]">Backfilled</dd></div><div class="py-2.5 grid sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5"><dt class="text-sm font-normal text-slate-500">Revision</dt><dd class="text-sm font-normal text-slate-900 tabular-nums leading-relaxed [overflow-wrap:anywhere]">First formal guidance (counted in headline scores). Later revised: <a href="/statements/guid-asml-fy2025-sales-last.html" class="underline decoration-slate-300 underline-offset-4 hover:text-slate-900">revision 1</a>.</dd></div><div class="py-2.5 grid sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5"><dt class="text-sm font-normal text-slate-500">Mid-period disclosure</dt><dd class="text-sm font-normal text-slate-900 tabular-nums leading-relaxed [overflow-wrap:anywhere]">Reaffirmed €30B–€35B in Q4 2024 (2025-01-29) and Q1 2025 (2025-04-16).</dd></div><div class="py-2.5 grid sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5"><dt class="text-sm font-normal text-slate-500">Verification</dt><dd class="text-sm font-normal text-slate-900 tabular-nums leading-relaxed [overflow-wrap:anywhere]">Initial formal FY 2025 range lowered vs 2022 Investor Day long-term scenarios; actual landed right near midpoint (+0.51%).</dd></div></dl>
+        <p class="pt-4 text-xs font-normal text-slate-500">
+          Record ID: <span class="tabular-nums">guid-asml-fy2025-sales-first</span> · Scored under the Trackrecord.info <a href="/methodology.html" class="underline decoration-slate-300 underline-offset-4 hover:text-slate-900">corporate guidance methodology</a>.
         </p>
       </section>
     </div>

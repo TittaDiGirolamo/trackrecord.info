@@ -765,7 +765,7 @@ def render_latest_section(records: list[dict]) -> str:
       </div>
       <div class="flex flex-wrap items-center gap-4 mb-6">
         <button type="button" id="stmt-extra-toggle" data-label="More filters" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap" aria-expanded="false">+ More filters</button>
-        <button type="button" id="stmt-clear" class="hidden text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Clear filters</button>
+        <button type="button" id="stmt-clear" class="hidden text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">× Clear filters</button>
       </div>
       <div id="stmt-grid" class="grid md:grid-cols-3 gap-6">
 {cards}
@@ -1515,7 +1515,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
           </div>
           <div class="flex flex-wrap items-center gap-4 mt-3">
             {'<button type="button" id="stmt-extra-toggle" data-label="More filters" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap" aria-expanded="false">+ More filters</button>' if extra_row else ''}
-            <button type="button" id="stmt-clear" class="hidden text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Clear filters</button>
+            <button type="button" id="stmt-clear" class="hidden text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">× Clear filters</button>
           </div>
         </div>
       </section>
@@ -1736,107 +1736,94 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
           Awaiting primary results release.
         </p>"""
 
-    primary_person = record["person_ids"][0]
-    tint = scorecard_tint(record["outcome"])
+    it = statement_item(record)
+    tint = STMT_TINT[it["outcome"]]
     version_label = "Revised (last)" if record["guidance_version"] == "last" else "First"
+    company = record["company"]
+    period = it["title"][len(company) + 3:] if it["title"].startswith(company + " · ") else it["title"]
+    link_cls = "text-sm font-normal text-slate-600 hover:text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors inline-flex items-center"
+    person_pills = "".join(
+        f'<a href="/people/{esc(ex["person_id"])}.html" class="{STATIC_PILL} bg-white text-slate-700 hover:text-slate-900 transition-colors">{esc(ex["name"])}</a>'
+        for ex in record["executives_at_issue"]
+    )
+    bar = ""
+    if it["ranged"]:
+        bar = (f'<div class="mt-4 relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full">'
+               f'<div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: {it["bl"]}%; width: {it["bw"]}%;"></div></div>'
+               f'<div class="w-3.5 h-3.5 rounded-full {OUTCOME_DOT[it["outcome"]]} absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: {it["dl"]}%;"></div></div>')
+    dev = str(record.get("deviation_text") or "").strip()
+    dev_html = ""
+    if record.get("actual_url") and dev and dev not in ("—", "-", "n/a", "N/A"):
+        dev_html = (f'<div class="bg-white rounded-xl px-3.5 py-2.5 mt-2.5 flex items-center justify-between gap-3">'
+                    f'<p class="text-xs font-normal text-slate-500">Deviation from midpoint</p>'
+                    f'<p class="text-sm font-medium text-slate-900 tabular-nums">{esc(dev)}</p></div>')
+    sources = [f'<a href="{esc(record["guide_url"])}" target="_blank" rel="noopener noreferrer" class="{link_cls}">Original guidance filing{EXT_ICON}</a>']
+    if record.get("actual_url"):
+        sources.append(f'<a href="{esc(record["actual_url"])}" target="_blank" rel="noopener noreferrer" class="{link_cls}">Primary results filing{EXT_ICON}</a>')
+    defbox = ""
+    if it.get("defnote"):
+        defbox = (f'<div class="mt-3 bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed">'
+                  f'<span class="font-medium">Definition change</span> · {esc(it["defnote"])}</div>')
+
+    rows = [
+        ("Stated guidance", f'{esc(record["guidance_text"])} <span class="text-slate-500">(band: {esc(record["band_width"])})</span>'),
+        ("Reported actual", esc(record["actual_text"] or "Awaiting primary results release")),
+        ("Published", esc(format_date(record["guidance_date"]))),
+        ("Period end", esc(format_date(record["period_end_date"]))),
+        ("Resolved", esc(format_date(record.get("actual_date")))),
+        ("Version", esc(version_label)),
+        ("Attribution", esc(record["attribution_type"])),
+        ("Executives", "<br>".join(f'{esc(ex["name"])}, {esc(ex["role_at_issue"])} <span class="text-slate-500">({esc(ex["attribution_basis"])})</span>' for ex in record["executives_at_issue"])),
+        ("Record status", esc(record["label"])),
+    ]
+    if record["guidance_version"] == "last" and record.get("supersedes_id"):
+        sid = record["supersedes_id"]
+        rows.append(("Revision", f'Last formal guidance, superseding <a href="/statements/{esc(sid)}.html" class="underline decoration-slate-300 underline-offset-4 hover:text-slate-900">first guidance</a>. Only first guidance counts in headline scores.'))
+    elif rid in superseded_by:
+        links = ", ".join(f'<a href="/statements/{esc(cid)}.html" class="underline decoration-slate-300 underline-offset-4 hover:text-slate-900">revision {i + 1}</a>' for i, cid in enumerate(superseded_by[rid]))
+        rows.append(("Revision", f'First formal guidance (counted in headline scores). Later revised: {links}.'))
+    if record.get("mid_quarter_disclosure"):
+        rows.append(("Mid-period disclosure", esc(record["mid_quarter_disclosure"])))
+    rows.append(("Verification", esc(record.get("note") or "Scored directly from primary company earnings releases and SEC filings under the original as-reported accounting definition.")))
+    rows_html = "".join(
+        f'<div class="py-2.5 grid sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5"><dt class="text-sm font-normal text-slate-500">{k}</dt>'
+        f'<dd class="text-sm font-normal text-slate-900 tabular-nums leading-relaxed [overflow-wrap:anywhere]">{v}</dd></div>'
+        for k, v in rows
+    )
 
     body = f"""    <div class="max-w-3xl mx-auto px-6 py-10">
-      <nav class="text-sm font-normal text-slate-500 flex flex-wrap gap-3 mb-8">
+      <nav class="mb-8">
         <a href="/forecasters.html" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors">← All forecasters</a>
-        <span class="text-slate-400">·</span>
-        <a href="/people/{esc(primary_person)}.html" class="hover:text-slate-900 transition-colors">{esc(record["executives_at_issue"][0]["name"])}</a>
       </nav>
 
-      <section class="{tint} rounded-3xl p-8">
-        <div class="flex flex-wrap items-start justify-between gap-4 mb-2">
-          <div>
-            <p class="text-lg font-normal text-slate-600">{esc(exec_names)}</p>
-            <p class="text-sm tabular-nums text-slate-500 mt-0.5">{esc(record["company"])} {esc(record["period"])} · {esc(record["metric_label"])}</p>
+      <article class="{tint} rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(company)}</span>
+            <span class="text-sm font-normal text-slate-500 whitespace-nowrap">{esc(period)}</span>
           </div>
-          {outcome_pill(record["outcome"])}
+          <span class="{STATIC_PILL} {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span>
         </div>
-
-        <p class="mt-5 text-slate-900 font-normal text-xl sm:text-2xl leading-snug">
-          “{esc(record["guidance_quote"])}”
-        </p>
-
-        <p class="mt-3">
-          <a href="{esc(record["guide_url"])}" target="_blank" rel="noopener noreferrer" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors underline underline-offset-2 inline-flex items-center">
-            Original guidance filing{EXT_ICON}
-          </a>
-        </p>
-
-{outcome_block}
-      </section>
-
-{render_range_bar(record)}
-      <section class="mt-10 space-y-4">
-        <p class="text-sm font-normal text-emerald-600">Guidance details</p>
-        <table class="w-full text-left text-sm font-normal text-slate-800">
-          <tbody>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500 w-44">Stated guidance</td>
-              <td class="py-2 text-slate-900">{esc(record["guidance_text"])} <span class="tabular-nums text-slate-500">(band: {esc(record["band_width"])})</span></td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Reported actual</td>
-              <td class="py-2 tabular-nums text-slate-900">{esc(record["actual_text"])}</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Deviation from midpoint</td>
-              <td class="py-2 tabular-nums text-slate-900">{esc(record["deviation_text"])}</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Published</td>
-              <td class="py-2 text-sm tabular-nums text-slate-500">{esc(format_date(record["guidance_date"]))}</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Period end</td>
-              <td class="py-2 text-sm tabular-nums text-slate-500">{esc(format_date(record["period_end_date"]))}</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Resolved</td>
-              <td class="py-2 text-sm tabular-nums text-slate-500">{esc(format_date(record.get("actual_date")))}</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Version</td>
-              <td class="py-2">{esc(version_label)}</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Attribution</td>
-              <td class="py-2">{esc(record["attribution_type"])}</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-6 text-slate-500">Record status</td>
-              <td class="py-2">
-                <div class="flex flex-wrap gap-2">
-                  {label_pill(record["label"])}
-                  <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(record["company"])}</span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-{revision_note}
-{def_html}
-{mid_q_html}
-
-      <section class="mt-10 space-y-3">
-        <p class="text-sm font-normal text-emerald-600">Attributed executives (locked on issue date)</p>
-        <div class="grid sm:grid-cols-2 gap-4">
-          {"".join(exec_cards)}
+        <h1 class="mt-1.5 text-xl font-medium text-slate-900 leading-snug">{esc(it["mtitle"])}</h1>
+        <div class="mt-3 flex flex-wrap gap-2">{person_pills}</div>
+        {bar}
+        <div class="mt-4 grid grid-cols-2 gap-2.5">
+          <div class="bg-white rounded-xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums">{esc(it["guidance"])}</p></div>
+          <div class="bg-white rounded-xl px-3.5 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums">{esc(it["result"])}</p></div>
         </div>
-      </section>
+        {dev_html}
+        <div class="bg-white rounded-xl px-4 py-3.5 mt-3">
+          <p class="text-base font-normal text-slate-900 leading-relaxed">“{esc(record["guidance_quote"])}”</p>
+          <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1.5">{"".join(sources)}</div>
+        </div>
+        {defbox}
+      </article>
 
-      <section class="mt-10 space-y-2">
-        <p class="text-sm font-normal text-emerald-600">Verification</p>
-        <p class="font-normal text-slate-800 leading-relaxed">
-          {esc(record.get("note") or "Scored directly from primary company earnings releases and SEC filings under the original as-reported accounting definition.")}
-        </p>
-        <p class="pt-3 text-xs text-slate-400">
-          Record ID: <span class="tabular-nums">{esc(rid)}</span> · Scored under Trackrecord.info <a href="/methodology.html" class="text-emerald-700 hover:text-emerald-800 transition-colors">corporate guidance methodology</a>.
+      <section class="bg-slate-50 rounded-2xl p-5 sm:p-6 mt-6">
+        <h2 class="text-base font-medium text-slate-900">Details</h2>
+        <dl class="mt-2 divide-y divide-slate-200/70">{rows_html}</dl>
+        <p class="pt-4 text-xs font-normal text-slate-500">
+          Record ID: <span class="tabular-nums">{esc(rid)}</span> · Scored under the Trackrecord.info <a href="/methodology.html" class="underline decoration-slate-300 underline-offset-4 hover:text-slate-900">corporate guidance methodology</a>.
         </p>
       </section>
     </div>"""

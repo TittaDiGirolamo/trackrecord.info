@@ -40,13 +40,13 @@ def main() -> int:
     people = load_jsonl(REPO_ROOT / "data" / "people.jsonl")
     records = load_jsonl(REPO_ROOT / "data" / "guidance_v1.jsonl")
 
-    if len(people) != 7:
-        errors.append(f"Expected 7 people, got {len(people)}")
-    if len(records) != 79:
-        errors.append(f"Expected 79 records, got {len(records)}")
+    if len(people) != 9:
+        errors.append(f"Expected 9 people, got {len(people)}")
+    if len(records) != 88:
+        errors.append(f"Expected 88 records, got {len(records)}")
     unique_ids = {r["record_id"] for r in records}
-    if len(unique_ids) != 79:
-        errors.append(f"Expected 79 unique record_ids, got {len(unique_ids)}")
+    if len(unique_ids) != 88:
+        errors.append(f"Expected 88 unique record_ids, got {len(unique_ids)}")
 
     # Required files
     required = [
@@ -186,7 +186,7 @@ def main() -> int:
     # v1.6: Forecast cards use company pills (no plain-text "NVIDIA · FY…" headers)
     for pg in [REPO_ROOT / "index.html", *sorted((REPO_ROOT / "people").glob("*.html"))]:
         txt = pg.read_text(encoding="utf-8")
-        if re.search(r'text-slate-500">(NVIDIA|ASML|Microsoft) · ', txt) or "+ esc(it.title) +" in txt:
+        if re.search(r'text-slate-500">(NVIDIA|ASML|Microsoft|Meta) · ', txt) or "+ esc(it.title) +" in txt:
             errors.append(f"v1.6: plain-text company header on Forecast card in {pg.relative_to(REPO_ROOT)}")
         if 'bg-emerald-50 text-emerald-700">\' + esc(it.company)' not in txt and "esc(it.company)" not in txt:
             errors.append(f"v1.6: company pill missing in card template of {pg.relative_to(REPO_ROOT)}")
@@ -223,7 +223,7 @@ def main() -> int:
 
     print(
         f"VERIFICATION PASSED: {len(public_pages)} public HTML pages checked, "
-        f"79 unique records, 0 broken internal links, 0 forbidden terms, 0 double-counting."
+        f"88 unique records, 0 broken internal links, 0 forbidden terms, 0 double-counting."
     )
     return 0
 

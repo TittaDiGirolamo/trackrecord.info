@@ -45,6 +45,10 @@ _AVATAR_PALETTE = [
     "bg-purple-600",
     "bg-teal-700",
     "bg-slate-600",
+    "bg-zinc-600",
+    "bg-stone-600",
+    "bg-blue-800",
+    "bg-indigo-800",
 ]
 # Semantic outcome colours are never avatar colours (permanent rule, VISUAL_SYSTEM.md).
 _AVATAR_EXCLUDED = ("rose", "red", "pink", "emerald", "green", "lime", "amber", "yellow", "orange", "sky")
@@ -1164,6 +1168,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         {"type": "topic", "label": "NVIDIA", "hint": "Company", "value": "NVIDIA", "terms": "nvidia company"},
         {"type": "topic", "label": "ASML", "hint": "Company", "value": "ASML", "terms": "asml company"},
         {"type": "topic", "label": "Microsoft", "hint": "Company", "value": "Microsoft", "terms": "microsoft msft company"},
+        {"type": "topic", "label": "Meta", "hint": "Company", "value": "Meta", "terms": "meta platforms company"},
         {"type": "topic", "label": "Revenue", "hint": "Metric", "value": "Revenue", "terms": "revenue sales metric"},
         {"type": "topic", "label": "Gross margin", "hint": "Metric", "value": "Gross margin", "terms": "gross margin metric"},
     ]

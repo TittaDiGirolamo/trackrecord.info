@@ -609,6 +609,7 @@
           try {
             var res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } });
             if (res.ok) {
+              if (typeof window.plausible === 'function') window.plausible('signup', { props: { location: 'homepage' } });
               status.textContent = 'Subscribed. You will receive earnings alerts.';
               status.className = 'mt-3 text-sm font-normal text-emerald-700';
               form.reset();

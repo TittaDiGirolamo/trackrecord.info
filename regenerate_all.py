@@ -1326,6 +1326,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
           try {{
             var res = await fetch(form.action, {{ method: 'POST', body: new FormData(form), headers: {{ 'Accept': 'application/json' }} }});
             if (res.ok) {{
+              if (typeof window.plausible === 'function') window.plausible('signup', {{ props: {{ location: 'homepage' }} }});
               status.textContent = 'Subscribed. You will receive earnings alerts.';
               status.className = 'mt-3 text-sm font-normal text-emerald-700';
               form.reset();
@@ -1630,6 +1631,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
             headers: { 'Accept': 'application/json' }
           });
           if (res.ok) {
+            if (typeof window.plausible === 'function') window.plausible('signup', { props: { location: 'profile' } });
             status.textContent = 'Subscribed. You will receive updates for this executive.';
             status.className = 'text-sm font-normal text-emerald-700';
             form.reset();
@@ -1847,6 +1849,7 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
             try {{
               var res = await fetch(form.action, {{ method: 'POST', body: new FormData(form), headers: {{ 'Accept': 'application/json' }} }});
               if (res.ok) {{
+                if (typeof window.plausible === 'function') window.plausible('signup', {{ props: {{ location: 'statement' }} }});
                 status.textContent = 'Subscribed. We will email you when this resolves.';
                 status.className = 'mt-3 text-sm font-normal text-emerald-700';
                 form.reset();

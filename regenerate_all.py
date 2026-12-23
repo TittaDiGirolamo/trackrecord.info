@@ -45,6 +45,10 @@ _AVATAR_PALETTE = [
     "bg-purple-600",
     "bg-teal-700",
     "bg-slate-600",
+    "bg-zinc-600",
+    "bg-stone-600",
+    "bg-blue-800",
+    "bg-indigo-800",
 ]
 # Semantic outcome colours are never avatar colours (permanent rule, VISUAL_SYSTEM.md).
 _AVATAR_EXCLUDED = ("rose", "red", "pink", "emerald", "green", "lime", "amber", "yellow", "orange", "sky")
@@ -1100,7 +1104,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
             Verify executive guidance against reported results
           </h1>
           <p class="max-w-xl text-lg font-normal text-slate-600 leading-relaxed mb-8">
-            Trackrecord.info logs official financial guidance issued by named executives and compares every forecast against reported outcomes from primary filings — showing whether results landed within, above, or below management's stated range.
+            Trackrecord.info logs official revenue and margin guidance issued by named executives and compares it against reported GAAP outcomes from primary filings — showing whether results landed within, above, or below management's stated range.
           </p>
           <div class="relative max-w-xl" id="hero-search-wrapper">
             <i class="fa-solid fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none" aria-hidden="true"></i>
@@ -1164,6 +1168,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         {"type": "topic", "label": "NVIDIA", "hint": "Company", "value": "NVIDIA", "terms": "nvidia company"},
         {"type": "topic", "label": "ASML", "hint": "Company", "value": "ASML", "terms": "asml company"},
         {"type": "topic", "label": "Microsoft", "hint": "Company", "value": "Microsoft", "terms": "microsoft msft company"},
+        {"type": "topic", "label": "Meta", "hint": "Company", "value": "Meta", "terms": "meta platforms company"},
         {"type": "topic", "label": "Revenue", "hint": "Metric", "value": "Revenue", "terms": "revenue sales metric"},
         {"type": "topic", "label": "Gross margin", "hint": "Metric", "value": "Gross margin", "terms": "gross margin metric"},
     ]

@@ -696,10 +696,10 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
               f'<span class="font-medium">Definition change</span> · {esc(it["defnote"])}</div>') if it.get("defnote") else ""
     return (
         f'        <article class="stmt-card p-6 rounded-3xl {STMT_TINT[it["outcome"]]} flex flex-col justify-between gap-4">'
-        f'<div class="space-y-4"><div class="flex items-start justify-between gap-2"><div class="min-w-0">'
-        f'<p class="text-sm font-normal text-slate-500">{esc(it["title"])}</p>'
-        f'<a href="{href}" class="block mt-0.5 text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">{esc(it["mtitle"])}</a></div>'
+        f'<div class="space-y-4"><div><div class="flex items-center justify-between gap-2">'
+        f'<p class="min-w-0 text-sm font-normal text-slate-500">{esc(it["title"])}</p>'
         f'<span class="{STATIC_PILL} {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span></div>'
+        f'<a href="{href}" class="block mt-1 text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">{esc(it["mtitle"])}</a></div>'
         + (f'<div class="flex flex-wrap gap-1.5">{"".join(pills)}</div>' if pills else "") + f'{bar}'
         f'<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>'
         f'<p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">{esc(it["guidance"])}</p></div>'
@@ -860,10 +860,10 @@ STMT_JS = r"""  <script>
           '';
         var defbox = it.defnote ? '<div class="bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs leading-relaxed"><span class="font-medium">Definition change</span> · ' + esc(it.defnote) + '</div>' : '';
         return '<article class="stmt-card p-6 rounded-3xl ' + TINT[it.outcome] + ' flex flex-col justify-between gap-4">' +
-          '<div class="space-y-4"><div class="flex items-start justify-between gap-2"><div class="min-w-0">' +
-          '<p class="text-sm font-normal text-slate-500">' + esc(it.title) + '</p>' +
-          '<a href="' + href + '" class="block mt-0.5 text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">' + esc(it.mtitle) + '</a></div>' +
+          '<div class="space-y-4"><div><div class="flex items-center justify-between gap-2">' +
+          '<p class="min-w-0 text-sm font-normal text-slate-500">' + esc(it.title) + '</p>' +
           '<span class="' + STATIC + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span></div>' +
+          '<a href="' + href + '" class="block mt-1 text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">' + esc(it.mtitle) + '</a></div>' +
           (pills.length ? '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' : '') + bar +
           '<div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p>' +
           '<p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">' + esc(it.guidance) + '</p></div>' +

@@ -134,6 +134,7 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 
 - Profile scorecard: the four white boxes (Below / Within / Above / Pending) are button filter toggles (aria-pressed). Active box gets ring-2 in its semantic colour (rose-600, slate-900, emerald-600, amber-500); clicking again or Clear filters resets. The Outcome pill row is removed from profiles (kept on the homepage).
 - 1-to-1 rule site-wide: unless a Non-GAAP metric pill is selected, both the scorecard and the Forecasts list show GAAP records only; with Non-GAAP selected both switch to include those records. An outcome filter only matches first-guidance records, so counts always equal the scored cards shown.
+- Statement card header: row 1 = Company · Year · Quarter left, outcome pill right (flex items-center justify-between gap-2); row 2 = metric title (text-xl font-medium) at full card width (mt-1), so titles stay on one line on 390px.
 - Profiles never offer the profile owner as a People filter pill; their name in card pills is a static, non-clickable pill. The People row is hidden when there are no co-forecasters.
 
 ---

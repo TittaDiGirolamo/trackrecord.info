@@ -1099,7 +1099,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         <div class="max-w-3xl">
           <div class="{STATIC_PILL} gap-x-2 bg-white text-slate-600 mb-6">
             <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-            <span>v1.6 · People-first corporate guidance</span>
+            <span>People-first corporate guidance</span>
           </div>
           <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight mb-6 text-slate-900">
             Verify executive guidance against reported results

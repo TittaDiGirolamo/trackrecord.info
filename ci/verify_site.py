@@ -183,6 +183,14 @@ def main() -> int:
         if (pending or qual) and "Deviation from midpoint" in txt:
             errors.append(f"v1.6: Deviation from midpoint shown on pending/qualitative {rel}")
 
+    # v1.6: Forecast cards use company pills (no plain-text "NVIDIA · FY…" headers)
+    for pg in [REPO_ROOT / "index.html", *sorted((REPO_ROOT / "people").glob("*.html"))]:
+        txt = pg.read_text(encoding="utf-8")
+        if re.search(r'text-slate-500">(NVIDIA|ASML) · ', txt) or "+ esc(it.title) +" in txt:
+            errors.append(f"v1.6: plain-text company header on Forecast card in {pg.relative_to(REPO_ROOT)}")
+        if 'bg-emerald-50 text-emerald-700">\' + esc(it.company)' not in txt and "esc(it.company)" not in txt:
+            errors.append(f"v1.6: company pill missing in card template of {pg.relative_to(REPO_ROOT)}")
+
     # Person pages: Formspree + UTM + person_id
     for p in people:
         ptext = (REPO_ROOT / "people" / f"{p['person_id']}.html").read_text(encoding="utf-8")

@@ -1169,6 +1169,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         {"type": "topic", "label": "ASML", "hint": "Company", "value": "ASML", "terms": "asml company"},
         {"type": "topic", "label": "Microsoft", "hint": "Company", "value": "Microsoft", "terms": "microsoft msft company"},
         {"type": "topic", "label": "Meta", "hint": "Company", "value": "Meta", "terms": "meta platforms company"},
+        {"type": "topic", "label": "SpaceX", "hint": "Company", "value": "SpaceX", "terms": "spacex spcx company"},
         {"type": "topic", "label": "Revenue", "hint": "Metric", "value": "Revenue", "terms": "revenue sales metric"},
         {"type": "topic", "label": "Gross margin", "hint": "Metric", "value": "Gross margin", "terms": "gross margin metric"},
     ]

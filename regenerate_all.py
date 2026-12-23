@@ -456,6 +456,7 @@ OUTCOME_SOLID = {
     "Below range": "bg-rose-600 text-white",
 }
 OUTCOME_BADGE = dict(OUTCOME_SOLID, **{"Pending": "bg-amber-500 text-white", "Unscored": "bg-white text-slate-600"})
+STMT_TINT = {"Above range": "bg-emerald-50/70", "Within range": "bg-slate-50", "Below range": "bg-rose-50/70", "Pending": "bg-amber-50/70", "Unscored": "bg-slate-50"}
 OUTCOME_DOT = {"Within range": "bg-slate-900", "Above range": "bg-emerald-600", "Below range": "bg-rose-600"}
 STMT_PILL_BASE = "topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors"
 STATIC_PILL = "inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal"
@@ -649,7 +650,7 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
     if it["defchange"]:
         flags += f'<span class="{STATIC_PILL} bg-amber-500 text-white">Definition change</span>'
     return (
-        f'        <article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4">'
+        f'        <article class="stmt-card p-6 rounded-3xl {STMT_TINT[it["outcome"]]} flex flex-col justify-between gap-4">'
         f'<div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0">'
         f'<a href="{href}" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">{esc(it["title"])}</a>{attr}</div>'
         f'<span class="{STATIC_PILL} {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span></div>'
@@ -747,9 +748,11 @@ STMT_JS = r"""  <script>
       var empty = byId('stmt-empty'), clearBtn = byId('stmt-clear'), extraBtn = byId('stmt-extra-toggle'), extraRow = byId('stmt-extra');
       var tr = byId('tr-summary');
       var trDefault = tr ? tr.innerHTML : '';
+      var eyebrow = byId('tr-eyebrow'), eyebrowDefault = eyebrow ? eyebrow.textContent : '';
       var BASE = 'topic-pill inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-xs px-2.5 py-1 rounded-full font-normal transition-colors ';
       var STATIC = 'inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-xs font-normal ';
       var BADGE = { 'Within range': 'bg-slate-200 text-slate-700', 'Above range': 'bg-emerald-600 text-white', 'Below range': 'bg-rose-600 text-white', 'Pending': 'bg-amber-500 text-white', 'Unscored': 'bg-white text-slate-600' };
+      var TINT = { 'Above range': 'bg-emerald-50/70', 'Within range': 'bg-slate-50', 'Below range': 'bg-rose-50/70', 'Pending': 'bg-amber-50/70', 'Unscored': 'bg-slate-50' };
       var DOT = { 'Within range': 'bg-slate-900', 'Above range': 'bg-emerald-600', 'Below range': 'bg-rose-600' };
 
       function esc(v) {
@@ -806,7 +809,7 @@ STMT_JS = r"""  <script>
         var attr = CFG.show_attr ? '<div class="mt-1 text-xs font-normal text-slate-500">' + esc(it.attr) + '</div>' : '';
         var flags = (it.version === 'last' ? '<span class="' + STATIC + 'bg-white text-slate-600">Revised (last)</span>' : '') +
           (it.defchange ? '<span class="' + STATIC + 'bg-amber-500 text-white">Definition change</span>' : '');
-        return '<article class="stmt-card p-6 rounded-3xl bg-slate-100 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-4">' +
+        return '<article class="stmt-card p-6 rounded-3xl ' + TINT[it.outcome] + ' flex flex-col justify-between gap-4">' +
           '<div class="space-y-4"><div class="flex items-start justify-between gap-3"><div class="min-w-0">' +
           '<a href="' + href + '" class="font-medium text-slate-900 hover:text-emerald-700 transition-colors">' + esc(it.title) + '</a>' + attr + '</div>' +
           '<span class="' + STATIC + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span></div>' +
@@ -831,7 +834,7 @@ STMT_JS = r"""  <script>
       }
       function updateTrack(list) {
         if (!tr) return;
-        if (!list) { tr.innerHTML = trDefault; return; }
+        if (!list) { tr.innerHTML = trDefault; if (eyebrow) eyebrow.textContent = eyebrowDefault; return; }
         var ngPicked = active.metric.indexOf('Non-GAAP gross margin') !== -1;
         var first = list.filter(function (it) { return it.version === 'first' && (!it.ng || ngPicked); });
         var ranged = first.filter(function (it) { return it.ranged; });
@@ -850,8 +853,8 @@ STMT_JS = r"""  <script>
             '<span class="w-2 h-2 rounded-full ' + x[1] + '" aria-hidden="true"></span>' + x[0] + '</p>' +
             '<p class="mt-0.5 text-base font-medium text-slate-900 tabular-nums">' + x[2] + '</p></div>';
         }).join('');
-        tr.innerHTML = '<p class="mb-2 text-sm font-normal text-slate-500">' + esc('Filtered track record · ' + labels.join(' · ')) + '</p>' +
-          head + '<div class="mt-3">' + stacked(w, a, b, 'h-2') + '</div>' +
+        if (eyebrow) eyebrow.textContent = 'Filtered track record · ' + labels.join(' · ');
+        tr.innerHTML = head + '<div class="mt-3">' + stacked(w, a, b, 'h-2') + '</div>' +
           '<div class="mt-4 grid grid-cols-2 gap-2.5">' + boxes + '</div>';
       }
       function setExtra(open) {
@@ -1314,7 +1317,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
 
     items = [statement_item(r) for r in p_recs]
     track_html = track_summary_html(
-        "Overall track record (first guidance)",
+        "",
         c["Within range"], c["Above range"], c["Below range"], c["Pending"], c["Unscored"],
     )
 
@@ -1328,7 +1331,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
           <p class="text-sm font-normal text-slate-500 tabular-nums">Below: {m["below"]} · Within: {m["within"]} · Above: {m["above"]} · Median: {esc(m["median"])}</p>
         </div>""")
 
-    outs = [o for o in ("Within range", "Above range", "Below range", "Pending", "Unscored") if any(it["outcome"] == o for it in items)]
+    outs = [o for o in ("Below range", "Within range", "Above range", "Pending", "Unscored") if any(it["outcome"] == o for it in items)]
     metrics = [g for g in ("Revenue / Sales", "Gross margin", "Non-GAAP gross margin") if any(it["metric"] == g for it in items)]
     years = sorted({it["year"] for it in items}, reverse=True)
     quarters = [q for q in ("Q1", "Q2", "Q3", "Q4", "FY") if any(it["quarter"] == q for it in items)]
@@ -1343,11 +1346,11 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
     metric_section = "".join(metric_cards) if metric_cards else '<div class="p-6 rounded-2xl bg-slate-100 md:col-span-3 text-sm font-normal text-slate-600">No ranged resolved first-guidance records yet; see the scorecards below for qualitative and revision records.</div>'
 
     body = f"""    <div class="max-w-5xl mx-auto px-6 py-10">
-      <nav class="text-sm font-normal text-slate-600 mb-8">
-        <a href="/" class="hover:text-slate-900 transition-colors">← All people</a>
+      <nav class="mb-8">
+        <a href="/" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors">← All people</a>
       </nav>
 
-      <div class="text-sm font-normal text-emerald-600 mb-2">Executive profile</div>
+      <div id="tr-eyebrow" class="text-sm font-normal text-emerald-600 mb-2">Overall track record</div>
 
       <section class="bg-slate-100 rounded-3xl p-8 space-y-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
@@ -1616,8 +1619,8 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
     version_label = "Revised (last)" if record["guidance_version"] == "last" else "First"
 
     body = f"""    <div class="max-w-3xl mx-auto px-6 py-10">
-      <nav class="text-sm font-normal text-slate-600 flex flex-wrap gap-3 mb-8">
-        <a href="/" class="hover:text-slate-900 transition-colors">← All people</a>
+      <nav class="text-sm font-normal text-slate-500 flex flex-wrap gap-3 mb-8">
+        <a href="/" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors">← All people</a>
         <span class="text-slate-400">·</span>
         <a href="/people/{esc(primary_person)}.html" class="hover:text-slate-900 transition-colors">{esc(record["executives_at_issue"][0]["name"])}</a>
       </nav>
@@ -1797,7 +1800,7 @@ def build_methodology_page() -> str:
       {"".join(blocks)}
 
       <div class="pt-4">
-        <a href="/" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors">← Back to tracked people</a>
+        <a href="/" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors">← All people</a>
       </div>
     </div>"""
 
@@ -1840,7 +1843,7 @@ def build_archive_index() -> str:
       </div>
 
       <div>
-        <a href="/" class="text-sm font-normal text-emerald-700 hover:text-emerald-800 transition-colors">← Back to tracked people</a>
+        <a href="/" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors">← All people</a>
       </div>
     </div>"""
 

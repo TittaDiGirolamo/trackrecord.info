@@ -106,6 +106,9 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 - **Name line (v1.3b):** under the executive name, one `flex flex-wrap items-center gap-x-2 gap-y-1` line: `[Company pill] [Role]`, identical on homepage cards and profile headers (role wraps below the pill on narrow screens).
 - **One secondary text style on forecaster scorecards:** role, `Overall track record (first guidance)` / `Filtered track record · …`, `met or beat guidance`, `View profile →` and `Inspect statement →` all use `text-sm font-normal text-slate-500`.
 - **Bracketed tolerances:** Guidance shows tolerances in brackets exactly like Result deviations: `74.0% (±50 bps)`, `$108.0B (±2%)`, `€11.0B–€12.0B (±4.3%)` vs `74.8% (+80 bps)`. The bracketed part sits in a `whitespace-nowrap` span so it never splits.
+- **Profile heading (v1.3c):** the eyebrow above the profile forecaster scorecard reads `Overall track record` (it replaces `Executive profile`); no label line inside the card, so it matches the homepage card. When filter pills are active the eyebrow switches to `Filtered track record · …` and resets when filters clear.
+- **Link hierarchy (site-wide):** back/up links are left-aligned with `←` (`← All people` on profiles, statements and methodology); drill-down links are right-aligned with `→` (`View profile →`, `Inspect statement →`). Both use `text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors`.
+- **Outcome-tinted statement scorecards:** Above `bg-emerald-50/70`, Below `bg-rose-50/70`, Pending `bg-amber-50/70`, Within and Unscored `bg-slate-50`; Guidance/Result boxes and topic pills stay `bg-white`. Forecaster scorecards stay neutral. Outcome filter pills are ordered Below · Within · Above.
 
 ---
 

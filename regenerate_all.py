@@ -777,7 +777,7 @@ def render_latest_section(records: list[dict]) -> str:
             if n not in people:
                 people.append(n)
     secondary_rows = [
-        filter_dim_row("Company", [filter_bar_pill("company", "NVIDIA"), filter_bar_pill("company", "ASML")]),
+        filter_dim_row("Company", [filter_bar_pill("company", c) for c in sorted({x["company"] for x in items})]),
         filter_dim_row("Outcome", [filter_bar_pill("outcome", "Below range"), filter_bar_pill("outcome", "Within range"), filter_bar_pill("outcome", "Above range")]),
         filter_dim_row("Year", [filter_bar_pill("year", y) for y in years]),
         filter_dim_row("People", [filter_bar_pill("people", n) for n in sorted(people)]),
@@ -1163,6 +1163,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
     ] + [
         {"type": "topic", "label": "NVIDIA", "hint": "Company", "value": "NVIDIA", "terms": "nvidia company"},
         {"type": "topic", "label": "ASML", "hint": "Company", "value": "ASML", "terms": "asml company"},
+        {"type": "topic", "label": "Microsoft", "hint": "Company", "value": "Microsoft", "terms": "microsoft msft company"},
         {"type": "topic", "label": "Revenue", "hint": "Metric", "value": "Revenue", "terms": "revenue sales metric"},
         {"type": "topic", "label": "Gross margin", "hint": "Metric", "value": "Gross margin", "terms": "gross margin metric"},
     ]

@@ -673,11 +673,14 @@ def result_html(value: str) -> str:
     return f'{esc(main)} <span class="whitespace-nowrap">({esc(rest)}</span>' if sep else esc(value)
 
 
-def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = False) -> str:
+def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = False, self_name: str = "") -> str:
     pills = []
     for d in card_dims:
         v = it[d]
         for x in (v if isinstance(v, list) else [v]):
+            if d == "people" and self_name and x == self_name:
+                pills.append(f'<span class="{STATIC_PILL} bg-white text-slate-700">{esc(x)}</span>')
+                continue
             lbl = it["metric_label"] if (d == "metric" and show_attr and it["metric_label"].startswith(("GAAP ", "Non-GAAP "))) else x
             pills.append(f'<button type="button" data-dim="{d}" data-val="{esc(x)}" class="{STMT_PILL_BASE} bg-white hover:bg-slate-200 text-slate-700">{esc(lbl)}</button>')
     href = f'/statements/{esc(it["id"])}.html'
@@ -813,7 +816,11 @@ STMT_JS = r"""  <script>
         return '<button type="button" data-dim="' + d + '" data-val="' + esc(v) + '" class="' + BASE + (on ? activeCls(d, v) : neutral) + '">' +
           esc(lbl || v) + (on ? ' <span aria-hidden="true">×</span>' : '') + '</button>';
       }
+      function ngPicked() { return active.metric.indexOf('Non-GAAP gross margin') !== -1; }
+      function inScope(it) { return !it.ng || ngPicked(); }
       function matches(it) {
+        if (!inScope(it)) return false;
+        if (active.outcome.length && it.version !== 'first') return false;
         return DIMS.every(function (d) {
           if (!active[d].length) return true;
           var vals = Array.isArray(it[d]) ? it[d] : [it[d]];
@@ -839,6 +846,7 @@ STMT_JS = r"""  <script>
           var v = it[d];
           (Array.isArray(v) ? v : [v]).forEach(function (x) {
             var lbl = (d === 'metric' && CFG.show_attr && /^(GAAP |Non-GAAP )/.test(it.metric_label || '')) ? it.metric_label : x;
+            if (d === 'people' && CFG.self && x === CFG.self) { pills.push('<span class="' + STATIC + 'bg-white text-slate-700">' + esc(x) + '</span>'); return; }
             pills.push(pillHtml(d, x, n, lbl));
           });
         });
@@ -877,9 +885,10 @@ STMT_JS = r"""  <script>
       }
       function updateTrack(list) {
         if (!tr) return;
-        if (!list) { tr.innerHTML = trDefault; if (eyebrow) eyebrow.textContent = eyebrowDefault; return; }
-        var ngPicked = active.metric.indexOf('Non-GAAP gross margin') !== -1;
-        var first = list.filter(function (it) { return it.version === 'first' && (!it.ng || ngPicked); });
+        var filtered = !!list;
+        if (!list && !CFG.outcome_boxes) { tr.innerHTML = trDefault; if (eyebrow) eyebrow.textContent = eyebrowDefault; return; }
+        if (!list) list = ITEMS.filter(inScope);
+        var first = list.filter(function (it) { return it.version === 'first' && inScope(it); });
         var ranged = first.filter(function (it) { return it.ranged; });
         var cnt = function (arr, o) { return arr.filter(function (it) { return it.outcome === o; }).length; };
         var w = cnt(ranged, 'Within range'), a = cnt(ranged, 'Above range'), b = cnt(ranged, 'Below range');
@@ -891,12 +900,17 @@ STMT_JS = r"""  <script>
           ? '<div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">' + (w + a) + '/' + tot + '</span>' +
             '<span class="text-sm font-normal text-slate-500 whitespace-nowrap">met or beat guidance</span></div>'
           : '<div class="flex items-baseline gap-x-2"><span class="text-xl font-medium tracking-tight text-slate-900">No ranged outcomes yet</span></div>';
+        var RING = { 'Below range': 'ring-rose-600', 'Within range': 'ring-slate-900', 'Above range': 'ring-emerald-600', 'Pending': 'ring-amber-500' };
         var boxes = [['Below range', 'bg-rose-600', b], ['Within range', 'bg-slate-300', w], ['Above range', 'bg-emerald-600', a], ['Pending', 'bg-amber-500', pend]].map(function (x) {
-          return '<div class="bg-white rounded-2xl px-3.5 py-3"><p class="flex items-center gap-x-1.5 text-xs font-normal text-slate-500">' +
+          var inner = '<p class="flex items-center gap-x-1.5 text-xs font-normal text-slate-500">' +
             '<span class="w-2 h-2 rounded-full ' + x[1] + '" aria-hidden="true"></span>' + x[0] + '</p>' +
-            '<p class="mt-0.5 text-base font-medium text-slate-900 tabular-nums">' + x[2] + '</p></div>';
+            '<p class="mt-0.5 text-base font-medium text-slate-900 tabular-nums">' + x[2] + '</p>';
+          if (!CFG.outcome_boxes) return '<div class="bg-white rounded-2xl px-3.5 py-3">' + inner + '</div>';
+          var on = isActive('outcome', x[0]);
+          return '<button type="button" data-outcome-box="' + x[0] + '" aria-pressed="' + on + '" aria-label="Filter by ' + x[0] + '" class="outcome-box text-left w-full bg-white rounded-2xl px-3.5 py-3 cursor-pointer transition-shadow ' +
+            (on ? 'ring-2 ' + RING[x[0]] + ' shadow-sm' : 'ring-1 ring-transparent hover:ring-slate-300 hover:shadow-sm') + ' focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900">' + inner + '</button>';
         }).join('');
-        if (eyebrow) eyebrow.textContent = 'Filtered track record · ' + labels.join(' · ');
+        if (eyebrow) eyebrow.textContent = filtered ? 'Filtered track record · ' + labels.join(' · ') : eyebrowDefault;
         tr.innerHTML = head + '<div class="mt-3">' + stacked(w, a, b, 'h-2') + '</div>' +
           '<div class="mt-4 grid grid-cols-2 gap-2.5">' + boxes + '</div>';
       }
@@ -908,7 +922,7 @@ STMT_JS = r"""  <script>
       }
       function render() {
         var n = activeCount();
-        var list = n ? ITEMS.filter(matches) : (DEFAULTS ? DEFAULTS.map(function (i) { return ITEMS[i]; }) : ITEMS.slice());
+        var list = n ? ITEMS.filter(matches) : (DEFAULTS ? DEFAULTS.map(function (i) { return ITEMS[i]; }) : ITEMS.filter(inScope));
         var shown = (MAX && n && !showAll) ? list.slice(0, MAX) : list;
         grid.innerHTML = shown.map(card).join('');
         if (note) {
@@ -943,6 +957,14 @@ STMT_JS = r"""  <script>
       }
       function clearAll() { DIMS.forEach(function (d) { active[d] = []; }); showAll = false; render(); }
       root.addEventListener('click', function (e) {
+        var box = e.target.closest('.outcome-box');
+        if (box) {
+          var ov = box.getAttribute('data-outcome-box');
+          active.outcome = isActive('outcome', ov) ? [] : [ov];
+          showAll = false;
+          render();
+          return;
+        }
         var pill = e.target.closest('.topic-pill');
         if (pill) {
           var d = pill.getAttribute('data-dim'), v = pill.getAttribute('data-val');
@@ -1038,7 +1060,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         <div class="max-w-3xl">
           <div class="{STATIC_PILL} gap-x-2 bg-white text-slate-600 mb-6">
             <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
-            <span>v1.5 · People-first corporate guidance</span>
+            <span>v1.6 · People-first corporate guidance</span>
           </div>
           <h1 class="text-4xl md:text-5xl font-medium tracking-tight leading-tight mb-6 text-slate-900">
             Verify executive guidance against reported results
@@ -1450,20 +1472,19 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
     metrics = [g for g in ("Revenue / Sales", "Gross margin", "Non-GAAP gross margin") if any(it["metric"] == g for it in items)]
     years = sorted({it["year"] for it in items}, reverse=True)
     quarters = [q for q in ("Q1", "Q2", "Q3", "Q4", "FY") if any(it["quarter"] == q for it in items)]
-    card_people = sorted({n for it in items for n in it["people"]})
+    card_people = sorted({n for it in items for n in it["people"]} - {person["name"]})
     PN = "bg-white hover:bg-slate-200 text-slate-700"
     primary_rows = [
         filter_dim_row("Metric", [filter_bar_pill("metric", g, PN) for g in metrics], wrap=True),
     ]
     secondary_rows = [
-        filter_dim_row("Outcome", [filter_bar_pill("outcome", o, PN) for o in outs], wrap=True),
         filter_dim_row("Year", [filter_bar_pill("year", y, PN) for y in years], wrap=True),
         filter_dim_row("Quarter", [filter_bar_pill("quarter", q, PN) for q in quarters], wrap=True),
-        filter_dim_row("People", [filter_bar_pill("people", n, PN) for n in card_people], wrap=True) if len(card_people) > 1 else "",
+        filter_dim_row("People", [filter_bar_pill("people", n, PN) for n in card_people], wrap=True) if card_people else "",
     ]
     extra_row = "".join(secondary_rows)
-    payload = {"items": items, "defaults": None, "card_dims": PROFILE_CARD_DIMS, "max_shown": 0, "show_attr": True, "home": False, "filter_neutral": "bg-white hover:bg-slate-200 text-slate-700"}
-    cards = "\n".join(render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True) for it in items)
+    payload = {"items": items, "defaults": None, "card_dims": PROFILE_CARD_DIMS, "max_shown": 0, "show_attr": True, "home": False, "filter_neutral": "bg-white hover:bg-slate-200 text-slate-700", "outcome_boxes": True, "self": person["name"]}
+    cards = "\n".join(render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True, self_name=person["name"]) for it in items if not it["ng"])
 
     body = f"""    <div class="max-w-5xl mx-auto px-6 py-10">
       <nav class="mb-8">

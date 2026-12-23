@@ -122,16 +122,33 @@ def main() -> int:
     if expected_summary not in idx_text:
         errors.append(f"Homepage summary data missing exact deduplicated count: '{expected_summary}'")
     if "unique records (" in idx_text:
-        errors.append("Homepage hero must not show the loose record-count sentence (v1.5)")
-    if "v1.5 · People-first corporate guidance" not in idx_text:
-        errors.append("Homepage hero badge must read v1.5")
+        errors.append("Homepage hero must not show the loose record-count sentence (v1.6)")
+    if "v1.6 · People-first corporate guidance" not in idx_text:
+        errors.append("Homepage hero badge must read v1.6")
 
-    # v1.5 rules: no parentheticals in roles, no Role timeline / per-metric cards on profiles
+    # v1.6 rules: no parentheticals in roles, no Role timeline / per-metric cards on profiles
     for pg in [REPO_ROOT / "index.html", REPO_ROOT / "forecasters.html", *sorted((REPO_ROOT / "people").glob("*.html"))]:
         txt = pg.read_text(encoding="utf-8")
         for bad in ("(through Q3 FY27 guidance)", "(until April 2024)", "Role timeline", "met or beat</p>", "Definition and reporting-scope notices", "− More filters", "- More filters"):
             if bad in txt:
-                errors.append(f"v1.5 rule violated in {pg.relative_to(REPO_ROOT)}: {bad}")
+                errors.append(f"v1.6 rule violated in {pg.relative_to(REPO_ROOT)}: {bad}")
+
+    # v1.6 rules: clickable outcome boxes, no Outcome row, no self in People row, GAAP-only default cards
+    import json as _json
+    for pg in sorted((REPO_ROOT / "people").glob("*.html")):
+        txt = pg.read_text(encoding="utf-8")
+        rel = pg.relative_to(REPO_ROOT)
+        if '"outcome_boxes":true' not in txt or "data-outcome-box" not in txt:
+            errors.append(f"v1.6: clickable outcome boxes missing in {rel}")
+        if ">Outcome</span>" in txt:
+            errors.append(f"v1.6: Outcome filter row present in {rel}")
+        m = _json.loads(txt.split('id="stmt-data">',1)[1].split(chr(60)+'/script>',1)[0].replace(chr(60)+chr(92)+'/', chr(60)+'/'))
+        self_name = m.get("self")
+        if self_name and f'data-dim="people" data-val="{self_name}"' in txt:
+            errors.append(f"v1.6: own name {self_name} is a People filter pill in {rel}")
+        grid = txt.split('id="stmt-grid"', 1)[1].split('id="stmt-empty"', 1)[0]
+        if "Non-GAAP gross margin" in grid:
+            errors.append(f"v1.6: Non-GAAP card in GAAP default grid of {rel}")
 
     # Person pages: Formspree + UTM + person_id
     for p in people:

@@ -129,6 +129,13 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 - Roles never carry parentheticals ("Founder & CEO", not "Founder & CEO (through …)"). Dates stay in the data.
 - Definition changes are shown as a yellow notice inside the statement card (bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs), below Guidance/Result and above "Inspect statement →".
 
+
+## v1.6 — Clickable outcomes and GAAP consistency (Dec 2026)
+
+- Profile scorecard: the four white boxes (Below / Within / Above / Pending) are button filter toggles (aria-pressed). Active box gets ring-2 in its semantic colour (rose-600, slate-900, emerald-600, amber-500); clicking again or Clear filters resets. The Outcome pill row is removed from profiles (kept on the homepage).
+- 1-to-1 rule site-wide: unless a Non-GAAP metric pill is selected, both the scorecard and the Forecasts list show GAAP records only; with Non-GAAP selected both switch to include those records. An outcome filter only matches first-guidance records, so counts always equal the scored cards shown.
+- Profiles never offer the profile owner as a People filter pill; their name in card pills is a static, non-clickable pill. The People row is hidden when there are no co-forecasters.
+
 ---
 
 ## 5. Page layouts

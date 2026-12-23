@@ -3,6 +3,8 @@
 Single source of truth for every public page: homepage, executive profiles (`/people/`), statement pages (`/statements/`), Methodology.
 When a page diverges from this document, the document wins. Update this file first, then `regenerate_all.py`.
 
+**Hard core value — Simplicity:** every element, label, metric and link must earn its place for the investor or be deleted. Applied via The Algorithm: question every requirement, delete, then simplify what remains. Every rule below is downstream of this; when a new element is proposed, the default answer is *delete it*.
+
 **Default rule:** everything in sections 1–7 auto-applies to new pages and components without asking. Only items in section 9 need Koen's decision.
 
 ---
@@ -81,9 +83,11 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 
 **Live track record (profiles):** bar, counts and median recompute live from the active pills. Headline counts use **first guidance with a range only**; `last` revisions never count.
 
+**GAAP-only headline score (v1.1):** the headline ratio, stacked bar, counts and median boxes on homepage executive cards **and** `/people/` headers exclude `non_gaap_gross_margin`, so gross margin is never double-weighted (NVIDIA: Revenue 8 + GAAP gross margin 8 = `5/16`). Homepage and profile headline must always show the same number. Non-GAAP stays in the data, on `/statements/`, as its own `Non-GAAP gross margin` metric pill and scorecards on profiles, and as a per-metric block labelled `· context, not in headline score`. Live filter: Non-GAAP records count only when the `Non-GAAP gross margin` pill is explicitly active. Label beside the ratio is always `forecasts within range` (`whitespace-nowrap`); never the jargon line `First-guidance ranged outcomes` on cards.
+
 **Unit-safe median:** one prominent median when the selection has one unit (`%` or `bps`); per-metric medians when units are mixed. **Never combine % and bps into one median.**
 
-**Profile median readout:** the median(s) in the profile header track record (static and live-filtered) use the same label-over-value family as the scorecard Guidance/Result readout — never a wrapping prose line. One white cell per unit (`bg-white rounded-2xl p-3.5`, no borders) inside the `bg-slate-100` card: label `text-xs text-slate-500` (short metric name + `median`, parentheticals such as `(US GAAP)` dropped; `Median deviation` when the selection has one unit), value `text-base font-medium text-slate-900 tabular-nums mt-0.5`. Two units → `grid grid-cols-2 gap-3 mt-4`; one unit → single cell (`max-w-[12rem]`). Homepage executive cards keep their compact `label · within/total · med value` rows in a 2-column grid (`grid-cols-[minmax(0,1fr)_auto]`) with `whitespace-nowrap text-right tabular-nums` on the right column so figures align flush-right on one line. Executive names never truncate (`truncate` omitted); company badge and plain-text role (never topic pills) sit below the name.
+**Profile median readout:** the median(s) in the profile header track record (static and live-filtered) use the same label-over-value family as the scorecard Guidance/Result readout — never a wrapping prose line. One white cell per unit (`bg-white rounded-2xl p-3.5`, no borders) inside the `bg-slate-100` card: label `text-xs text-slate-500` (short metric name + `median`, parentheticals such as `(US GAAP)` dropped; `Median deviation` when the selection has one unit), value `text-base font-medium text-slate-900 tabular-nums mt-0.5`. Two units → `grid grid-cols-2 gap-3 mt-4`; one unit → single cell (`max-w-[12rem]`). Homepage executive cards use the **identical** white median boxes (v1.1): because headline metrics are GAAP-only, every executive gets two symmetrical boxes (`Revenue median` + `GAAP gross margin median`; `Total net sales median` + `Gross margin median`), no per-metric text rows. Executive names never truncate (`truncate` omitted); company badge and plain-text role (never topic pills) sit below the name.
 
 ---
 
@@ -91,7 +95,7 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 
 ### Homepage (top → bottom)
 1. Sticky 3-column nav, `max-w-7xl`: `T` logo (`w-7 h-7 bg-slate-900 rounded-lg`) + wordmark · links · `Follow` (`bg-slate-500 rounded-2xl`); mobile menu. No bottom border.
-2. Full-bleed `bg-slate-100` hero: white version badge with pulsing green dot, title, search box.
+2. Full-bleed `bg-slate-100` hero: white version badge with pulsing green dot (`v1.1 · People-first corporate guidance`), title, search box, site totals. **No `Read methodology →` link in the hero** — Methodology lives in the nav and footer only.
 3. People grid: **max 3 cards visible** + `Show all N executives` / `Show top 3` (hidden while searching/filtering).
 4. `Latest statements`: **3 varied default cards** from scored **GAAP** statements only (`non_gaap_gross_margin` excluded from the homepage feed to avoid back-to-back NVIDIA gross margin duplicates; kept intact on `/people/` and `/statements/`), with range bars + dimension-grouped topic pills.
 5. `Earnings alerts`: distinct `bg-white ring-1 ring-slate-900 rounded-3xl` CTA card with one `bg-slate-100` email field + button, Formspree `xjgznjrr`, `source=homepage` + UTM. Always **below** the data, never a pop-up, never above the fold.

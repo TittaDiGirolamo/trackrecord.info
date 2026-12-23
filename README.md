@@ -1,3 +1,5 @@
+> **Core value — Simplicity:** every element, label, metric and link must earn its place for the investor or be deleted. Applied via The Algorithm: question every requirement, delete, then simplify what remains. Current design rules: [trackrecord-design-principles/](trackrecord-design-principles/VISUAL_SYSTEM.md).
+
 # Phase 1 – Canonical Brier Scoring Foundation
 
 Single source of truth + pure Brier scores + atomic regeneration + CI consistency gate + probability provenance.

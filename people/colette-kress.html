@@ -255,6 +255,7 @@
             headers: { 'Accept': 'application/json' }
           });
           if (res.ok) {
+            if (typeof window.plausible === 'function') window.plausible('signup', { props: { location: 'profile' } });
             status.textContent = 'Subscribed. You will receive updates for this executive.';
             status.className = 'text-sm font-normal text-emerald-700';
             form.reset();

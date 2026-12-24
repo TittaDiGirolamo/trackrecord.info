@@ -10,6 +10,7 @@ import hashlib
 import re
 import html
 import json
+import urllib.parse
 import statistics
 from collections import defaultdict
 from datetime import datetime
@@ -93,6 +94,35 @@ def next_check_html(records: list[dict]) -> str:
     else:
         when = f'on <a href="{esc(url)}" target="_blank" rel="noopener" class="text-emerald-700 hover:text-emerald-800 transition-colors">{esc(format_date(date))}</a>'
     return f'<p class="mt-3 text-sm font-normal text-slate-600" data-next-check>Next scheduled check: <span class="text-slate-900">{label}</span> {when}</p>'
+
+
+# Text-fragment deep link (#:~:text=) to the exact guidance quote in the guidance source.
+# ASML annual outlook bullets carry no closing period in the source, while the stored
+# quote adds one; the stored quote text itself is left unchanged.
+QUOTE_FRAGMENT_DROP_FINAL_PERIOD = {
+    "guid-asml-fy2024-sales-first",
+    "guid-asml-fy2024-sales-last",
+    "guid-asml-fy2025-sales-first",
+    "guid-asml-fy2025-sales-last",
+    "guid-asml-fy2025-gm-first",
+    "guid-asml-fy2025-gm-last",
+    "guid-asml-fy2026-sales-first",
+    "guid-asml-fy2026-sales-last",
+    "guid-asml-fy2026-gm-first",
+    "guid-asml-fy2026-gm-last",
+}
+
+
+def guidance_quote_url(record: dict) -> str:
+    """Return guide_url with a text fragment pointing at the full guidance quote."""
+    url = record["guide_url"]
+    quote = " ".join(str(record.get("guidance_quote") or "").split())
+    if record["record_id"] in QUOTE_FRAGMENT_DROP_FINAL_PERIOD and quote.endswith("."):
+        quote = quote[:-1]
+    if not quote or "#" in url:
+        return url
+    fragment = urllib.parse.quote(quote, safe="").replace("-", "%2D")
+    return f"{url}#:~:text={fragment}"
 
 
 def esc(value: object) -> str:
@@ -1798,7 +1828,7 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
         dev_html = (f'<div class="bg-white rounded-xl px-3.5 py-2.5 mt-2.5 flex items-center justify-between gap-3">'
                     f'<p class="text-xs font-normal text-slate-500">Deviation from midpoint</p>'
                     f'<p class="text-sm font-medium text-slate-900 tabular-nums">{esc(dev)}</p></div>')
-    sources = [f'<a href="{esc(record["guide_url"])}" target="_blank" rel="noopener noreferrer" class="{link_cls}">Original guidance filing{EXT_ICON}</a>']
+    sources = [f'<a href="{esc(guidance_quote_url(record))}" target="_blank" rel="noopener noreferrer" class="{link_cls}">Original guidance filing{EXT_ICON}</a>']
     if record.get("actual_url"):
         sources.append(f'<a href="{esc(record["actual_url"])}" target="_blank" rel="noopener noreferrer" class="{link_cls}">Primary results filing{EXT_ICON}</a>')
     defbox = ""

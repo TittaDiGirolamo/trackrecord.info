@@ -215,6 +215,61 @@ def main() -> int:
         if "window.plausible('statement_opened'" not in stext:
             errors.append(f"Missing Plausible statement_opened event on statements/{r['record_id']}.html")
 
+    # Q1 distribution fixes: social preview tags, sitemap.xml, robots.txt, archive link only in footer
+    og_required = [
+        '<meta property="og:type" content="website">',
+        '<meta property="og:site_name" content="Trackrecord.info">',
+        '<meta property="og:title" content=',
+        '<meta property="og:description" content=',
+        '<meta property="og:url" content=',
+        '<meta property="og:image" content="https://trackrecord.info/og-image.png">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        '<meta name="twitter:title" content=',
+        '<meta name="twitter:description" content=',
+        '<meta name="twitter:image" content="https://trackrecord.info/og-image.png">',
+    ]
+    for page in public_pages:
+        text = page.read_text(encoding="utf-8")
+        rel = page.relative_to(REPO_ROOT)
+        for token in og_required:
+            if text.count(token) != 1:
+                errors.append(f"Social preview tag missing or duplicated in {rel}: {token}")
+        nav_html = text.split('<nav id="main-nav"', 1)[1].split("</nav>", 1)[0] if '<nav id="main-nav"' in text else ""
+        if 'href="/archive/wc2026/"' in nav_html:
+            errors.append(f"Archive link still in top navigation of {rel}")
+        footer_html = text.split("<footer", 1)[1] if "<footer" in text else ""
+        if 'href="/archive/wc2026/"' not in footer_html:
+            errors.append(f"World Cup 2026 archive link missing from footer of {rel}")
+    if not (REPO_ROOT / "og-image.png").exists():
+        errors.append("Missing og-image.png")
+
+    sitemap = REPO_ROOT / "sitemap.xml"
+    if not sitemap.exists():
+        errors.append("Missing sitemap.xml")
+    else:
+        import xml.etree.ElementTree as ET
+        try:
+            root = ET.parse(sitemap).getroot()
+            locs = {el.text for el in root.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
+            expected_locs = {"https://trackrecord.info/", "https://trackrecord.info/forecasters.html", "https://trackrecord.info/methodology.html"}
+            expected_locs |= {f"https://trackrecord.info/people/{p['person_id']}.html" for p in people}
+            expected_locs |= {f"https://trackrecord.info/statements/{r['record_id']}.html" for r in records}
+            if locs != expected_locs:
+                errors.append(f"sitemap.xml URLs differ from active public pages: missing {sorted(expected_locs - locs)}, extra {sorted(locs - expected_locs)}")
+        except ET.ParseError as exc:
+            errors.append(f"sitemap.xml is not valid XML: {exc}")
+
+    robots = REPO_ROOT / "robots.txt"
+    if not robots.exists():
+        errors.append("Missing robots.txt")
+    else:
+        robots_text = robots.read_text(encoding="utf-8")
+        for token in ("User-agent: *", "Allow: /", "Sitemap: https://trackrecord.info/sitemap.xml"):
+            if token not in robots_text:
+                errors.append(f"robots.txt missing {token!r}")
+
     if errors:
         print("VERIFICATION FAILED:")
         for e in errors:

@@ -310,7 +310,6 @@ def render_shell(
     nav_items = [
         ("/forecasters.html", "Forecasters", "forecasters"),
         ("/methodology.html", "Methodology", "methodology"),
-        ("/archive/wc2026/", "Archive", "archive"),
     ]
     desktop_links = []
     mobile_links = []
@@ -334,9 +333,13 @@ def render_shell(
   <meta property="og:description" content="{esc(description)}">
   <meta property="og:site_name" content="Trackrecord.info">
   <meta property="og:locale" content="en_US">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://trackrecord.info/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{esc(title)}">
   <meta name="twitter:description" content="{esc(description)}">
+  <meta name="twitter:image" content="https://trackrecord.info/og-image.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
@@ -2018,6 +2021,16 @@ def build_methodology_page() -> str:
         ),
     ]
 
+    reading_outcomes_html = """        <section class="space-y-2">
+          <h2 class="text-xl md:text-2xl font-medium tracking-tight text-slate-900">10. Reading the outcome distribution</h2>
+          <p class="font-normal text-slate-800 leading-relaxed">
+            Large public companies frequently issue guidance as a range, and those ranges are often set conservatively. A high share of Within range and Above range outcomes therefore reflects common corporate guidance practices rather than an automatic endorsement of a forecast. Across all resolved ranged records on this site, 69 of 72 (95.8%) landed within or above the stated range.
+          </p>
+          <p class="font-normal text-slate-800 leading-relaxed">
+            To judge a record, look at the stated band width and the deviation from the guidance midpoint shown on each statement page, and inspect the concrete misses. For example, <a href="/statements/guid-nvda-fy26-q1-gaap-gm.html" class="underline decoration-slate-300 underline-offset-4 hover:text-slate-900">NVIDIA guided Q1 FY2026 GAAP gross margin to 70.6% ± 50 bps</a> (a range of 70.1% to 71.1%); the reported result was 60.5%, 1,010 basis points below the midpoint, which is scored Below range.
+          </p>
+        </section>"""
+
     blocks = []
     for heading, text in sections:
         blocks.append(f"""        <section class="space-y-2">
@@ -2041,6 +2054,7 @@ def build_methodology_page() -> str:
 
     <div class="max-w-3xl mx-auto px-6 py-12 space-y-10">
       {"".join(blocks)}
+{reading_outcomes_html}
 
       <div class="pt-4">
         <a href="/forecasters.html" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors">← All forecasters</a>
@@ -2097,6 +2111,26 @@ def build_archive_index() -> str:
         body_html=body,
         active_nav="archive",
     )
+
+
+SITE_URL = "https://trackrecord.info"
+
+ROBOTS_TXT = """User-agent: *
+Allow: /
+
+Sitemap: https://trackrecord.info/sitemap.xml
+"""
+
+
+def write_sitemap(people: list[dict], records: list[dict]) -> None:
+    """Write sitemap.xml with every active canonical public URL, kept in sync on each regeneration."""
+    paths = ["/", "/forecasters.html", "/methodology.html"]
+    paths += [f"/people/{p['person_id']}.html" for p in people]
+    paths += [f"/statements/{r['record_id']}.html" for r in records]
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    lines += [f"  <url><loc>{SITE_URL}{path}</loc></url>" for path in paths]
+    lines.append("</urlset>")
+    (REPO_ROOT / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -2156,6 +2190,9 @@ def main() -> None:
         (statements_dir / f"{r['record_id']}.html").write_text(
             build_statement_page(r, all_by_id, superseded_by), encoding="utf-8"
         )
+
+    write_sitemap(people, records)
+    (REPO_ROOT / "robots.txt").write_text(ROBOTS_TXT, encoding="utf-8")
 
     print(
         f"Generated index.html, methodology.html, archive/wc2026/index.html, {len(people)} people pages, and {len(records)} statement pages."

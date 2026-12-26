@@ -223,10 +223,10 @@ def render_svg(s, index, mobile=False):
     neg = sorted(i for i in outliers if values[i] < 0)
     pos = sorted(i for i in outliers if values[i] > 0)
 
-    W, H = (327, 250) if mobile else (920, 330)
+    W, H = (279, 230) if mobile else (920, 330)
     if mobile:
         L = 34 if unit == "percent" else 43
-        R, T, bottom = 10, 8, 204
+        R, T, bottom = 10, 8, 196
     else:
         L = 54 if unit == "percent" else 62
         R, T, bottom = 12, 8, 286
@@ -362,7 +362,7 @@ def render_svg(s, index, mobile=False):
             upper_e[e] = (upper_e[e][0], upper[src][1])
             lower_e[e] = (lower_e[e][0], lower[src][1])
 
-    P.append(f'<polygon points="{pts(upper_e + lower_e[::-1])}" fill="#e2e8f0" fill-opacity="0.9"/>')
+    P.append(f'<polygon points="{pts(upper_e + lower_e[::-1])}" fill="#dce3ed" fill-opacity="0.9"/>')
     for seq in (upper_e, lower_e):
         P.append(f'<polyline points="{pts(seq)}" fill="none" stroke="#cbd5e1" stroke-width="1.25"/>')
     P.append(f'<line x1="{left}" y1="{zero:.1f}" x2="{right}" y2="{zero:.1f}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>')
@@ -592,21 +592,20 @@ def guidance_text(r):
 
 
 CSS = """
-.pts{margin-top:24px;font-feature-settings:"tnum" 1}
+.pts{margin:48px 0;padding:0;min-width:0;font-feature-settings:"tnum" 1}
 .pts [hidden]{display:none!important}
-.pts-switch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-.pts-switch button{border:0;border-radius:999px;padding:6px 12px;background:#f1f5f9;color:#475569;font-size:12.5px;font-weight:500;line-height:1.4;cursor:pointer}
-.pts-switch button[aria-pressed="true"]{background:#e2e8f0;color:#0f172a}
-.pts-switch button:hover{background:#e2e8f0}
-.pts-card{background:#f8fafc;border-radius:24px;padding:24px 28px 20px}
-.pts-title{margin:0;padding:0 4px;font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color:#0f172a}
+.pts-switch{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 10px}
+.pts-switch button{border:0;border-radius:999px;padding:3px 10px;background:transparent;color:#64748b;font-size:12px;font-weight:400;line-height:1.4;cursor:pointer}
+.pts-switch button[aria-pressed="true"]{background:#e2e8f0;color:#334155;font-weight:500}
+.pts-switch button:hover{background:#e2e8f0;color:#334155}
+.pts-title{margin:0;padding:0;font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color:#0f172a}
 .pts-chart{margin-top:8px}
 .pts-svg{display:block;width:100%;height:auto;overflow:visible;font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .pts-mobile{display:none}
 .pts-point{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
 .pts-point .pts-ring{visibility:hidden;pointer-events:none}
 .pts-point[aria-expanded="true"] .pts-ring,.pts-point:focus-visible .pts-ring{visibility:visible}
-.pts-detail{margin:12px 4px 16px;padding:14px 16px;background:#fff;border-radius:16px}
+.pts-detail{margin:12px 0 16px;padding:14px 16px;background:#fff;border-radius:16px}
 .pts-detail-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pts-detail-period{font-size:14px;font-weight:500;color:#0f172a}
 .pts-badge{display:inline-flex;align-items:center;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:500;line-height:1.5}
@@ -616,22 +615,17 @@ CSS = """
 .pts-fields dt{font-size:11.5px;color:#64748b;margin:0 0 2px}
 .pts-fields dd{font-size:13.5px;font-weight:500;color:#0f172a;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .pts-detail a{font-size:12.5px;font-weight:500;color:#334155;text-decoration:underline;text-underline-offset:3px}
-.pts-sum{margin:2px 0 0;padding:0 4px;font-size:13px;line-height:1.5;color:#475569;font-variant-numeric:tabular-nums}
+.pts-sum{margin:2px 0 0;padding:0;font-size:13px;line-height:1.5;color:#475569;font-variant-numeric:tabular-nums}
 .pts-sum b{font-weight:500;color:#0f172a}
-.pts-foot{margin-top:18px;padding:0 4px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 6px;text-align:center;font-size:11px;line-height:1.4;color:#94a3b8}
-.pts-foot .pts-brand{font-size:11.5px;letter-spacing:.01em}
 .pts button:focus-visible,.pts a:focus-visible{outline:2px solid #64748b;outline-offset:2px}
 @media(max-width:640px){
-.pts{margin:16px -12px 0}
+.pts{margin:36px 0}
 .pts-switch{gap:4px;margin-bottom:10px}
-.pts-switch button{padding:5px 7px;font-size:11.5px}
-.pts-card{padding:16px 12px 16px}
+.pts-switch button{padding:3px 8px;font-size:11.5px}
 .pts-title{font-size:15.5px}
 .pts-desktop{display:none}
 .pts-mobile{display:block}
-.pts-sum{font-size:11.5px}
-.pts-foot{flex-direction:column;gap:4px}
-.pts-foot .pts-sep{display:none}
+.pts-sum{font-size:11px;letter-spacing:-.3px;word-spacing:-1px;font-feature-settings:normal;font-variant-numeric:proportional-nums;text-wrap:balance}
 .pts-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pts-detail{padding:12px}
 }
@@ -711,7 +705,6 @@ def render_time_series(records):
                 f'aria-controls="pts-panel-{i}">{esc(switch_label)}</button>'
             )
         out.append("</div>")
-    out.append('<div class="pts-card">')
 
     badge_styles = {
         "Above range": "background:#ecfdf5;color:#047857",
@@ -761,9 +754,5 @@ def render_time_series(records):
         )
         out.append("</div>")
 
-    out.append(
-        '<div class="pts-foot"><span>Source: Official earnings releases &amp; SEC filings</span>'
-        '<span class="pts-sep" aria-hidden="true">·</span><span class="pts-brand">Trackrecord.info</span></div>'
-    )
-    out.append("</div>" + JS + "</section>")
+    out.append(JS + "</section>")
     return "".join(out)

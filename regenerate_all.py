@@ -1565,7 +1565,8 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
     cards = "\n".join(render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True, self_name=person["name"]) for it in items if not it["ng"])
 
     time_series = render_time_series(p_recs)
-    time_series_html = ("      " + time_series + "\n\n") if time_series else ""
+    time_series_html = ("        " + time_series + "\n") if time_series else ""
+    filter_wrapper_class = "" if time_series else "border-t border-slate-200/80 pt-4 mt-5"
 
     body = f"""    <div class="max-w-5xl mx-auto px-6 py-10">
       <nav class="mb-8">
@@ -1589,7 +1590,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         <div id="tr-summary" class="mt-6 max-w-xl" aria-live="polite">
           {track_html}
         </div>
-        <div class="border-t border-slate-200/80 pt-4 mt-5">
+{time_series_html}        <div class="{filter_wrapper_class}">
           <div id="stmt-filter" class="space-y-2">
             {"".join(primary_rows)}
             <div id="stmt-extra" class="hidden space-y-2">{extra_row}</div>
@@ -1601,7 +1602,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         </div>
       </section>
 
-{time_series_html}      <section class="mt-10">
+      <section class="mt-10">
         <h2 class="text-xl font-medium text-slate-900 mb-4">Forecasts</h2>
         <div id="stmt-grid" class="grid md:grid-cols-2 gap-4">
 {cards}

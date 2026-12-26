@@ -665,7 +665,8 @@ def statement_item(r: dict) -> dict:
         "ng": r.get("metric") == "non_gaap_gross_margin",
         "metric_label": r["metric_label"],
         "quarter": quarter,
-        "year": r["period_end_date"][:4],
+        # Filter by the fiscal year displayed on the card, not the calendar year of the period end.
+        "year": re.search(r"\d{4}", norm_period(period)).group(0),
         "outcome": "Unscored" if r["outcome"].startswith("Unscored") else r["outcome"],
         "outcome_label": r["outcome"],
         "version": r["guidance_version"],

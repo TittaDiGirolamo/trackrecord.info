@@ -551,10 +551,9 @@ def render_svg(s, index, mobile=False):
         desc = f'{period_label(r)}: {outcome}'
         if values[i] is not None:
             desc += f', {deviation(values[i], unit)}'
-        detail_id = f"pts-{index}-detail-{i}"
         P.append(
             f'<g class="pts-point" role="button" tabindex="0" aria-label="{esc(desc)}" '
-            f'aria-expanded="false" aria-controls="{detail_id}" data-point="{i}">'
+            f'aria-expanded="false" aria-controls="stmt-grid" data-point="{i}" data-statement="{esc(r["record_id"])}">'
         )
         P.append(f'<circle class="pts-hit" cx="{cx:.1f}" cy="{cy:.1f}" r="{hit:.1f}" fill="transparent"/>')
         P.append(f'<circle class="pts-ring" cx="{cx:.1f}" cy="{cy:.1f}" r="9.5" fill="none" stroke="#64748b" stroke-width="1.25"/>')
@@ -567,23 +566,6 @@ def render_svg(s, index, mobile=False):
     return "".join(P)
 
 
-def guidance_text(r):
-    lo, hi, unit = r["guidance_low"], r["guidance_high"], r.get("unit")
-
-    def money(v):
-        s = f"{v:,.3f}".rstrip("0").rstrip(".")
-        if "." not in s:
-            s += ".0"
-        return s
-
-    if unit == "percent":
-        return f"{lo:g}%–{hi:g}%"
-    if unit in ("USD_billions", "EUR_billions"):
-        sym = "$" if unit == "USD_billions" else "€"
-        return f"{sym}{money(lo)}B–{sym}{money(hi)}B"
-    return f"{lo:g}–{hi:g}"
-
-
 CSS = """
 .pts{margin:48px 0;padding:0;min-width:0;font-feature-settings:"tnum" 1}
 .pts[hidden],.pts [hidden]{display:none!important}
@@ -594,26 +576,19 @@ CSS = """
 .pts-point{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
 .pts-point .pts-ring{visibility:hidden;pointer-events:none}
 .pts-point[aria-expanded="true"] .pts-ring,.pts-point:focus-visible .pts-ring{visibility:visible}
-.pts-detail{margin:12px 0 16px;padding:14px 16px;background:#fff;border-radius:16px}
-.pts-detail-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pts-detail-period{font-size:14px;font-weight:500;color:#0f172a}
-.pts-badge{display:inline-flex;align-items:center;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:500;line-height:1.5}
-.pts-close{margin-left:auto;border:0;background:transparent;color:#64748b;font-size:20px;line-height:1;width:28px;height:28px;border-radius:999px;cursor:pointer;padding:0}
-.pts-close:hover{background:#f1f5f9;color:#0f172a}
-.pts-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
-.pts-fields dt{font-size:11.5px;color:#64748b;margin:0 0 2px}
-.pts-fields dd{font-size:13.5px;font-weight:500;color:#0f172a;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.pts-detail a{font-size:12.5px;font-weight:500;color:#334155;text-decoration:underline;text-underline-offset:3px}
+.pts-close{display:inline-flex;align-items:center;justify-content:center;flex:none;border:0;background:transparent;color:#64748b;font-size:20px;line-height:1;width:28px;height:28px;margin:-2px -6px -2px 0;border-radius:999px;cursor:pointer;padding:0}
+.pts-close:hover{background:#e2e8f0;color:#0f172a}
+.pts-close:focus-visible{outline:2px solid #64748b;outline-offset:2px}
+.stmt-card-actions{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
 .pts button:focus-visible,.pts a:focus-visible{outline:2px solid #64748b;outline-offset:2px}
 @media(max-width:639.98px){
 .pts{margin:30px 0 24px}
 .pts-desktop{display:none}
 .pts-mobile{display:block}
-.pts-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
-.pts-detail{padding:12px;background:#f8fafc}
 .profile-chart-page{padding:20px 16px 40px}
 .profile-chart-page>nav{margin-bottom:24px}
-.profile-chart-page #tr-summary,.profile-chart-page #tr-eyebrow{display:none}
+.profile-chart-page.metric-filtered #tr-summary,.profile-chart-page #tr-eyebrow{display:none}
+.profile-chart-page #tr-summary>.grid{display:none}
 .profile-chart-page .profile-card{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
 .profile-chart-page .pts[hidden]+.profile-filters{margin-top:28px}
 .profile-chart-page .profile-forecasts{margin-top:32px}
@@ -622,52 +597,6 @@ CSS = """
 .profile-chart-page .pts-svg polygon{fill:#e2e8f0}
 }
 """
-
-JS = """<script>
-(function () {
-  var root = document.querySelector('[data-pts]');
-  if (!root) return;
-  var panels = Array.prototype.slice.call(root.querySelectorAll('[data-pts-panel]'));
-  function select(panel, index) {
-    panel.querySelectorAll('[data-point]').forEach(function (p) {
-      p.setAttribute('aria-expanded', String(p.getAttribute('data-point') === index));
-    });
-    panel.querySelectorAll('[data-pts-detail]').forEach(function (d) {
-      d.hidden = d.getAttribute('data-pts-detail') !== index;
-    });
-  }
-  function toggle(point) {
-    var panel = point.closest('[data-pts-panel]');
-    var index = point.getAttribute('data-point');
-    select(panel, point.getAttribute('aria-expanded') === 'true' ? null : index);
-  }
-  panels.forEach(function (panel) {
-    panel.querySelectorAll('[data-point]').forEach(function (point) {
-      point.addEventListener('click', function () { toggle(point); });
-      point.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          toggle(point);
-        } else if (e.key === 'Escape') {
-          select(panel, null);
-        }
-      });
-    });
-    panel.querySelectorAll('[data-pts-close]').forEach(function (button) {
-      button.addEventListener('click', function () {
-        var detail = button.closest('[data-pts-detail]');
-        var index = detail.getAttribute('data-pts-detail');
-        select(panel, null);
-        var points = panel.querySelectorAll('[data-point="' + index + '"]');
-        for (var i = 0; i < points.length; i++) {
-          if (points[i].getClientRects().length) { points[i].focus({preventScroll: true}); break; }
-        }
-      });
-    });
-  });
-})();
-</script>"""
-
 
 PROFILE_CSS = """
 .profile-page h1{font-size:20px;font-weight:700;line-height:28px;letter-spacing:-.015em}
@@ -678,6 +607,8 @@ PROFILE_CSS = """
 .profile-filters #stmt-extra>div{margin:0}
 .profile-filters #stmt-extra > .pts-sum{margin:4px 0 0;padding:0}
 .profile-filters .pts-sum[hidden]{display:none!important}
+.profile-page.metric-filtered #stmt-grid .stmt-card-title{display:none}
+.profile-page.metric-filtered #stmt-grid .stmt-card-meta{margin-top:0}
 .profile-filters .topic-pill:focus-visible{outline:2px solid #64748b;outline-offset:2px}
 """
 
@@ -688,12 +619,6 @@ def render_time_series(records, summaries=None):
         return ""
 
     out = ['<section class="pts" data-pts aria-label="Quarterly guidance over time">', f"<style>{CSS}</style>"]
-    badge_styles = {
-        "Above range": "background:#ecfdf5;color:#047857",
-        "Within range": "background:#e2e8f0;color:#334155",
-        "Below range": "background:#fff1f2;color:#be123c",
-        "Pending": "background:#fffbeb;color:#b45309",
-    }
     for i, s in enumerate(series):
         unit, resolved, rows = s["unit"], s["resolved"], s["rows"]
         bands = [band_half(r, unit) for r in rows]
@@ -711,25 +636,6 @@ def render_time_series(records, summaries=None):
         out.append(f'<div id="pts-panel-{i}" data-pts-panel="{i}"' + (" hidden" if i else "") + ">")
         out.append(f'<h2 class="pts-title">{esc(chart_title(s["label"]))}</h2>')
         out.append('<div class="pts-chart">' + render_svg(s, i, False) + render_svg(s, i, True) + "</div>")
-        out.append('<div class="pts-details" aria-live="polite">')
-        for j, r in enumerate(rows):
-            pending = r["outcome"] == "Pending"
-            fields = [
-                ("Guidance", guidance_text(r)),
-                ("Band", band_text(bands[j], unit, digits)),
-                ("Result", "Pending" if pending else (r.get("actual_text") or "—")),
-                ("Deviation", "—" if pending else deviation(float(r["deviation_numeric"]), unit)),
-            ]
-            dl = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in fields)
-            out.append(
-                f'<div class="pts-detail" id="pts-{i}-detail-{j}" data-pts-detail="{j}" hidden>'
-                f'<div class="pts-detail-head"><span class="pts-detail-period">{esc(period_label(r))}</span>'
-                f'<span class="pts-badge" style="{badge_styles[r["outcome"]]}">{esc(r["outcome"])}</span>'
-                f'<button type="button" class="pts-close" data-pts-close aria-label="Close quarter details">×</button></div>'
-                f'<dl class="pts-fields">{dl}</dl>'
-                f'<a href="/statements/{esc(r["record_id"])}.html">Inspect statement →</a></div>'
-            )
-        out.append("</div>")
         summary = (
             f'<div class="pts-sum text-sm font-normal text-slate-500" data-pts-summary="{i}"'
             + (" hidden" if i else "") + ">"
@@ -740,5 +646,5 @@ def render_time_series(records, summaries=None):
             summaries.append(summary)
         out.append("</div>")
 
-    out.append(JS + "</section>")
+    out.append("</section>")
     return "".join(out)

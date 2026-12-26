@@ -92,7 +92,11 @@ def main() -> int:
             errors.append(f"Forbidden term 'close miss' found in {rel}")
 
         # Visual system font-weight discipline
-        if "font-semibold" in text or "font-bold" in text:
+        # The forecaster's name on a profile page is the only bold heading.
+        weight_text = text
+        if str(rel).replace("\\", "/").startswith("people/"):
+            weight_text = weight_text.replace('<h1 class="text-xl font-bold tracking-tight leading-7 text-slate-900">', '<h1 class="text-xl tracking-tight leading-7 text-slate-900">', 1)
+        if "font-semibold" in weight_text or "font-bold" in weight_text:
             errors.append(f"Disallowed font-semibold/font-bold in {rel}")
 
         # Check internal links

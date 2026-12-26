@@ -51,7 +51,7 @@ Where an older section (v1.0–v1.5 notes) contradicts this list, this list wins
 | Rule | Default | Never |
 |------|---------|-------|
 | Typeface | Inter only, `Inter:wght@400;500` | A second typeface |
-| Weights | `font-normal` (400) for body; `font-medium` (500) for titles and key numbers | `font-semibold`, `font-bold`, `<strong>`, `font-mono` |
+| Weights | `font-normal` (400) for body; `font-medium` (500) for titles and key numbers. Exception: the forecaster's name on profile pages uses `font-bold` (700) | `font-semibold`, `font-bold`, `<strong>`, `font-mono` |
 | Numbers | `tabular-nums` (Inter) for any aligned figures | Monospace fonts |
 | Cards | Surface contrast: `bg-slate-100 rounded-3xl p-8` on white; nested `bg-white rounded-2xl` inside `bg-slate-100`. Exception: email-alert CTA cards (`Earnings alerts`, `Follow <name>`) use `bg-white ring-1 ring-slate-900 rounded-3xl` with `bg-slate-100` email inputs so they stand out cleanly from scorecards | Grey card borders (`border-slate-*`), grey rules between sections |
 | Colour | Palette in section 2 only | `bg-sky-600` (or any unregistered colour) |

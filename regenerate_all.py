@@ -16,6 +16,8 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
+from profile_time_series import render_time_series, qualifying_series, PROFILE_CSS
+
 REPO_ROOT = Path(__file__).resolve().parent
 DATA_DIR = REPO_ROOT / "data"
 PEOPLE_PATH = DATA_DIR / "people.jsonl"
@@ -855,8 +857,11 @@ STMT_JS = r"""  <script>
       var CFG = JSON.parse(dataEl.textContent);
       var ITEMS = CFG.items, DEFAULTS = CFG.defaults || null, CARD_DIMS = CFG.card_dims, MAX = CFG.max_shown || 0;
       var DIMS = ['company', 'people', 'roles', 'metric', 'quarter', 'year', 'outcome'];
+      var PROFILE_SERIES = CFG.profile_series || null;
+      if (PROFILE_SERIES) DIMS.push('series');
       var active = {};
       DIMS.forEach(function (d) { active[d] = []; });
+      if (PROFILE_SERIES && PROFILE_SERIES.length) active.series = [PROFILE_SERIES[0]];
       var showAll = false;
       var byId = function (id) { return document.getElementById(id); };
       var grid = byId('stmt-grid'), note = byId('stmt-note'), moreWrap = byId('stmt-more-wrap'), moreBtn = byId('stmt-more');
@@ -886,7 +891,7 @@ STMT_JS = r"""  <script>
         return '<button type="button" data-dim="' + d + '" data-val="' + esc(v) + '" class="' + BASE + (on ? activeCls(d, v) : neutral) + '">' +
           esc(lbl || v) + (on ? ' <span aria-hidden="true">×</span>' : '') + '</button>';
       }
-      function ngPicked() { return active.metric.indexOf('Non-GAAP gross margin') !== -1; }
+      function ngPicked() { return active.metric.indexOf('Non-GAAP gross margin') !== -1 || !!(PROFILE_SERIES && active.series.indexOf('non_gaap_gross_margin') !== -1); }
       function inScope(it) { return !it.ng || ngPicked(); }
       function matches(it) {
         if (!inScope(it)) return false;
@@ -966,7 +971,7 @@ STMT_JS = r"""  <script>
         var w = cnt(ranged, 'Within range'), a = cnt(ranged, 'Above range'), b = cnt(ranged, 'Below range');
         var pend = cnt(first, 'Pending'), uns = cnt(first, 'Unscored');
         var labels = [];
-        DIMS.forEach(function (d) { active[d].forEach(function (v) { labels.push(v); }); });
+        DIMS.forEach(function (d) { active[d].forEach(function (v) { labels.push(d === 'series' ? CFG.series_labels[v] : v); }); });
         var tot = w + a + b;
         var head = tot
           ? '<div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">' + (w + a) + '/' + tot + '</span>' +
@@ -990,7 +995,7 @@ STMT_JS = r"""  <script>
         if (!extraRow || !extraBtn) return;
         extraRow.classList.toggle('hidden', !open);
         extraBtn.setAttribute('aria-expanded', String(open));
-        extraBtn.textContent = open ? '− Hide filters' : '+ More filters';
+        extraBtn.textContent = open ? (PROFILE_SERIES ? '- Fewer filters' : '− Hide filters') : '+ More filters';
       }
       function render() {
         var n = activeCount();
@@ -1013,12 +1018,33 @@ STMT_JS = r"""  <script>
           moreBtn.textContent = showAll ? 'Show top ' + MAX : 'Show all ' + list.length + ' matches';
         }
         if (empty) empty.classList.toggle('hidden', !(n && list.length === 0));
-        if (clearBtn) clearBtn.classList.toggle('hidden', n === 0);
+        var clearCount = n;
+        if (PROFILE_SERIES) {
+          clearCount = n - active.series.length;
+          var chart = document.querySelector('[data-pts]');
+          if (chart) {
+            var selected = active.series.length ? PROFILE_SERIES.indexOf(active.series[0]) : -1;
+            chart.hidden = selected < 0;
+            document.querySelectorAll('[data-pts-summary]').forEach(function (summary) {
+              summary.hidden = Number(summary.getAttribute('data-pts-summary')) !== selected;
+            });
+            chart.querySelectorAll('[data-pts-panel]').forEach(function (panel) {
+              var hide = Number(panel.getAttribute('data-pts-panel')) !== selected;
+              if (hide || panel.hidden) {
+                panel.querySelectorAll('[data-point]').forEach(function (p) { p.setAttribute('aria-expanded', 'false'); });
+                panel.querySelectorAll('[data-pts-detail]').forEach(function (d) { d.hidden = true; });
+              }
+              panel.hidden = hide;
+            });
+          }
+        }
+        if (clearBtn) clearBtn.classList.toggle('hidden', clearCount === 0);
         root.querySelectorAll('#stmt-filter .topic-pill').forEach(function (b) {
           var tmp = document.createElement('div');
-          tmp.innerHTML = pillHtml(b.getAttribute('data-dim'), b.getAttribute('data-val'), CFG.filter_neutral || 'bg-slate-100 hover:bg-slate-200 text-slate-600');
+          tmp.innerHTML = pillHtml(b.getAttribute('data-dim'), b.getAttribute('data-val'), CFG.filter_neutral || 'bg-slate-100 hover:bg-slate-200 text-slate-600', b.getAttribute('data-label'));
           b.className = tmp.firstChild.className;
           b.innerHTML = tmp.firstChild.innerHTML;
+          if (PROFILE_SERIES) b.setAttribute('aria-pressed', String(isActive(b.getAttribute('data-dim'), b.getAttribute('data-val'))));
         });
         if (extraRow) {
           var any = false;
@@ -1027,7 +1053,7 @@ STMT_JS = r"""  <script>
         }
         updateTrack(n ? list : null);
       }
-      function clearAll() { DIMS.forEach(function (d) { active[d] = []; }); showAll = false; render(); }
+      function clearAll() { DIMS.forEach(function (d) { if (!(PROFILE_SERIES && d === 'series')) active[d] = []; }); showAll = false; render(); }
       root.addEventListener('click', function (e) {
         var box = e.target.closest('.outcome-box');
         if (box) {
@@ -1041,6 +1067,12 @@ STMT_JS = r"""  <script>
         if (pill) {
           var d = pill.getAttribute('data-dim'), v = pill.getAttribute('data-val');
           var i = active[d].indexOf(v);
+          if (PROFILE_SERIES && d === 'series') {
+            active.series = i === -1 ? [v] : [];
+            showAll = false;
+            render();
+            return;
+          }
           if (i === -1) active[d].push(v); else active[d].splice(i, 1);
           showAll = false;
           render();
@@ -1095,7 +1127,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         search_blob = " ".join([p["name"], p["current_role"], p["current_company"], " ".join(company_slugs)] + [m["metric_label"] for m in stats["metrics"]] + [r["company"] for r in p_recs[:1]]).lower()
         cards_html.append(f"""        <a href="/people/{esc(pid)}.html" data-companies="{esc(','.join(company_slugs))}" data-search="{esc(search_blob)}" class="person-card group block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
           <div class="space-y-6">
-            <div class="flex items-start gap-x-4">
+            <div class="flex flex-col items-start gap-3">
               <div class="w-12 h-12 {avatar_bg} rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">{esc(initials)}</div>
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">{esc(p["name"])}</div>
@@ -1414,7 +1446,7 @@ def build_forecasters_page(people: list[dict], records: list[dict]) -> str:
         search_blob = " ".join([p["name"], p["current_role"], p["current_company"], " ".join(company_slugs)] + [m["metric_label"] for m in stats["metrics"]] + [r["company"] for r in p_recs[:1]]).lower()
         cards_html.append(f"""        <a href="/people/{esc(pid)}.html" data-companies="{esc(','.join(company_slugs))}" data-search="{esc(search_blob)}" class="person-card group block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
           <div class="space-y-6">
-            <div class="flex items-start gap-x-4">
+            <div class="flex flex-col items-start gap-3">
               <div class="w-12 h-12 {avatar_bg} rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">{esc(initials)}</div>
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">{esc(p["name"])}</div>
@@ -1562,7 +1594,51 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
     payload = {"items": items, "defaults": None, "card_dims": PROFILE_CARD_DIMS, "max_shown": 0, "show_attr": True, "home": False, "filter_neutral": "bg-white hover:bg-slate-200 text-slate-700", "outcome_boxes": True, "self": person["name"]}
     cards = "\n".join(render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True, self_name=person["name"]) for it in items if not it["ng"])
 
-    body = f"""    <div class="max-w-5xl mx-auto px-6 py-10">
+    summaries = []
+    time_series = render_time_series(p_recs, summaries)
+    time_series_html = ("        " + time_series + "\n") if time_series else ""
+    filter_wrapper_class = "" if time_series else "border-t border-slate-200/80 pt-4 mt-5"
+    if time_series:
+        series = qualifying_series(p_recs)
+        shorten = len(series) > 1 and all(s["label"].lower().endswith(" revenue") for s in series)
+        labels = {}
+        pills = []
+        for i, s in enumerate(series):
+            key = str(s["metric"])
+            label = s["label"][:-len(" revenue")] if shorten else s["label"]
+            labels[key] = label
+            active_cls = "bg-slate-900 text-white" if i == 0 else PN
+            close = ' <span aria-hidden="true">×</span>' if i == 0 else ""
+            pills.append(
+                f'<button type="button" data-dim="series" data-val="{esc(key)}" data-label="{esc(label)}" '
+                f'aria-pressed="{str(i == 0).lower()}" aria-controls="pts-panel-{i}" '
+                f'class="{STMT_PILL_BASE} {active_cls}">{esc(label)}{close}</button>'
+            )
+        primary_rows = [f'<div class="flex flex-wrap items-center gap-1.5 py-0.5 min-w-0" role="group" aria-label="Metric">{"".join(pills)}</div>']
+
+        def unlabeled_row(label, row):
+            if not row:
+                return ""
+            return re.sub(
+                r'^<div class="flex [^"]*"><span class="w-16[^"]*">.*?</span>',
+                f'<div class="flex items-start" role="group" aria-label="{esc(label)}">',
+                row, count=1,
+            )
+
+        extra_row = "".join(unlabeled_row(label, row) for label, row in zip(("Year", "Quarter", "People"), secondary_rows)) + "".join(summaries)
+        for it, record in zip(items, p_recs):
+            it["series"] = str(record["metric"])
+        default_series = str(series[0]["metric"])
+        payload["profile_series"] = list(labels)
+        payload["series_labels"] = labels
+        filter_wrapper_class = "profile-filters"
+        cards = "\n".join(
+            render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True, self_name=person["name"])
+            for it in items if it["series"] == default_series
+        )
+
+    body = f"""    <style>{PROFILE_CSS}</style>
+    <div class="max-w-5xl mx-auto px-6 py-10 profile-page{' profile-chart-page' if time_series else ''}">
       <nav class="mb-8">
         <a href="/forecasters.html" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors">← All forecasters</a>
       </nav>
@@ -1570,11 +1646,11 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
       <div data-stmt-root>
       <div id="tr-eyebrow" class="text-sm font-normal text-emerald-600 mb-2">Overall track record</div>
 
-      <section class="bg-slate-100 rounded-3xl p-6 sm:p-8">
-        <div class="flex items-center gap-x-4">
-          <div class="w-14 h-14 {avatar_bg} rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">{esc(initials)}</div>
-          <div class="min-w-0">
-            <h1 class="text-3xl md:text-4xl font-medium tracking-tight leading-tight text-slate-900">{esc(person["name"])}</h1>
+      <section class="bg-slate-100 rounded-3xl p-6 sm:p-8 profile-card">
+        <div class="flex flex-col items-start gap-3">
+          <div class="w-12 h-12 {avatar_bg} rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">{esc(initials)}</div>
+          <div class="min-w-0 w-full">
+            <h1 class="text-xl font-bold tracking-tight leading-7 text-slate-900">{esc(person["name"])}</h1>
             <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
               <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(person["current_company"])}</span>
               <span class="text-sm font-normal text-slate-500">{esc(person["current_role"])}</span>
@@ -1584,7 +1660,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         <div id="tr-summary" class="mt-6 max-w-xl" aria-live="polite">
           {track_html}
         </div>
-        <div class="border-t border-slate-200/80 pt-4 mt-5">
+{time_series_html}        <div class="{filter_wrapper_class}">
           <div id="stmt-filter" class="space-y-2">
             {"".join(primary_rows)}
             <div id="stmt-extra" class="hidden space-y-2">{extra_row}</div>
@@ -1596,7 +1672,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         </div>
       </section>
 
-      <section class="mt-10">
+      <section class="mt-10 profile-forecasts">
         <h2 class="text-xl font-medium text-slate-900 mb-4">Forecasts</h2>
         <div id="stmt-grid" class="grid md:grid-cols-2 gap-4">
 {cards}
@@ -1691,6 +1767,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         body_html=body,
         active_nav="forecasters",
         extra_scripts=script,
+        extra_head='<style>@import url("https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap");</style>',
     )
 
 

@@ -1637,7 +1637,7 @@ def build_forecasters_page(people: list[dict], records: list[dict]) -> str:
           <h1 class="text-3xl md:text-4xl font-medium tracking-tight text-slate-900">Forecasters</h1>
           <p class="mt-2 text-sm font-normal text-slate-500">All tracked executives — first-guidance GAAP ranged outcomes.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by company">
+        <div class="pill-scroll no-scrollbar home-company-filters" role="group" aria-label="Filter by company">
           {"".join(filter_buttons)}
         </div>
       </div>

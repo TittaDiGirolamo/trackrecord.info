@@ -238,5 +238,5 @@ No second typeface · no weight 600/700 · no mono · no grey borders/rules · n
 
 ## Shared header, profile summary and chart axis
 - Header wordmark, navigation and X links: Inter, 16px, weight 400, `#475569`; the current navigation item is `#0f172a`. Mobile menu icons use a 1.5px stroke in the same colour.
-- Profile summary: outlined rounded pill, transparent background, 1px `#cbd5e1` border matching the homepage bottom call-to-action; summary numbers are bold (700).
+- Profile summary: outlined rounded pill, transparent background, 1px `#64748b` border and 12px corner radius matching the visible corners of the 24px topic pills; summary numbers are bold (700).
 - Chart x-axis: label every point when there are six or fewer. Longer series use equal intervals that include the first and last point; dense mobile charts stack the quarter above the year.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import json
 import math
 import re
 import statistics
@@ -213,6 +214,10 @@ def render_svg(s, index, mobile=False):
     values = [float(r["deviation_numeric"]) if r["outcome"] in RESOLVED else None for r in rows]
     max_band = max(bands) if bands else 0
     outliers = find_outliers(values, max_band)
+    # If every resolved point is extreme, there is no normal series that needs protecting.
+    resolved_indices = {i for i, v in enumerate(values) if v is not None}
+    if resolved_indices and all(i in outliers for i in resolved_indices):
+        outliers = set()
     neg = sorted(i for i in outliers if values[i] < 0)
     pos = sorted(i for i in outliers if values[i] > 0)
 
@@ -648,3 +653,68 @@ def render_time_series(records, summaries=None):
 
     out.append("</section>")
     return "".join(out)
+
+
+def chart_browser_script():
+    from pathlib import Path
+    from profile_chart_js import RUNTIME, compile_chart
+
+    compiled = compile_chart(Path(__file__).read_text(encoding="utf-8"))
+    return (
+        "  <script>\n(function(){\n"
+        + RUNTIME
+        + "\nvar RESOLVED=new Set(" + json.dumps(sorted(RESOLVED)) + ");\n"
+        + "var COLORS=" + json.dumps(COLORS) + ";\n"
+        + compiled
+        + r"""
+function summary(s){
+ var rows=s.rows, unit=s.unit;
+ if(!rows.length)return 'No quarterly forecasts match these filters.';
+ var resolved=rows.filter(function(r){return RESOLVED.has(r.outcome);});
+ var bands=rows.map(function(r){return r.band;});
+ var bminRaw=Math.min.apply(null,bands), bmaxRaw=Math.max.apply(null,bands);
+ var digits=unit==='percent'&&bmaxRaw<1?2:1;
+ var bmin=band_text(bminRaw,unit,digits), bmax=band_text(bmaxRaw,unit,digits);
+ var band=bmin===bmax?bmin:bmin+'–'+bmax;
+ if(unit==='bps'&&bmin!==bmax)band=bmin.replace(/ bps$/,'')+'–'+bmax;
+ var parts=[];
+ if(resolved.length){
+   var met=resolved.filter(function(r){return r.outcome==='Above range'||r.outcome==='Within range';}).length;
+   var vals=resolved.map(function(r){return r.deviation_numeric;}).sort(function(a,b){return a-b;});
+   var mid=Math.floor(vals.length/2);
+   var med=vals.length%2?vals[mid]:(vals[mid-1]+vals[mid])/2;
+   var md=unit==='bps'&&!Number.isInteger(med)?1:null;
+   parts.push(met+'/'+resolved.length+' met or beat');
+   parts.push('<span style="white-space:nowrap">Median '+esc(deviation(med,unit,md))+'</span>');
+ }else parts.push('No resolved quarterly forecasts');
+ parts.push('<span style="white-space:nowrap">Band '+esc(band)+'</span>');
+ return parts.join(' · ');
+}
+window.ProfileChart={
+ render:function(s){return render_svg(s,0,false)+render_svg(s,0,true);},
+ summary:summary
+};
+})();
+  </script>"""
+    )
+
+
+def chart_data(records):
+    return [
+        {
+            "label": s["label"],
+            "unit": s["unit"],
+            "rows": [
+                {
+                    "record_id": r["record_id"],
+                    "period": period_label(r),
+                    "short": short_period(r),
+                    "outcome": r["outcome"],
+                    "deviation_numeric": float(r["deviation_numeric"]) if r["outcome"] in RESOLVED else None,
+                    "band": band_half(r, s["unit"]),
+                }
+                for r in s["rows"]
+            ],
+        }
+        for s in qualifying_series(records)
+    ]

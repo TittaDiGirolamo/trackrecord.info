@@ -16,6 +16,8 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
+from profile_time_series import render_time_series
+
 REPO_ROOT = Path(__file__).resolve().parent
 DATA_DIR = REPO_ROOT / "data"
 PEOPLE_PATH = DATA_DIR / "people.jsonl"
@@ -1562,6 +1564,9 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
     payload = {"items": items, "defaults": None, "card_dims": PROFILE_CARD_DIMS, "max_shown": 0, "show_attr": True, "home": False, "filter_neutral": "bg-white hover:bg-slate-200 text-slate-700", "outcome_boxes": True, "self": person["name"]}
     cards = "\n".join(render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True, self_name=person["name"]) for it in items if not it["ng"])
 
+    time_series = render_time_series(p_recs)
+    time_series_html = ("      " + time_series + "\n\n") if time_series else ""
+
     body = f"""    <div class="max-w-5xl mx-auto px-6 py-10">
       <nav class="mb-8">
         <a href="/forecasters.html" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors">← All forecasters</a>
@@ -1596,7 +1601,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         </div>
       </section>
 
-      <section class="mt-10">
+{time_series_html}      <section class="mt-10">
         <h2 class="text-xl font-medium text-slate-900 mb-4">Forecasts</h2>
         <div id="stmt-grid" class="grid md:grid-cols-2 gap-4">
 {cards}

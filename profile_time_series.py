@@ -529,25 +529,62 @@ def render_svg(s, index, mobile=False):
 
     P.extend(labels)
 
-    tick_indices = sorted({0, (n - 1) // 2, n - 1}) if mobile else list(range(n))
-    if not mobile:
-        # Thin labels only if a future series becomes too dense for the desktop width.
-        max_labels = max(2, int((right - left) // 82))
-        if n > max_labels:
-            stride = math.ceil((n - 1) / (max_labels - 1))
-            tick_indices = list(range(0, n, stride))
-            if tick_indices[-1] != n - 1:
-                if n - 1 - tick_indices[-1] < stride:
-                    tick_indices.pop()
-                tick_indices.append(n - 1)
+    # Label every point up to six. For longer series, use equal strides that
+    # always include both the first and the last point.
+    size = 11.5 if mobile else 12
+
+    def tick_width(text, font_size):
+        return text_width(text, font_size) * 1.12
+
+    def tick_text(r, short):
+        return short_period(r) if short else period_label(r)
+
+    short_ticks = mobile
+    if not mobile and n > 1:
+        full_width = max(tick_width(period_label(r), size) for r in rows)
+        if full_width + 4 > step_x:
+            short_ticks = True
+
+    tick_stride = 1
+    stacked_ticks = False
+    if n > 1:
+        widest = max(tick_width(tick_text(r, short_ticks), size) for r in rows)
+        if n <= 6:
+            if widest + 4 > step_x:
+                size = size * (step_x - 4) / widest
+        elif widest + 4 > step_x:
+            strides = [k for k in range(1, n) if (n - 1) // k * k == n - 1]
+            tick_stride = n - 1
+            for k in strides:
+                if widest + 4 <= step_x * k:
+                    tick_stride = k
+                    break
+            # Stack quarter and year on dense mobile charts to keep more labels.
+            if mobile:
+                stacked_ticks = True
+                stacked_width = 0.0
+                for r in rows:
+                    for part in short_period(r).split(" "):
+                        stacked_width = max(stacked_width, tick_width(part, size))
+                for k in strides:
+                    if stacked_width + 4 <= step_x * k:
+                        tick_stride = k
+                        break
+
+    tick_indices = [i for i in range(n) if i // tick_stride * tick_stride == i]
     for i in tick_indices:
         r = rows[i]
-        text = short_period(r) if mobile else period_label(r)
-        size = 11.5 if mobile else 12
+        text = tick_text(r, short_ticks)
         cx = xs[i]
-        half = text_width(text, size) / 2
-        cx = min(max(cx, half), W - half)
-        P.append(f'<text x="{cx:.1f}" y="{bottom + 22}" text-anchor="middle" font-size="{size}" fill="#64748b">{esc(text)}</text>')
+        parts = text.split(" ")
+        if stacked_ticks and len(parts) == 2:
+            half = max(tick_width(parts[0], size), tick_width(parts[1], size)) / 2
+            cx = min(max(cx, half), W - half)
+            P.append(f'<text class="pts-x" data-tick="{i}" x="{cx:.1f}" y="{bottom + 17}" text-anchor="middle" font-size="{size:.1f}" fill="#64748b"><tspan x="{cx:.1f}">{esc(parts[0])}</tspan> <tspan x="{cx:.1f}" dy="13">{esc(parts[1])}</tspan></text>')
+        else:
+            half = tick_width(text, size) / 2
+            cx = min(max(cx, half), W - half)
+            P.append(f'<text class="pts-x" data-tick="{i}" x="{cx:.1f}" y="{bottom + 22}" text-anchor="middle" font-size="{size:.1f}" fill="#64748b">{esc(text)}</text>')
 
     hit = min(20 if mobile else 24, max(12, step_x / 2 + 1))
     for i, r in enumerate(rows):
@@ -610,12 +647,22 @@ PROFILE_CSS = """
 .profile-filters #stmt-filter>div{margin:0}
 .profile-filters #stmt-extra:not(.hidden){display:flex;flex-direction:column;gap:8px}
 .profile-filters #stmt-extra>div{margin:0}
-.profile-filters #stmt-extra > .pts-sum{margin:4px 0 0;padding:0}
+.profile-filters #stmt-extra > .pts-sum{display:flex;flex-wrap:wrap;align-items:center;align-self:flex-start;gap:2px 5px;width:fit-content;max-width:100%;box-sizing:border-box;margin:4px 0 0;padding:6px 16px;background:transparent;border:1px solid #cbd5e1;border-radius:9999px;color:#475569;line-height:20px}
+.pts-sum-part{white-space:nowrap}
+.pts-num{font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
 .profile-filters .pts-sum[hidden]{display:none!important}
 .profile-page.metric-filtered #stmt-grid .stmt-card-title{display:none}
 .profile-page.metric-filtered #stmt-grid .stmt-card-meta{margin-top:0}
 .profile-filters .topic-pill:focus-visible{outline:2px solid #64748b;outline-offset:2px}
 """
+
+
+def summary_numbers(value):
+    return re.sub(r"[+\-−±]?[0-9]+(?:[.,][0-9]+)*(?:/[0-9]+)?(?:%| bps)?", lambda m: '<span class="pts-num">' + m.group(0) + '</span>', esc(value))
+
+
+def summary_part(label, value, suffix="", last=False):
+    return '<span class="pts-sum-part">' + label + summary_numbers(value) + suffix + ("" if last else " ·") + "</span> "
 
 
 def render_time_series(records, summaries=None):
@@ -644,8 +691,9 @@ def render_time_series(records, summaries=None):
         summary = (
             f'<div class="pts-sum text-sm font-normal text-slate-500" data-pts-summary="{i}"'
             + (" hidden" if i else "") + ">"
-            f'{met}/{len(resolved)} met or beat · '
-            f'<span style="white-space:nowrap">Median {esc(deviation(med, unit, med_digits))}</span> · <span style="white-space:nowrap">Band {esc(band_summary)}</span></div>'
+            + summary_part("", f"{met}/{len(resolved)}", " met or beat")
+            + summary_part("Median ", deviation(med, unit, med_digits))
+            + summary_part("Band ", band_summary, last=True).rstrip() + "</div>"
         )
         if summaries is not None:
             summaries.append(summary)
@@ -685,10 +733,13 @@ function summary(s){
    var med=vals.length%2?vals[mid]:(vals[mid-1]+vals[mid])/2;
    var md=unit==='bps'&&!Number.isInteger(med)?1:null;
    parts.push(met+'/'+resolved.length+' met or beat');
-   parts.push('<span style="white-space:nowrap">Median '+esc(deviation(med,unit,md))+'</span>');
+   parts.push('Median '+deviation(med,unit,md));
  }else parts.push('No resolved quarterly forecasts');
- parts.push('<span style="white-space:nowrap">Band '+esc(band)+'</span>');
- return parts.join(' · ');
+ parts.push('Band '+band);
+ return parts.map(function(part,i){
+   var text=esc(part).replace(/[+\-−±]?[0-9]+(?:[.,][0-9]+)*(?:\/[0-9]+)?(?:%| bps)?/g,function(n){return '<span class="pts-num">'+n+'</span>';});
+   return '<span class="pts-sum-part">'+text+(i<parts.length-1?' ·':'')+'</span>';
+ }).join(' ');
 }
 window.ProfileChart={
  render:function(s){return render_svg(s,0,false)+render_svg(s,0,true);},

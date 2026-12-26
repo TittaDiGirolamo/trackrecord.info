@@ -192,14 +192,14 @@ def main() -> int:
         txt = pg.read_text(encoding="utf-8")
         if re.search(r'text-slate-500">(NVIDIA|ASML|Microsoft|Meta|SpaceX) · ', txt) or "+ esc(it.title) +" in txt:
             errors.append(f"v1.6: plain-text company header on Forecast card in {pg.relative_to(REPO_ROOT)}")
-        if 'bg-emerald-50 text-emerald-700">\' + esc(it.company)' not in txt and "esc(it.company)" not in txt:
+        if 'company-pill bg-slate-100 text-slate-600">\' + esc(it.company)' not in txt and "esc(it.company)" not in txt:
             errors.append(f"v1.6: company pill missing in card template of {pg.relative_to(REPO_ROOT)}")
 
     # Header order: metric title before the company/outcome row (cards + statements)
     for pg in sorted((REPO_ROOT / "statements").glob("*.html")):
         txt = pg.read_text(encoding="utf-8")
         art = txt.split("<article", 1)[1]
-        if art.find("<h1") > art.find("bg-emerald-50 text-emerald-700"):
+        if art.find("<h1") > art.find("company-pill bg-slate-100 text-slate-600"):
             errors.append(f"header order: metric title must come before company pill in {pg.relative_to(REPO_ROOT)}")
     for pg in [REPO_ROOT / "index.html", *sorted((REPO_ROOT / "people").glob("*.html"))]:
         txt = pg.read_text(encoding="utf-8")

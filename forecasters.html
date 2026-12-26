@@ -72,6 +72,23 @@
     #stmt-filter.home-filters .topic-pill:focus-visible { outline: 2px solid #64748b; outline-offset: 2px; }
     #forecasts.metric-filtered #stmt-grid .stmt-card-title { display: none; }
     #forecasts.metric-filtered #stmt-grid .stmt-card-meta { margin-top: 0; }
+    #main-nav .site-logo { background-color: #334155; }
+    #main-nav .site-logo span { color: #ffffff; }
+    #main-nav a i { font-size: 16px; color: inherit; }
+    #main-nav a, #main-nav a span, #main-nav #mobile-menu-btn {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 26px;
+      letter-spacing: normal;
+      color: #475569;
+    }
+    #main-nav a:hover, #main-nav a[aria-current="page"],
+    #main-nav a:hover span, #main-nav a[aria-current="page"] span { color: #0f172a; }
+    #main-nav #mobile-menu-btn:hover { color: #0f172a; }
+    #main-nav .menu-icon { display: block; width: 24px; height: 24px; }
+    #main-nav .menu-icon-close, #main-nav #mobile-menu-btn[aria-expanded="true"] .menu-icon-open { display: none; }
+    #main-nav #mobile-menu-btn[aria-expanded="true"] .menu-icon-close { display: block; }
   </style>
   <script async src="https://plausible.io/js/pa-MQu87Y2WzO-sB_YzB2L-N.js"></script>
   <script>
@@ -85,29 +102,30 @@
     <div class="max-w-7xl mx-auto px-6">
       <div class="flex items-center justify-between h-16 md:h-20">
         <div class="flex items-center gap-x-2.5">
-          <div class="w-7 h-7 bg-slate-900 rounded-lg flex items-center justify-center flex-shrink-0">
+          <div class="site-logo w-7 h-7 bg-slate-700 rounded-lg flex items-center justify-center flex-shrink-0">
             <span class="text-white text-sm font-normal tracking-tight">T</span>
           </div>
-          <a href="/" class="text-lg font-normal tracking-tight text-slate-900">Trackrecord.info</a>
+          <a href="/" class="text-base font-normal text-slate-600">Trackrecord.info</a>
         </div>
         <div class="hidden md:flex items-center gap-x-8">
-          <a href="/forecasters.html" class="font-normal text-slate-900">Forecasters</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Methodology</a>
+          <a href="/forecasters.html" class="font-normal text-slate-900" aria-current="page">Forecasters</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Methodology</a>
         </div>
         <div class="flex items-center gap-x-3">
           <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="hidden sm:flex items-center gap-x-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">
             <i class="fa-brands fa-x-twitter"></i>
             <span>Follow</span>
           </a>
-          <button id="mobile-menu-btn" type="button" class="md:hidden p-2 text-slate-700 hover:text-slate-900 focus:outline-none" aria-label="Toggle menu" aria-expanded="false">
-            <i class="fa-solid fa-bars text-2xl"></i>
+          <button id="mobile-menu-btn" type="button" class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none" aria-label="Toggle menu" aria-expanded="false">
+            <svg class="menu-icon menu-icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg class="menu-icon menu-icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
       </div>
       <div id="mobile-menu" class="hidden md:hidden py-4">
         <div class="flex flex-col gap-y-4">
-          <a href="/forecasters.html" class="font-normal text-slate-900 px-2 py-1">Forecasters</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors px-2 py-1">Methodology</a>
+          <a href="/forecasters.html" class="font-normal text-slate-900 px-2 py-1" aria-current="page">Forecasters</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors px-2 py-1">Methodology</a>
           <div class="pt-2 flex flex-col gap-y-3">
-            <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="flex items-center gap-x-2 px-2 py-1 text-slate-700 hover:text-slate-900">
+            <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="flex items-center gap-x-2 px-2 py-1 font-normal text-slate-600 hover:text-slate-900">
               <i class="fa-brands fa-x-twitter"></i> Follow on X
             </a>
           </div>
@@ -145,7 +163,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">Colette Kress</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">NVIDIA</span>
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 company-pill bg-slate-100 text-slate-600">NVIDIA</span>
                   <span class="text-sm font-normal text-slate-500">Interim CEO, EVP &amp; CFO</span>
                 </div>
               </div>
@@ -166,7 +184,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">Jensen Huang</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">NVIDIA</span>
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 company-pill bg-slate-100 text-slate-600">NVIDIA</span>
                   <span class="text-sm font-normal text-slate-500">Founder &amp; CEO</span>
                 </div>
               </div>
@@ -187,7 +205,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">Roger Dassen</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">ASML</span>
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 company-pill bg-slate-100 text-slate-600">ASML</span>
                   <span class="text-sm font-normal text-slate-500">EVP &amp; CFO</span>
                 </div>
               </div>
@@ -208,7 +226,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">Christophe Fouquet</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">ASML</span>
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 company-pill bg-slate-100 text-slate-600">ASML</span>
                   <span class="text-sm font-normal text-slate-500">President &amp; CEO</span>
                 </div>
               </div>
@@ -229,7 +247,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">Peter Wennink</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">ASML</span>
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 company-pill bg-slate-100 text-slate-600">ASML</span>
                   <span class="text-sm font-normal text-slate-500">Former President &amp; CEO</span>
                 </div>
               </div>
@@ -250,7 +268,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">Amy Hood</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">Microsoft</span>
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 company-pill bg-slate-100 text-slate-600">Microsoft</span>
                   <span class="text-sm font-normal text-slate-500">EVP &amp; CFO</span>
                 </div>
               </div>
@@ -271,7 +289,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">Satya Nadella</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">Microsoft</span>
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 company-pill bg-slate-100 text-slate-600">Microsoft</span>
                   <span class="text-sm font-normal text-slate-500">Chairman &amp; CEO</span>
                 </div>
               </div>
@@ -292,7 +310,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">Susan Li</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">Meta</span>
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 company-pill bg-slate-100 text-slate-600">Meta</span>
                   <span class="text-sm font-normal text-slate-500">CFO</span>
                 </div>
               </div>
@@ -313,7 +331,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">Mark Zuckerberg</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">Meta</span>
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 company-pill bg-slate-100 text-slate-600">Meta</span>
                   <span class="text-sm font-normal text-slate-500">Founder, Chairman &amp; CEO</span>
                 </div>
               </div>
@@ -334,7 +352,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">Bret Johnsen</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">SpaceX</span>
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 company-pill bg-slate-100 text-slate-600">SpaceX</span>
                   <span class="text-sm font-normal text-slate-500">CFO</span>
                 </div>
               </div>
@@ -355,7 +373,7 @@
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">Elon Musk</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">SpaceX</span>
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 company-pill bg-slate-100 text-slate-600">SpaceX</span>
                   <span class="text-sm font-normal text-slate-500">Founder &amp; CEO</span>
                 </div>
               </div>

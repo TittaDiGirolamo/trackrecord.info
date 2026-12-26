@@ -24,7 +24,7 @@ Where an older section (v1.0–v1.5 notes) contradicts this list, this list wins
 - Unless the `Non-GAAP gross margin` Metric pill is selected, both the scorecard and the Forecasts list show GAAP records only; with it selected both include the Non-GAAP records. Outcome filters match first-guidance records only, so the scorecard count always equals the scored cards shown.
 
 **Company pills (site-wide)**
-- The company always appears as the uniform 24px pill (`px-3 py-1 rounded-full text-xs font-medium leading-4`, `bg-emerald-50 text-emerald-700`) on Forecaster cards, Forecast cards (homepage + profiles) and `/statements/` pages. No plain-text `NVIDIA · …` headers. One pill colour for all companies (no colour per company).
+- The company always appears as the uniform 24px pill (`px-3 py-1 rounded-full text-xs font-medium leading-4`, `bg-slate-100 text-slate-600`) on Forecaster cards, Forecast cards (homepage + profiles) and `/statements/` pages. No plain-text `NVIDIA · …` headers. One pill colour for all companies (no colour per company). Person pills and inactive topic filters use the same light grey (`#f1f5f9`, text `#475569`). Selected filters remain dark; outcome badges retain their meaning colours.
 
 **Forecast card & statement header (2 rows, same hierarchy as Forecaster cards: name first, then [company pill] + detail)**
 - Row 1 (full width): metric title `text-xl font-medium text-slate-900` (`Revenue`, `Total net sales`, `GAAP gross margin`), one line wherever possible at 390px.
@@ -185,7 +185,7 @@ No multi-column statement tables (they overflow 390px mobile). No JS chart libra
 ## 5. Page layouts
 
 ### Homepage (top → bottom)
-1. Sticky 3-column nav, `max-w-7xl`: `T` logo (`w-7 h-7 bg-slate-900 rounded-lg`) + wordmark · links · `Follow` (`bg-slate-500 rounded-2xl`); mobile menu. No bottom border.
+1. Sticky 3-column nav, `max-w-7xl`: `T` logo (`w-7 h-7 bg-slate-700 rounded-lg`) + wordmark · links · `Follow` (`bg-slate-500 rounded-2xl`); mobile menu. No bottom border.
 2. Full-bleed `bg-slate-100` hero: white version badge with pulsing green dot (`v1.6 · People-first corporate guidance`), title, search box + help line. **No loose record-count sentence** (removed in v1.2). **No `Read methodology →` link in the hero** — Methodology lives in the nav and footer only.
 3. People grid: **max 3 cards visible** + `Show all N executives` / `Show top 3` (hidden while searching/filtering).
 4. `Latest statements`: **3 varied default cards** from scored **GAAP** statements only (`non_gaap_gross_margin` excluded from the homepage feed to avoid back-to-back NVIDIA gross margin duplicates; kept intact on `/people/` and `/statements/`), with range bars + dimension-grouped topic pills.
@@ -235,3 +235,8 @@ No second typeface · no weight 600/700 · no mono · no grey borders/rules · n
 - Changing scoring/median rules (first vs. last guidance, units)
 
 *Living document. Last updated 22 December 2026 (Release 1 mobile UI polish, PR #11).*
+
+## Shared header, profile summary and chart axis
+- Header wordmark, navigation and X links: Inter, 16px, weight 400, `#475569`; the current navigation item is `#0f172a`. Mobile menu icons use a 1.5px stroke in the same colour.
+- Profile summary: outlined rounded pill, transparent background, 1px `#cbd5e1` border matching the homepage bottom call-to-action; summary numbers are bold (700).
+- Chart x-axis: label every point when there are six or fewer. Longer series use equal intervals that include the first and last point; dense mobile charts stack the quarter above the year.

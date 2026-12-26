@@ -17,6 +17,25 @@
     window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
     plausible.init()
   </script>
+<style id="shared-header-style">
+    #main-nav .site-logo { background-color: #334155; }
+    #main-nav .site-logo span { color: #ffffff; }
+    #main-nav a i { font-size: 16px; color: inherit; }
+    #main-nav a, #main-nav a span, #main-nav #mobile-menu-btn {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 26px;
+      letter-spacing: normal;
+      color: #475569;
+    }
+    #main-nav a:hover, #main-nav a[aria-current="page"],
+    #main-nav a:hover span, #main-nav a[aria-current="page"] span { color: #0f172a; }
+    #main-nav #mobile-menu-btn:hover { color: #0f172a; }
+    #main-nav .menu-icon { display: block; width: 24px; height: 24px; }
+    #main-nav .menu-icon-close, #main-nav #mobile-menu-btn[aria-expanded="true"] .menu-icon-open { display: none; }
+    #main-nav #mobile-menu-btn[aria-expanded="true"] .menu-icon-close { display: block; }
+  </style>
 </head>
 <body class="bg-white text-slate-900 antialiased">
   
@@ -24,33 +43,30 @@
     <div class="max-w-7xl mx-auto px-6">
       <div class="flex items-center justify-between h-16 md:h-20">
         <div class="flex items-center gap-x-2.5">
-          <div class="w-7 h-7 bg-slate-900 rounded-lg flex items-center justify-center flex-shrink-0">
+          <div class="site-logo w-7 h-7 bg-slate-700 rounded-lg flex items-center justify-center flex-shrink-0">
             <span class="text-white text-sm font-normal tracking-tight">T</span>
           </div>
-          <a href="index.html" class="font-normal text-slate-900">Trackrecord.info</a>
+          <a href="/" class="text-base font-normal text-slate-600">Trackrecord.info</a>
         </div>
         <div class="hidden md:flex items-center gap-x-8">
-          <a href="forecasters.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Forecasters</a>
-          <a href="predictions.html" class="font-normal text-slate-900">Predictions</a>
-          <a href="https://github.com/TittaDiGirolamo/trackrecord.info/blob/main/METHODOLOGY.md" target="_blank" rel="noopener noreferrer" class="font-normal text-slate-600 hover:text-slate-900 transition-colors inline-flex items-center gap-1">Methodology <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-70"></i></a>
+          <a href="/forecasters.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Forecasters</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Methodology</a>
         </div>
         <div class="flex items-center gap-x-3">
-          <a href="https://x.com/titta_girolamo" class="hidden sm:flex items-center gap-x-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">
+          <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="hidden sm:flex items-center gap-x-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">
             <i class="fa-brands fa-x-twitter"></i>
             <span>Follow</span>
           </a>
-          <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-700 hover:text-slate-900 focus:outline-none" aria-label="Toggle menu" aria-expanded="false">
-            <i class="fa-solid fa-bars text-2xl"></i>
+          <button id="mobile-menu-btn" type="button" class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none" aria-label="Toggle menu" aria-expanded="false">
+            <svg class="menu-icon menu-icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg class="menu-icon menu-icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
       </div>
       <div id="mobile-menu" class="hidden md:hidden py-4">
         <div class="flex flex-col gap-y-4">
-          <a href="forecasters.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors px-2 py-1">Forecasters</a>
-          <a href="predictions.html" class="font-normal text-slate-900 px-2 py-1">Predictions</a>
-          <a href="https://github.com/TittaDiGirolamo/trackrecord.info/blob/main/METHODOLOGY.md" target="_blank" rel="noopener noreferrer" class="font-normal text-slate-600 hover:text-slate-900 transition-colors px-2 py-1 inline-flex items-center gap-1">Methodology <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-70"></i></a>
-          <div class="pt-4 flex flex-col gap-y-3">
-            <a href="https://x.com/titta_girolamo" class="flex items-center gap-x-2 px-2 py-1 text-slate-700 hover:text-slate-900">
+          <a href="/forecasters.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors px-2 py-1">Forecasters</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors px-2 py-1">Methodology</a>
+          <div class="pt-2 flex flex-col gap-y-3">
+            <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="flex items-center gap-x-2 px-2 py-1 font-normal text-slate-600 hover:text-slate-900">
               <i class="fa-brands fa-x-twitter"></i> Follow on X
             </a>
           </div>
@@ -58,6 +74,7 @@
       </div>
     </div>
   </nav>
+  <div id="archive-links" class="max-w-7xl mx-auto px-6 pt-4 text-sm text-slate-600"><a href="/archive/wc2026/" class="underline">World Cup 2026 archive</a> · <a href="/archive/wc2026/predictions.html" class="underline">Archived predictions</a> · <a href="/archive/wc2026/forecasters.html" class="underline">Archived forecasters</a></div>
 
 
   <main class="max-w-3xl mx-auto px-4 sm:px-6 py-10 md:py-14">
@@ -1299,17 +1316,31 @@
   </main>
 
   
-  <script>
-    document.getElementById('mobile-menu-btn')?.addEventListener('click', function () {
-      const m = document.getElementById('mobile-menu');
-      const open = !m.classList.contains('hidden');
-      m.classList.toggle('hidden', open);
-      this.setAttribute('aria-expanded', String(!open));
-      this.querySelector('i').className = open
-        ? 'fa-solid fa-bars text-2xl'
-        : 'fa-solid fa-xmark text-2xl';
-    });
+  
+<script id="shared-menu-script">
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      if (btn && menu) {
+        btn.addEventListener('click', function () {
+          var open = !menu.classList.contains('hidden');
+          menu.classList.toggle('hidden', open);
+          btn.setAttribute('aria-expanded', String(!open));
+          var icon = btn.querySelector('i');
+          if (icon) {
+            icon.className = open ? 'fa-solid fa-bars text-2xl' : 'fa-solid fa-xmark text-2xl';
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+            menu.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false');
+            var icon = btn.querySelector('i');
+            if (icon) icon.className = 'fa-solid fa-bars text-2xl';
+          }
+        });
+      }
+    })();
   </script>
-
 </body>
 </html>

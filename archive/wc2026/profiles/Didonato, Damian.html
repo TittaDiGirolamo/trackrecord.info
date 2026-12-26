@@ -1,7 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Didonato, Damian – Scores</title></head>
+<head><meta charset="utf-8"><title>Didonato, Damian – Scores</title><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config = { corePlugins: { preflight: false } };</script>
+<style>#main-nav, #main-nav *, #archive-links { box-sizing: border-box; } #main-nav a { text-decoration: none; } #main-nav button { background: transparent; border: 0; margin: 0; cursor: pointer; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; outline: none; } #archive-links { color: #475569; font-family: Inter, system-ui, sans-serif; } #archive-links a { color: #475569; } #main-nav svg { display: block; } body { margin: 0; }</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style id="shared-header-style">
+    #main-nav .site-logo { background-color: #334155; }
+    #main-nav .site-logo span { color: #ffffff; }
+    #main-nav a i { font-size: 16px; color: inherit; }
+    #main-nav a, #main-nav a span, #main-nav #mobile-menu-btn {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 26px;
+      letter-spacing: normal;
+      color: #475569;
+    }
+    #main-nav a:hover, #main-nav a[aria-current="page"],
+    #main-nav a:hover span, #main-nav a[aria-current="page"] span { color: #0f172a; }
+    #main-nav #mobile-menu-btn:hover { color: #0f172a; }
+    #main-nav .menu-icon { display: block; width: 24px; height: 24px; }
+    #main-nav .menu-icon-close, #main-nav #mobile-menu-btn[aria-expanded="true"] .menu-icon-open { display: none; }
+    #main-nav #mobile-menu-btn[aria-expanded="true"] .menu-icon-close { display: block; }
+  </style>
+</head>
 <body>
+  <nav id="main-nav" class="bg-white sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <div class="flex items-center gap-x-2.5">
+          <div class="site-logo w-7 h-7 bg-slate-700 rounded-lg flex items-center justify-center flex-shrink-0">
+            <span class="text-white text-sm font-normal tracking-tight">T</span>
+          </div>
+          <a href="/" class="text-base font-normal text-slate-600">Trackrecord.info</a>
+        </div>
+        <div class="hidden md:flex items-center gap-x-8">
+          <a href="/forecasters.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Forecasters</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Methodology</a>
+        </div>
+        <div class="flex items-center gap-x-3">
+          <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="hidden sm:flex items-center gap-x-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">
+            <i class="fa-brands fa-x-twitter"></i>
+            <span>Follow</span>
+          </a>
+          <button id="mobile-menu-btn" type="button" class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none" aria-label="Toggle menu" aria-expanded="false">
+            <svg class="menu-icon menu-icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg class="menu-icon menu-icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="mobile-menu" class="hidden md:hidden py-4">
+        <div class="flex flex-col gap-y-4">
+          <a href="/forecasters.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors px-2 py-1">Forecasters</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors px-2 py-1">Methodology</a>
+          <div class="pt-2 flex flex-col gap-y-3">
+            <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="flex items-center gap-x-2 px-2 py-1 font-normal text-slate-600 hover:text-slate-900">
+              <i class="fa-brands fa-x-twitter"></i> Follow on X
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <div id="archive-links" class="max-w-7xl mx-auto px-6 pt-4 text-sm text-slate-600"><a href="/archive/wc2026/" class="underline">World Cup 2026 archive</a> · <a href="/archive/wc2026/predictions.html" class="underline">Archived predictions</a> · <a href="/archive/wc2026/forecasters.html" class="underline">Archived forecasters</a></div>
 <h1>Didonato, Damian</h1>
 <div class="score-badge"><span class="brier">0.029</span> <span class="meta">as of 20260727T180745Z (commit f9ca58c) · n = 1 resolved</span> <span class="limitations">Scores are mean Brier scores (lower is better). Only resolved predictions are included. Sample sizes remain modest for many topics; treat rankings as provisional.</span></div>
 <h2>Topic scores</h2>
@@ -14,5 +75,30 @@
 <h2>Predictions that produced the overall score</h2>
 <p>Exact IDs: pred-2026-06-10-didonato-germany-winner</p>
 <p><a href="../index.html">← Home</a></p>
+<script id="shared-menu-script">
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      if (btn && menu) {
+        btn.addEventListener('click', function () {
+          var open = !menu.classList.contains('hidden');
+          menu.classList.toggle('hidden', open);
+          btn.setAttribute('aria-expanded', String(!open));
+          var icon = btn.querySelector('i');
+          if (icon) {
+            icon.className = open ? 'fa-solid fa-bars text-2xl' : 'fa-solid fa-xmark text-2xl';
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+            menu.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false');
+            var icon = btn.querySelector('i');
+            if (icon) icon.className = 'fa-solid fa-bars text-2xl';
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

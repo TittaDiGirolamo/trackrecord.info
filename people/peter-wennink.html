@@ -52,7 +52,7 @@
     window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
     plausible.init()
   </script>
-
+<style>@import url("https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap");</style>
 </head>
 <body class="bg-white text-slate-900 font-normal overflow-x-hidden max-w-full">
   <nav id="main-nav" class="bg-white sticky top-0 z-50">
@@ -91,7 +91,16 @@
   </nav>
 
   <main>
-    <div class="max-w-5xl mx-auto px-6 py-10">
+    <style>
+.profile-page h1{font-size:20px;font-weight:700;line-height:28px;letter-spacing:-.015em}
+.profile-page .profile-forecasts>h2{font-size:20px;font-weight:500;line-height:28px;letter-spacing:-.015em}
+.profile-filters #stmt-filter{display:flex;flex-direction:column;gap:8px}
+.profile-filters #stmt-filter>div{margin:0}
+.profile-filters #stmt-extra:not(.hidden){display:flex;flex-direction:column;gap:8px}
+.profile-filters #stmt-extra>div{margin:0}
+.profile-filters .topic-pill:focus-visible{outline:2px solid #64748b;outline-offset:2px}
+</style>
+    <div class="max-w-5xl mx-auto px-6 py-10 profile-page">
       <nav class="mb-8">
         <a href="/forecasters.html" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors">← All forecasters</a>
       </nav>
@@ -99,11 +108,11 @@
       <div data-stmt-root>
       <div id="tr-eyebrow" class="text-sm font-normal text-emerald-600 mb-2">Overall track record</div>
 
-      <section class="bg-slate-100 rounded-3xl p-6 sm:p-8">
-        <div class="flex items-center gap-x-4">
-          <div class="w-14 h-14 bg-cyan-700 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">PW</div>
-          <div class="min-w-0">
-            <h1 class="text-3xl md:text-4xl font-medium tracking-tight leading-tight text-slate-900">Peter Wennink</h1>
+      <section class="bg-slate-100 rounded-3xl p-6 sm:p-8 profile-card">
+        <div class="flex flex-col items-start gap-3">
+          <div class="w-12 h-12 bg-cyan-700 rounded-2xl flex items-center justify-center text-white font-normal text-xl flex-shrink-0">PW</div>
+          <div class="min-w-0 w-full">
+            <h1 class="text-xl font-bold tracking-tight leading-7 text-slate-900">Peter Wennink</h1>
             <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
               <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">ASML</span>
               <span class="text-sm font-normal text-slate-500">Former President &amp; CEO</span>
@@ -125,7 +134,7 @@
         </div>
       </section>
 
-      <section class="mt-10">
+      <section class="mt-10 profile-forecasts">
         <h2 class="text-xl font-medium text-slate-900 mb-4">Forecasts</h2>
         <div id="stmt-grid" class="grid md:grid-cols-2 gap-4">
         <article class="stmt-card p-6 rounded-3xl bg-slate-50 flex flex-col justify-between gap-4"><div class="space-y-4"><div><a href="/statements/guid-asml-fy2024-sales-first.html" class="block text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">Total net sales</a><div class="flex items-center justify-between gap-2 mt-1.5"><div class="flex items-center gap-2 min-w-0"><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">ASML</span><span class="text-sm font-normal text-slate-500 whitespace-nowrap">FY2024</span></div><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-white text-slate-600">Unscored (qualitative)</span></div></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="people" data-val="Roger Dassen" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">Roger Dassen</button><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-white text-slate-700">Peter Wennink</span></div><div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">Similar to 2023</p></div><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">€28.263B</p></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-asml-fy2024-sales-first.html" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
@@ -267,8 +276,11 @@
       var CFG = JSON.parse(dataEl.textContent);
       var ITEMS = CFG.items, DEFAULTS = CFG.defaults || null, CARD_DIMS = CFG.card_dims, MAX = CFG.max_shown || 0;
       var DIMS = ['company', 'people', 'roles', 'metric', 'quarter', 'year', 'outcome'];
+      var PROFILE_SERIES = CFG.profile_series || null;
+      if (PROFILE_SERIES) DIMS.push('series');
       var active = {};
       DIMS.forEach(function (d) { active[d] = []; });
+      if (PROFILE_SERIES && PROFILE_SERIES.length) active.series = [PROFILE_SERIES[0]];
       var showAll = false;
       var byId = function (id) { return document.getElementById(id); };
       var grid = byId('stmt-grid'), note = byId('stmt-note'), moreWrap = byId('stmt-more-wrap'), moreBtn = byId('stmt-more');
@@ -298,7 +310,7 @@
         return '<button type="button" data-dim="' + d + '" data-val="' + esc(v) + '" class="' + BASE + (on ? activeCls(d, v) : neutral) + '">' +
           esc(lbl || v) + (on ? ' <span aria-hidden="true">×</span>' : '') + '</button>';
       }
-      function ngPicked() { return active.metric.indexOf('Non-GAAP gross margin') !== -1; }
+      function ngPicked() { return active.metric.indexOf('Non-GAAP gross margin') !== -1 || !!(PROFILE_SERIES && active.series.indexOf('non_gaap_gross_margin') !== -1); }
       function inScope(it) { return !it.ng || ngPicked(); }
       function matches(it) {
         if (!inScope(it)) return false;
@@ -378,7 +390,7 @@
         var w = cnt(ranged, 'Within range'), a = cnt(ranged, 'Above range'), b = cnt(ranged, 'Below range');
         var pend = cnt(first, 'Pending'), uns = cnt(first, 'Unscored');
         var labels = [];
-        DIMS.forEach(function (d) { active[d].forEach(function (v) { labels.push(v); }); });
+        DIMS.forEach(function (d) { active[d].forEach(function (v) { labels.push(d === 'series' ? CFG.series_labels[v] : v); }); });
         var tot = w + a + b;
         var head = tot
           ? '<div class="flex items-baseline gap-x-2"><span class="text-4xl font-medium tracking-tight text-slate-900 tabular-nums">' + (w + a) + '/' + tot + '</span>' +
@@ -402,7 +414,7 @@
         if (!extraRow || !extraBtn) return;
         extraRow.classList.toggle('hidden', !open);
         extraBtn.setAttribute('aria-expanded', String(open));
-        extraBtn.textContent = open ? '− Hide filters' : '+ More filters';
+        extraBtn.textContent = open ? (PROFILE_SERIES ? '- Fewer filters' : '− Hide filters') : '+ More filters';
       }
       function render() {
         var n = activeCount();
@@ -425,12 +437,30 @@
           moreBtn.textContent = showAll ? 'Show top ' + MAX : 'Show all ' + list.length + ' matches';
         }
         if (empty) empty.classList.toggle('hidden', !(n && list.length === 0));
-        if (clearBtn) clearBtn.classList.toggle('hidden', n === 0);
+        var clearCount = n;
+        if (PROFILE_SERIES) {
+          clearCount = n - active.series.length;
+          var chart = document.querySelector('[data-pts]');
+          if (chart) {
+            var selected = active.series.length ? PROFILE_SERIES.indexOf(active.series[0]) : -1;
+            chart.hidden = selected < 0;
+            chart.querySelectorAll('[data-pts-panel]').forEach(function (panel) {
+              var hide = Number(panel.getAttribute('data-pts-panel')) !== selected;
+              if (hide || panel.hidden) {
+                panel.querySelectorAll('[data-point]').forEach(function (p) { p.setAttribute('aria-expanded', 'false'); });
+                panel.querySelectorAll('[data-pts-detail]').forEach(function (d) { d.hidden = true; });
+              }
+              panel.hidden = hide;
+            });
+          }
+        }
+        if (clearBtn) clearBtn.classList.toggle('hidden', clearCount === 0);
         root.querySelectorAll('#stmt-filter .topic-pill').forEach(function (b) {
           var tmp = document.createElement('div');
-          tmp.innerHTML = pillHtml(b.getAttribute('data-dim'), b.getAttribute('data-val'), CFG.filter_neutral || 'bg-slate-100 hover:bg-slate-200 text-slate-600');
+          tmp.innerHTML = pillHtml(b.getAttribute('data-dim'), b.getAttribute('data-val'), CFG.filter_neutral || 'bg-slate-100 hover:bg-slate-200 text-slate-600', b.getAttribute('data-label'));
           b.className = tmp.firstChild.className;
           b.innerHTML = tmp.firstChild.innerHTML;
+          if (PROFILE_SERIES) b.setAttribute('aria-pressed', String(isActive(b.getAttribute('data-dim'), b.getAttribute('data-val'))));
         });
         if (extraRow) {
           var any = false;
@@ -439,7 +469,7 @@
         }
         updateTrack(n ? list : null);
       }
-      function clearAll() { DIMS.forEach(function (d) { active[d] = []; }); showAll = false; render(); }
+      function clearAll() { DIMS.forEach(function (d) { if (!(PROFILE_SERIES && d === 'series')) active[d] = []; }); showAll = false; render(); }
       root.addEventListener('click', function (e) {
         var box = e.target.closest('.outcome-box');
         if (box) {
@@ -453,6 +483,12 @@
         if (pill) {
           var d = pill.getAttribute('data-dim'), v = pill.getAttribute('data-val');
           var i = active[d].indexOf(v);
+          if (PROFILE_SERIES && d === 'series') {
+            active.series = i === -1 ? [v] : [];
+            showAll = false;
+            render();
+            return;
+          }
           if (i === -1) active[d].push(v); else active[d].splice(i, 1);
           showAll = false;
           render();

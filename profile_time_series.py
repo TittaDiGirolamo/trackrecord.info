@@ -84,14 +84,7 @@ def clean_label(r):
 
 
 def chart_title(label):
-    words = label.split()
-    if words:
-        first = words[0]
-        if first[:1].isupper() and first[1:].islower():
-            # Preserve proper segment names such as "Intelligent Cloud".
-            if len(words) == 1 or not (words[1][:1].isupper() or words[1] == "&"):
-                words[0] = first.lower()
-    return "Quarterly " + " ".join(words) + " guidance"
+    return label
 
 
 def band_half(r, unit):
@@ -223,10 +216,10 @@ def render_svg(s, index, mobile=False):
     neg = sorted(i for i in outliers if values[i] < 0)
     pos = sorted(i for i in outliers if values[i] > 0)
 
-    W, H = (279, 230) if mobile else (920, 330)
+    W, H = (343, 252) if mobile else (920, 330)
     if mobile:
         L = 34 if unit == "percent" else 43
-        R, T, bottom = 10, 8, 196
+        R, T, bottom = 8, 8, 216
     else:
         L = 54 if unit == "percent" else 62
         R, T, bottom = 12, 8, 286
@@ -568,7 +561,7 @@ def render_svg(s, index, mobile=False):
         if outcome == "Pending":
             P.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.75" stroke-dasharray="2.5 2"/>')
         else:
-            P.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5" fill="{COLORS[outcome]}" stroke="#f1f5f9" stroke-width="2"/>')
+            P.append(f'<circle class="pts-dot" cx="{cx:.1f}" cy="{cy:.1f}" r="5" fill="{COLORS[outcome]}" stroke="#f1f5f9" stroke-width="2"/>')
         P.append("</g>")
     P.append("</svg>")
     return "".join(P)
@@ -593,12 +586,8 @@ def guidance_text(r):
 
 CSS = """
 .pts{margin:48px 0;padding:0;min-width:0;font-feature-settings:"tnum" 1}
-.pts [hidden]{display:none!important}
-.pts-switch{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 10px}
-.pts-switch button{border:0;border-radius:999px;padding:3px 10px;background:transparent;color:#64748b;font-size:12px;font-weight:400;line-height:1.4;cursor:pointer}
-.pts-switch button[aria-pressed="true"]{background:#e2e8f0;color:#334155;font-weight:500}
-.pts-switch button:hover{background:#e2e8f0;color:#334155}
-.pts-title{margin:0;padding:0;font-size:18px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color:#0f172a}
+.pts[hidden],.pts [hidden]{display:none!important}
+.pts-title{margin:0;padding:0;font-size:20px;font-weight:500;letter-spacing:-.015em;line-height:28px;color:#0f172a}
 .pts-chart{margin-top:8px}
 .pts-svg{display:block;width:100%;height:auto;overflow:visible;font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .pts-mobile{display:none}
@@ -618,16 +607,22 @@ CSS = """
 .pts-sum{margin:2px 0 0;padding:0;font-size:13px;line-height:1.5;color:#475569;font-variant-numeric:tabular-nums}
 .pts-sum b{font-weight:500;color:#0f172a}
 .pts button:focus-visible,.pts a:focus-visible{outline:2px solid #64748b;outline-offset:2px}
-@media(max-width:640px){
-.pts{margin:36px 0}
-.pts-switch{gap:4px;margin-bottom:10px}
-.pts-switch button{padding:3px 8px;font-size:11.5px}
-.pts-title{font-size:15.5px}
+@media(max-width:639.98px){
+.pts{margin:30px 0 24px}
 .pts-desktop{display:none}
 .pts-mobile{display:block}
-.pts-sum{font-size:11px;letter-spacing:-.3px;word-spacing:-1px;font-feature-settings:normal;font-variant-numeric:proportional-nums;text-wrap:balance}
+.pts-sum{font-size:12.5px;white-space:nowrap}
 .pts-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
-.pts-detail{padding:12px}
+.pts-detail{padding:12px;background:#f8fafc}
+.profile-chart-page{padding:20px 16px 40px}
+.profile-chart-page>nav{margin-bottom:24px}
+.profile-chart-page #tr-summary,.profile-chart-page #tr-eyebrow{display:none}
+.profile-chart-page .profile-card{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+.profile-chart-page .pts[hidden]+.profile-filters{margin-top:28px}
+.profile-chart-page .profile-forecasts{margin-top:32px}
+.profile-chart-page #stmt-filter .topic-pill:not(.bg-slate-900){background-color:#f1f5f9;color:#475569}
+.profile-chart-page .pts-dot{stroke:#fff}
+.profile-chart-page .pts-svg polygon{fill:#e2e8f0}
 }
 """
 
@@ -636,7 +631,6 @@ JS = """<script>
   var root = document.querySelector('[data-pts]');
   if (!root) return;
   var panels = Array.prototype.slice.call(root.querySelectorAll('[data-pts-panel]'));
-  var switches = Array.prototype.slice.call(root.querySelectorAll('[data-pts-switch]'));
   function select(panel, index) {
     panel.querySelectorAll('[data-point]').forEach(function (p) {
       p.setAttribute('aria-expanded', String(p.getAttribute('data-point') === index));
@@ -650,16 +644,6 @@ JS = """<script>
     var index = point.getAttribute('data-point');
     select(panel, point.getAttribute('aria-expanded') === 'true' ? null : index);
   }
-  switches.forEach(function (button) {
-    button.addEventListener('click', function () {
-      var index = button.getAttribute('data-pts-switch');
-      switches.forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
-      panels.forEach(function (panel) {
-        select(panel, null);
-        panel.hidden = panel.getAttribute('data-pts-panel') !== index;
-      });
-    });
-  });
   panels.forEach(function (panel) {
     panel.querySelectorAll('[data-point]').forEach(function (point) {
       point.addEventListener('click', function () { toggle(point); });
@@ -688,24 +672,23 @@ JS = """<script>
 </script>"""
 
 
+PROFILE_CSS = """
+.profile-page h1{font-size:20px;font-weight:700;line-height:28px;letter-spacing:-.015em}
+.profile-page .profile-forecasts>h2{font-size:20px;font-weight:500;line-height:28px;letter-spacing:-.015em}
+.profile-filters #stmt-filter{display:flex;flex-direction:column;gap:8px}
+.profile-filters #stmt-filter>div{margin:0}
+.profile-filters #stmt-extra:not(.hidden){display:flex;flex-direction:column;gap:8px}
+.profile-filters #stmt-extra>div{margin:0}
+.profile-filters .topic-pill:focus-visible{outline:2px solid #64748b;outline-offset:2px}
+"""
+
+
 def render_time_series(records):
     series = qualifying_series(records)
     if not series:
         return ""
 
     out = ['<section class="pts" data-pts aria-label="Quarterly guidance over time">', f"<style>{CSS}</style>"]
-    if len(series) > 1:
-        out.append('<div class="pts-switch" role="group" aria-label="Choose a metric">')
-        # When every option is a named revenue segment, omit the repeated suffix.
-        shorten = all(s["label"].lower().endswith(" revenue") for s in series)
-        for i, s in enumerate(series):
-            switch_label = s["label"][:-len(" revenue")] if shorten else s["label"]
-            out.append(
-                f'<button type="button" data-pts-switch="{i}" aria-pressed="{str(i == 0).lower()}" '
-                f'aria-controls="pts-panel-{i}">{esc(switch_label)}</button>'
-            )
-        out.append("</div>")
-
     badge_styles = {
         "Above range": "background:#ecfdf5;color:#047857",
         "Within range": "background:#e2e8f0;color:#334155",

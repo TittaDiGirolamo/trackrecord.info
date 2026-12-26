@@ -604,14 +604,11 @@ CSS = """
 .pts-fields dt{font-size:11.5px;color:#64748b;margin:0 0 2px}
 .pts-fields dd{font-size:13.5px;font-weight:500;color:#0f172a;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .pts-detail a{font-size:12.5px;font-weight:500;color:#334155;text-decoration:underline;text-underline-offset:3px}
-.pts-sum{margin:2px 0 0;padding:0;font-size:13px;line-height:1.5;color:#475569;font-variant-numeric:tabular-nums}
-.pts-sum b{font-weight:500;color:#0f172a}
 .pts button:focus-visible,.pts a:focus-visible{outline:2px solid #64748b;outline-offset:2px}
 @media(max-width:639.98px){
 .pts{margin:30px 0 24px}
 .pts-desktop{display:none}
 .pts-mobile{display:block}
-.pts-sum{font-size:12.5px;white-space:nowrap}
 .pts-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pts-detail{padding:12px;background:#f8fafc}
 .profile-chart-page{padding:20px 16px 40px}
@@ -679,11 +676,13 @@ PROFILE_CSS = """
 .profile-filters #stmt-filter>div{margin:0}
 .profile-filters #stmt-extra:not(.hidden){display:flex;flex-direction:column;gap:8px}
 .profile-filters #stmt-extra>div{margin:0}
+.profile-filters #stmt-extra > .pts-sum{margin:4px 0 0;padding:0}
+.profile-filters .pts-sum[hidden]{display:none!important}
 .profile-filters .topic-pill:focus-visible{outline:2px solid #64748b;outline-offset:2px}
 """
 
 
-def render_time_series(records):
+def render_time_series(records, summaries=None):
     series = qualifying_series(records)
     if not series:
         return ""
@@ -731,10 +730,14 @@ def render_time_series(records):
                 f'<a href="/statements/{esc(r["record_id"])}.html">Inspect statement →</a></div>'
             )
         out.append("</div>")
-        out.append(
-            f'<div class="pts-sum"><b>{met}/{len(resolved)}</b> met or beat · Median '
-            f'<b>{esc(deviation(med, unit, med_digits))}</b> · Band <b>{esc(band_summary)}</b></div>'
+        summary = (
+            f'<div class="pts-sum text-sm font-normal text-slate-500" data-pts-summary="{i}"'
+            + (" hidden" if i else "") + ">"
+            f'{met}/{len(resolved)} met or beat · '
+            f'<span style="white-space:nowrap">Median {esc(deviation(med, unit, med_digits))}</span> · <span style="white-space:nowrap">Band {esc(band_summary)}</span></div>'
         )
+        if summaries is not None:
+            summaries.append(summary)
         out.append("</div>")
 
     out.append(JS + "</section>")

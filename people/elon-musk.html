@@ -98,6 +98,8 @@
 .profile-filters #stmt-filter>div{margin:0}
 .profile-filters #stmt-extra:not(.hidden){display:flex;flex-direction:column;gap:8px}
 .profile-filters #stmt-extra>div{margin:0}
+.profile-filters #stmt-extra > .pts-sum{margin:4px 0 0;padding:0}
+.profile-filters .pts-sum[hidden]{display:none!important}
 .profile-filters .topic-pill:focus-visible{outline:2px solid #64748b;outline-offset:2px}
 </style>
     <div class="max-w-5xl mx-auto px-6 py-10 profile-page">
@@ -445,6 +447,9 @@
           if (chart) {
             var selected = active.series.length ? PROFILE_SERIES.indexOf(active.series[0]) : -1;
             chart.hidden = selected < 0;
+            document.querySelectorAll('[data-pts-summary]').forEach(function (summary) {
+              summary.hidden = Number(summary.getAttribute('data-pts-summary')) !== selected;
+            });
             chart.querySelectorAll('[data-pts-panel]').forEach(function (panel) {
               var hide = Number(panel.getAttribute('data-pts-panel')) !== selected;
               if (hide || panel.hidden) {

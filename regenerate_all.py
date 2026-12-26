@@ -1025,6 +1025,9 @@ STMT_JS = r"""  <script>
           if (chart) {
             var selected = active.series.length ? PROFILE_SERIES.indexOf(active.series[0]) : -1;
             chart.hidden = selected < 0;
+            document.querySelectorAll('[data-pts-summary]').forEach(function (summary) {
+              summary.hidden = Number(summary.getAttribute('data-pts-summary')) !== selected;
+            });
             chart.querySelectorAll('[data-pts-panel]').forEach(function (panel) {
               var hide = Number(panel.getAttribute('data-pts-panel')) !== selected;
               if (hide || panel.hidden) {
@@ -1591,7 +1594,8 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
     payload = {"items": items, "defaults": None, "card_dims": PROFILE_CARD_DIMS, "max_shown": 0, "show_attr": True, "home": False, "filter_neutral": "bg-white hover:bg-slate-200 text-slate-700", "outcome_boxes": True, "self": person["name"]}
     cards = "\n".join(render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True, self_name=person["name"]) for it in items if not it["ng"])
 
-    time_series = render_time_series(p_recs)
+    summaries = []
+    time_series = render_time_series(p_recs, summaries)
     time_series_html = ("        " + time_series + "\n") if time_series else ""
     filter_wrapper_class = "" if time_series else "border-t border-slate-200/80 pt-4 mt-5"
     if time_series:
@@ -1621,7 +1625,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
                 row, count=1,
             )
 
-        extra_row = "".join(unlabeled_row(label, row) for label, row in zip(("Year", "Quarter", "People"), secondary_rows))
+        extra_row = "".join(unlabeled_row(label, row) for label, row in zip(("Year", "Quarter", "People"), secondary_rows)) + "".join(summaries)
         for it, record in zip(items, p_recs):
             it["series"] = str(record["metric"])
         default_series = str(series[0]["metric"])

@@ -16,7 +16,7 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-from profile_time_series import render_time_series, qualifying_series, PROFILE_CSS
+from profile_time_series import render_time_series, qualifying_series, PROFILE_CSS, chart_browser_script, chart_data
 
 REPO_ROOT = Path(__file__).resolve().parent
 DATA_DIR = REPO_ROOT / "data"
@@ -308,6 +308,7 @@ def render_shell(
     active_nav: str = "",
     extra_head: str = "",
     extra_scripts: str = "",
+    footer_note: str = "",
 ) -> str:
     nav_items = [
         ("/forecasters.html", "Forecasters", "forecasters"),
@@ -368,6 +369,32 @@ def render_shell(
       -ms-overflow-style: none;
       scrollbar-width: none;
     }}
+    .pill-scroll {{
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      width: calc(100% + 6px);
+      max-width: calc(100% + 6px);
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      padding: 3px;
+      margin: -3px;
+      box-sizing: border-box;
+    }}
+    .pill-scroll::-webkit-scrollbar {{ display: none; }}
+    .pill-scroll > button {{ flex: 0 0 auto; white-space: nowrap; }}
+    #stmt-filter.home-filters {{ display: flex; flex-direction: column; gap: 8px; }}
+    #stmt-filter.home-filters > div, #stmt-filter.home-filters #stmt-extra > div {{ margin: 0; }}
+    #stmt-filter.home-filters #stmt-extra:not(.hidden) {{ display: flex; flex-direction: column; gap: 8px; }}
+    #stmt-filter.home-filters .topic-pill:focus-visible {{ outline: 2px solid #64748b; outline-offset: 2px; }}
+    #forecasts.metric-filtered #stmt-grid .stmt-card-title {{ display: none; }}
+    #forecasts.metric-filtered #stmt-grid .stmt-card-meta {{ margin-top: 0; }}
   </style>
 {PLAUSIBLE_SNIPPET}
 {extra_head}
@@ -431,7 +458,7 @@ def render_shell(
       </p>
       <p>
         Data is extracted from primary filings with AI assistance and may contain errors. Verify against linked source filings.
-      </p>
+      </p>{footer_note}
     </div>
   </footer>
 
@@ -638,7 +665,8 @@ def statement_item(r: dict) -> dict:
         "ng": r.get("metric") == "non_gaap_gross_margin",
         "metric_label": r["metric_label"],
         "quarter": quarter,
-        "year": r["period_end_date"][:4],
+        # Filter by the fiscal year displayed on the card, not the calendar year of the period end.
+        "year": re.search(r"\d{4}", norm_period(period)).group(0),
         "outcome": "Unscored" if r["outcome"].startswith("Unscored") else r["outcome"],
         "outcome_label": r["outcome"],
         "version": r["guidance_version"],
@@ -661,21 +689,6 @@ def build_statement_items(records: list[dict]) -> list[dict]:
     pool.sort(key=lambda r: r["record_id"])
     pool.sort(key=lambda r: r["actual_date"], reverse=True)
     return [statement_item(r) for r in pool]
-
-
-def select_revenue_defaults(items: list[dict], n: int = 3) -> list[int]:
-    """Homepage default: the most recent resolved Revenue / Sales statements, one per company first, then the next most recent."""
-    rev = [i for i, x in enumerate(items) if x["metric"] == "Revenue / Sales"]
-    picked, seen = [], set()
-    for i in rev:
-        if items[i]["company"] not in seen:
-            seen.add(items[i]["company"]); picked.append(i)
-    for i in rev:
-        if len(picked) >= n:
-            break
-        if i not in picked:
-            picked.append(i)
-    return sorted(picked[:n]) or list(range(min(n, len(items))))
 
 
 def select_varied_defaults(items: list[dict], n: int = 3) -> list[int]:
@@ -805,10 +818,17 @@ def data_script(payload: dict) -> str:
 def render_latest_section(records: list[dict]) -> str:
     gaap_records = [r for r in records if r.get("metric") != "non_gaap_gross_margin"]
     items = build_statement_items(gaap_records)
-    defaults = select_revenue_defaults(items)
     years = sorted({x["year"] for x in items}, reverse=True)
+    def home_row(label: str, pills: list[str], scroll: bool = False) -> str:
+        cls = "pill-scroll no-scrollbar" if scroll else "flex flex-wrap items-center gap-1.5 py-0.5 min-w-0"
+        return f'<div class="{cls}" role="group" aria-label="{esc(label)}">{"".join(pills)}</div>'
+
+    revenue_pill = (
+        f'<button type="button" data-dim="metric" data-val="Revenue / Sales" aria-pressed="true" '
+        f'class="{STMT_PILL_BASE} bg-slate-900 text-white">Revenue / Sales <span aria-hidden="true">×</span></button>'
+    )
     primary_rows = [
-        filter_dim_row("Metric", [filter_bar_pill("metric", "Revenue / Sales"), filter_bar_pill("metric", "Gross margin")]),
+        home_row("Metric", [revenue_pill, filter_bar_pill("metric", "Gross margin")], scroll=True),
     ]
     people = []
     for x in items:
@@ -816,20 +836,21 @@ def render_latest_section(records: list[dict]) -> str:
             if n not in people:
                 people.append(n)
     secondary_rows = [
-        filter_dim_row("Company", [filter_bar_pill("company", c) for c in sorted({x["company"] for x in items})]),
-        filter_dim_row("Outcome", [filter_bar_pill("outcome", "Below range"), filter_bar_pill("outcome", "Within range"), filter_bar_pill("outcome", "Above range")]),
-        filter_dim_row("Year", [filter_bar_pill("year", y) for y in years]),
-        filter_dim_row("People", [filter_bar_pill("people", n) for n in sorted(people)]),
-        filter_dim_row("Role", [filter_bar_pill("roles", "CEO"), filter_bar_pill("roles", "CFO")]),
-        filter_dim_row("Quarter", [filter_bar_pill("quarter", q) for q in ("Q1", "Q2", "Q3", "Q4", "FY")]),
+        home_row("Company", [filter_bar_pill("company", c) for c in sorted({x["company"] for x in items})], scroll=True),
+        home_row("Outcome", [filter_bar_pill("outcome", "Below range"), filter_bar_pill("outcome", "Within range"), filter_bar_pill("outcome", "Above range")]),
+        home_row("Year", [filter_bar_pill("year", y) for y in years]),
+        home_row("People", [filter_bar_pill("people", n) for n in sorted(people)]),
+        home_row("Role", [filter_bar_pill("roles", "CEO"), filter_bar_pill("roles", "CFO")]),
+        home_row("Quarter", [filter_bar_pill("quarter", q) for q in ("Q1", "Q2", "Q3", "Q4", "FY")]),
     ]
-    payload = {"items": items, "defaults": defaults, "card_dims": HOME_CARD_DIMS, "max_shown": 6, "show_attr": False, "home": True}
-    cards = "\n".join(render_statement_card(items[i], HOME_CARD_DIMS) for i in defaults)
+    payload = {"items": items, "defaults": None, "card_dims": HOME_CARD_DIMS, "max_shown": 6, "show_attr": False, "home": True}
+    revenue_items = [x for x in items if x["metric"] == "Revenue / Sales"]
+    cards = "\n".join(render_statement_card(x, HOME_CARD_DIMS) for x in revenue_items[:6])
     return f"""      <div class="mb-6">
         <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">Forecasts</h2>
         <p class="mt-2 text-sm font-normal text-slate-500">Official GAAP revenue and margin guidance, compared against reported outcomes.</p>
       </div>
-      <div id="stmt-filter" class="space-y-2 mb-3">
+      <div id="stmt-filter" class="space-y-2 mb-3 home-filters">
         {"".join(primary_rows)}
         <div id="stmt-extra" class="hidden space-y-2">
           {"".join(secondary_rows)}
@@ -842,8 +863,8 @@ def render_latest_section(records: list[dict]) -> str:
       <div id="stmt-grid" class="grid md:grid-cols-3 gap-6">
 {cards}
       </div>
-      <div id="stmt-more-wrap" class="hidden mt-6 flex justify-end">
-        <button type="button" id="stmt-more" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap"></button>
+      <div id="stmt-more-wrap" class="{'hidden ' if len(revenue_items) <= 6 else ''}mt-6 flex justify-end">
+        <button type="button" id="stmt-more" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Show all {len(revenue_items)} matches</button>
       </div>
       <p id="stmt-empty" class="hidden mt-4 text-sm font-normal text-slate-500">No forecasts match these filters. <button type="button" class="stmt-clear-inline text-slate-900 underline underline-offset-2 hover:text-emerald-700 transition-colors">Clear filters</button></p>
       {data_script(payload)}"""
@@ -862,6 +883,7 @@ STMT_JS = r"""  <script>
       var active = {};
       DIMS.forEach(function (d) { active[d] = []; });
       if (PROFILE_SERIES && PROFILE_SERIES.length) active.series = [PROFILE_SERIES[0]];
+      if (CFG.home) active.metric = ['Revenue / Sales'];
       var showAll = false;
       var selectedStatement = null;
       var profilePage = root.closest('.profile-page');
@@ -897,6 +919,11 @@ STMT_JS = r"""  <script>
       function inScope(it) { return !it.ng || ngPicked(); }
       function matches(it) {
         if (!inScope(it)) return false;
+        if (PROFILE_SERIES && active.series.length) {
+          if (active.quarter.indexOf('FY') !== -1) {
+            if (!it.annual || it.version !== 'first') return false;
+          } else if (!it.chart) return false;
+        }
         if (active.outcome.length && it.version !== 'first') return false;
         return DIMS.every(function (d) {
           if (!active[d].length) return true;
@@ -1008,7 +1035,9 @@ STMT_JS = r"""  <script>
       function render() {
         var n = activeCount();
         var list = n ? ITEMS.filter(matches) : (DEFAULTS ? DEFAULTS.map(function (i) { return ITEMS[i]; }) : ITEMS.filter(inScope));
-        var shown = (MAX && n && !showAll) ? list.slice(0, MAX) : list;
+        if (CFG.home && !n) list = ITEMS.filter(inScope);
+        var shown = (MAX && (n || CFG.home) && !showAll) ? list.slice(0, MAX) : list;
+        if (CFG.home) root.classList.toggle('metric-filtered', active.metric.length > 0);
         if (PROFILE_SERIES && selectedStatement !== null) {
           shown = ITEMS.filter(function (it) { return it.id === selectedStatement; });
         }
@@ -1028,7 +1057,7 @@ STMT_JS = r"""  <script>
           }
         }
         if (moreWrap && moreBtn) {
-          moreWrap.classList.toggle('hidden', !(MAX && n && list.length > MAX));
+          moreWrap.classList.toggle('hidden', !(MAX && (n || CFG.home) && list.length > MAX));
           moreBtn.textContent = showAll ? 'Show top ' + MAX : 'Show all ' + list.length + ' matches';
         }
         if (empty) empty.classList.toggle('hidden', !(n && list.length === 0));
@@ -1038,9 +1067,36 @@ STMT_JS = r"""  <script>
           var chart = document.querySelector('[data-pts]');
           if (chart) {
             var selected = active.series.length ? PROFILE_SERIES.indexOf(active.series[0]) : -1;
-            chart.hidden = selected < 0;
+            var annualView = active.quarter.indexOf('FY') !== -1;
+            chart.hidden = selected < 0 || list.length === 0 || annualView;
+            if (selected >= 0 && !annualView) {
+              var seriesData = CFG.chart_data[selected];
+              var visibleIds = list.map(function (it) { return it.id; });
+              var subset = seriesData.rows.filter(function (row) { return visibleIds.indexOf(row.record_id) !== -1; });
+              var panelToUpdate = chart.querySelector('[data-pts-panel="' + selected + '"]');
+              var chartBox = panelToUpdate.querySelector('.pts-chart');
+              var chartKey = subset.map(function (row) { return row.record_id; }).join('|');
+              var fullKey = seriesData.rows.map(function (row) { return row.record_id; }).join('|');
+              var chartSummary = document.querySelector('[data-pts-summary="' + selected + '"]');
+              if (chartBox.getAttribute('data-chart-key') === null) {
+                chartBox.setAttribute('data-chart-key', fullKey);
+                chartBox.originalChart = chartBox.innerHTML;
+                chartBox.originalSummary = chartSummary.innerHTML;
+              }
+              if (chartBox.getAttribute('data-chart-key') !== chartKey) {
+                var filteredSeries = { label: seriesData.label, unit: seriesData.unit, rows: subset };
+                if (chartKey === fullKey) {
+                  chartBox.innerHTML = chartBox.originalChart;
+                  chartSummary.innerHTML = chartBox.originalSummary;
+                } else {
+                  chartBox.innerHTML = subset.length ? window.ProfileChart.render(filteredSeries) : '';
+                  chartSummary.innerHTML = window.ProfileChart.summary(filteredSeries);
+                }
+                chartBox.setAttribute('data-chart-key', chartKey);
+              }
+            }
             document.querySelectorAll('[data-pts-summary]').forEach(function (summary) {
-              summary.hidden = Number(summary.getAttribute('data-pts-summary')) !== selected;
+              summary.hidden = Number(summary.getAttribute('data-pts-summary')) !== selected || annualView;
             });
             chart.querySelectorAll('[data-pts-panel]').forEach(function (panel) {
               var hide = Number(panel.getAttribute('data-pts-panel')) !== selected;
@@ -1051,13 +1107,14 @@ STMT_JS = r"""  <script>
             });
           }
         }
+        if (CFG.home) clearCount = n - active.metric.length;
         if (clearBtn) clearBtn.classList.toggle('hidden', clearCount === 0);
         root.querySelectorAll('#stmt-filter .topic-pill').forEach(function (b) {
           var tmp = document.createElement('div');
           tmp.innerHTML = pillHtml(b.getAttribute('data-dim'), b.getAttribute('data-val'), CFG.filter_neutral || 'bg-slate-100 hover:bg-slate-200 text-slate-600', b.getAttribute('data-label'));
           b.className = tmp.firstChild.className;
           b.innerHTML = tmp.firstChild.innerHTML;
-          if (PROFILE_SERIES) b.setAttribute('aria-pressed', String(isActive(b.getAttribute('data-dim'), b.getAttribute('data-val'))));
+          if (PROFILE_SERIES || CFG.home) b.setAttribute('aria-pressed', String(isActive(b.getAttribute('data-dim'), b.getAttribute('data-val'))));
         });
         if (extraRow) {
           var any = false;
@@ -1066,7 +1123,7 @@ STMT_JS = r"""  <script>
         }
         updateTrack(n ? list : null);
       }
-      function clearAll() { selectedStatement = null; DIMS.forEach(function (d) { if (!(PROFILE_SERIES && d === 'series')) active[d] = []; }); showAll = false; render(); }
+      function clearAll() { selectedStatement = null; DIMS.forEach(function (d) { if (!(PROFILE_SERIES && d === 'series') && !(CFG.home && d === 'metric')) active[d] = []; }); showAll = false; render(); }
 
       if (PROFILE_SERIES) {
         var profileChart = document.querySelector('[data-pts]');
@@ -1099,6 +1156,7 @@ STMT_JS = r"""  <script>
           });
           selectedStatement = id;
           render();
+          setExtra(false);
         };
         if (profileChart) {
           profileChart.addEventListener('click', function (e) {
@@ -1148,7 +1206,13 @@ STMT_JS = r"""  <script>
             render();
             return;
           }
-          if (i === -1) active[d].push(v); else active[d].splice(i, 1);
+          if (CFG.home && d === 'metric') active.metric = i === -1 ? [v] : [];
+          else if (i === -1) {
+            if (profilePage && d === 'quarter') {
+              active.quarter = active.quarter.filter(function (q) { return v === 'FY' ? false : q !== 'FY'; });
+            }
+            active[d].push(v);
+          } else active[d].splice(i, 1);
           showAll = false;
           render();
           return;
@@ -1199,7 +1263,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
         company_slugs = sorted({r["company_slug"] for r in p_recs} | {p["current_company_slug"]})
         initials, avatar_bg = initials_and_color(p["name"])
 
-        search_blob = " ".join([p["name"], p["current_role"], p["current_company"], " ".join(company_slugs)] + [m["metric_label"] for m in stats["metrics"]] + [r["company"] for r in p_recs[:1]]).lower()
+        search_blob = p["name"].lower()
         cards_html.append(f"""        <a href="/people/{esc(pid)}.html" data-companies="{esc(','.join(company_slugs))}" data-search="{esc(search_blob)}" class="person-card group block bg-slate-100 rounded-3xl p-8 hover:bg-slate-50 transition-colors flex flex-col justify-between gap-6">
           <div class="space-y-6">
             <div class="flex flex-col items-start gap-3">
@@ -1249,7 +1313,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
           </p>
           <div class="relative max-w-xl" id="hero-search-wrapper">
             <i class="fa-solid fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none" aria-hidden="true"></i>
-            <input type="search" id="hero-search" placeholder="Search a forecaster..." class="w-full pl-14 pr-5 py-4 rounded-3xl text-lg font-normal text-slate-900 placeholder-slate-400 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" autocomplete="off" aria-label="Search forecasters by name, company, role or metric" aria-expanded="false" aria-controls="hero-search-suggestions">
+            <input type="search" id="hero-search" placeholder="Search people" class="w-full pl-14 pr-5 py-4 rounded-3xl text-lg font-normal text-slate-900 placeholder-slate-400 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500" autocomplete="off" aria-label="Search people" aria-expanded="false" aria-controls="hero-search-suggestions">
             <div id="hero-search-suggestions" role="listbox" class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl shadow-lg ring-1 ring-slate-200 py-2 z-30 overflow-hidden"></div>
           </div>
         </div>
@@ -1257,12 +1321,12 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
     </div>
 
     <div class="max-w-7xl mx-auto px-6 py-12" id="forecasters">
-      <div class="flex flex-wrap items-end justify-between gap-6 mb-8">
-        <div>
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div class="md:shrink-0">
           <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">Forecasters</h2>
           <p class="mt-2 text-sm font-normal text-slate-500">First-guidance GAAP ranged outcomes; Non-GAAP and revised guidance are shown on each profile.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by company">
+        <div class="pill-scroll no-scrollbar home-company-filters" role="group" aria-label="Filter by company">
           {"".join(filter_buttons)}
         </div>
       </div>
@@ -1276,7 +1340,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
       <p id="search-empty" class="hidden mt-6 text-sm font-normal text-slate-500">No forecasters match your search. <button type="button" id="search-reset" class="text-slate-900 underline underline-offset-2 hover:text-emerald-700 transition-colors">Clear search</button></p>
     </div>
 
-    <div class="max-w-7xl mx-auto px-6 py-12" id="forecasts" data-stmt-root>
+    <div class="max-w-7xl mx-auto px-6 py-12 metric-filtered" id="forecasts" data-stmt-root>
 {latest_html}
     </div>
 
@@ -1303,16 +1367,8 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
     </div>"""
 
     suggestions_data = [
-        {"type": "person", "label": p["name"], "hint": p["current_company"], "value": p["name"], "terms": f'{p["name"]} {p["current_company"]} {p["current_role"]}'.lower()}
+        {"type": "person", "label": p["name"], "hint": p["current_company"], "value": p["name"], "terms": p["name"].lower()}
         for p in people
-    ] + [
-        {"type": "topic", "label": "NVIDIA", "hint": "Company", "value": "NVIDIA", "terms": "nvidia company"},
-        {"type": "topic", "label": "ASML", "hint": "Company", "value": "ASML", "terms": "asml company"},
-        {"type": "topic", "label": "Microsoft", "hint": "Company", "value": "Microsoft", "terms": "microsoft msft company"},
-        {"type": "topic", "label": "Meta", "hint": "Company", "value": "Meta", "terms": "meta platforms company"},
-        {"type": "topic", "label": "SpaceX", "hint": "Company", "value": "SpaceX", "terms": "spacex spcx company"},
-        {"type": "topic", "label": "Revenue", "hint": "Metric", "value": "Revenue", "terms": "revenue sales metric"},
-        {"type": "topic", "label": "Gross margin", "hint": "Metric", "value": "Gross margin", "terms": "gross margin metric"},
     ]
 
     script = f"""  <script>
@@ -1654,7 +1710,10 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
     outs = [o for o in ("Below range", "Within range", "Above range", "Pending", "Unscored") if any(it["outcome"] == o for it in items)]
     metrics = [g for g in ("Revenue / Sales", "Gross margin", "Non-GAAP gross margin") if any(it["metric"] == g for it in items)]
     years = sorted({it["year"] for it in items}, reverse=True)
-    quarters = [q for q in ("Q1", "Q2", "Q3", "Q4", "FY") if any(it["quarter"] == q for it in items)]
+    quarters = [q for q in ("Q1", "Q2", "Q3", "Q4", "FY") if any(
+        (record.get("period_type") == "annual" if q == "FY" else it["quarter"] == q)
+        for it, record in zip(items, p_recs)
+    )]
     card_people = sorted({n for it in items for n in it["people"]} - {person["name"]})
     PN = "bg-white hover:bg-slate-200 text-slate-700"
     primary_rows = [
@@ -1665,6 +1724,10 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         filter_dim_row("Quarter", [filter_bar_pill("quarter", q, PN) for q in quarters], wrap=True),
         filter_dim_row("People", [filter_bar_pill("people", n, PN) for n in card_people], wrap=True) if card_people else "",
     ]
+    if not qualifying_series(p_recs):
+        primary_rows = [
+            f'<div class="pill-scroll no-scrollbar" role="group" aria-label="Metric">{"".join(filter_bar_pill("metric", g, PN) for g in metrics)}</div>'
+        ] if metrics else []
     extra_row = "".join(secondary_rows)
     payload = {"items": items, "defaults": None, "card_dims": PROFILE_CARD_DIMS, "max_shown": 0, "show_attr": True, "home": False, "filter_neutral": "bg-white hover:bg-slate-200 text-slate-700", "outcome_boxes": True, "self": person["name"]}
     cards = "\n".join(render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True, self_name=person["name"]) for it in items if not it["ng"])
@@ -1689,7 +1752,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
                 f'aria-pressed="{str(i == 0).lower()}" aria-controls="pts-panel-{i}" '
                 f'class="{STMT_PILL_BASE} {active_cls}">{esc(label)}{close}</button>'
             )
-        primary_rows = [f'<div class="flex flex-wrap items-center gap-1.5 py-0.5 min-w-0" role="group" aria-label="Metric">{"".join(pills)}</div>']
+        primary_rows = [f'<div class="pill-scroll no-scrollbar" role="group" aria-label="Metric">{"".join(pills)}</div>']
 
         def unlabeled_row(label, row):
             if not row:
@@ -1701,15 +1764,19 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
             )
 
         extra_row = "".join(unlabeled_row(label, row) for label, row in zip(("Year", "Quarter", "People"), secondary_rows)) + "".join(summaries)
+        chart_ids = {r["record_id"] for s in series for r in s["rows"]}
         for it, record in zip(items, p_recs):
             it["series"] = str(record["metric"])
+            it["chart"] = record["record_id"] in chart_ids
+            it["annual"] = record.get("period_type") == "annual"
         default_series = str(series[0]["metric"])
         payload["profile_series"] = list(labels)
         payload["series_labels"] = labels
+        payload["chart_data"] = chart_data(p_recs)
         filter_wrapper_class = "profile-filters"
         cards = "\n".join(
             render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True, self_name=person["name"])
-            for it in items if it["series"] == default_series
+            for it in items if it["series"] == default_series and it["chart"]
         )
 
     body = f"""    <style>{PROFILE_CSS}</style>
@@ -1782,7 +1849,6 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         <p id="follow-status" class="text-sm font-normal hidden" role="status" aria-live="polite"></p>
       </section>
 
-      <p class="mt-10 text-xs font-normal text-slate-500 tabular-nums">Roster added: {esc(format_date(person["roster_added_date"]))}</p>
     </div>"""
 
     script = """  <script>
@@ -1834,7 +1900,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
     })();
   </script>"""
 
-    script += STMT_JS
+    script += (chart_browser_script() if time_series else "") + STMT_JS
     return render_shell(
         title=f"{person['name']} • Corporate guidance track record • Trackrecord.info",
         description=f"Verified financial guidance track record for {person['name']} ({person['current_company']}), scored against primary filings.",
@@ -1843,6 +1909,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         active_nav="forecasters",
         extra_scripts=script,
         extra_head='<style>@import url("https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap");</style>',
+        footer_note=f'<p class="text-xs font-normal text-slate-500 tabular-nums">Roster added: {esc(format_date(person["roster_added_date"]))}</p>',
     )
 
 

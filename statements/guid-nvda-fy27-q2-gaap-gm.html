@@ -46,6 +46,32 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    .pill-scroll {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      width: calc(100% + 6px);
+      max-width: calc(100% + 6px);
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      padding: 3px;
+      margin: -3px;
+      box-sizing: border-box;
+    }
+    .pill-scroll::-webkit-scrollbar { display: none; }
+    .pill-scroll > button { flex: 0 0 auto; white-space: nowrap; }
+    #stmt-filter.home-filters { display: flex; flex-direction: column; gap: 8px; }
+    #stmt-filter.home-filters > div, #stmt-filter.home-filters #stmt-extra > div { margin: 0; }
+    #stmt-filter.home-filters #stmt-extra:not(.hidden) { display: flex; flex-direction: column; gap: 8px; }
+    #stmt-filter.home-filters .topic-pill:focus-visible { outline: 2px solid #64748b; outline-offset: 2px; }
+    #forecasts.metric-filtered #stmt-grid .stmt-card-title { display: none; }
+    #forecasts.metric-filtered #stmt-grid .stmt-card-meta { margin-top: 0; }
   </style>
   <script async src="https://plausible.io/js/pa-MQu87Y2WzO-sB_YzB2L-N.js"></script>
   <script>

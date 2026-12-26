@@ -46,6 +46,32 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    .pill-scroll {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 6px;
+      width: calc(100% + 6px);
+      max-width: calc(100% + 6px);
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      padding: 3px;
+      margin: -3px;
+      box-sizing: border-box;
+    }
+    .pill-scroll::-webkit-scrollbar { display: none; }
+    .pill-scroll > button { flex: 0 0 auto; white-space: nowrap; }
+    #stmt-filter.home-filters { display: flex; flex-direction: column; gap: 8px; }
+    #stmt-filter.home-filters > div, #stmt-filter.home-filters #stmt-extra > div { margin: 0; }
+    #stmt-filter.home-filters #stmt-extra:not(.hidden) { display: flex; flex-direction: column; gap: 8px; }
+    #stmt-filter.home-filters .topic-pill:focus-visible { outline: 2px solid #64748b; outline-offset: 2px; }
+    #forecasts.metric-filtered #stmt-grid .stmt-card-title { display: none; }
+    #forecasts.metric-filtered #stmt-grid .stmt-card-meta { margin-top: 0; }
   </style>
   <script async src="https://plausible.io/js/pa-MQu87Y2WzO-sB_YzB2L-N.js"></script>
   <script>
@@ -128,7 +154,7 @@
         </div>
         <div class="border-t border-slate-200/80 pt-4 mt-5">
           <div id="stmt-filter" class="space-y-2">
-            <div class="flex items-start gap-2"><span class="w-16 shrink-0 text-[11px] font-normal text-slate-400 pt-1.5">Metric</span><div class="flex flex-wrap items-center gap-1.5 py-0.5 min-w-0"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">Revenue / Sales</button></div></div>
+            <div class="pill-scroll no-scrollbar" role="group" aria-label="Metric"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">Revenue / Sales</button></div>
             <div id="stmt-extra" class="hidden space-y-2"><div class="flex items-start gap-2"><span class="w-16 shrink-0 text-[11px] font-normal text-slate-400 pt-1.5">Year</span><div class="flex flex-wrap items-center gap-1.5 py-0.5 min-w-0"><button type="button" data-dim="year" data-val="2024" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">2024</button></div></div><div class="flex items-start gap-2"><span class="w-16 shrink-0 text-[11px] font-normal text-slate-400 pt-1.5">Quarter</span><div class="flex flex-wrap items-center gap-1.5 py-0.5 min-w-0"><button type="button" data-dim="quarter" data-val="FY" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">FY</button></div></div><div class="flex items-start gap-2"><span class="w-16 shrink-0 text-[11px] font-normal text-slate-400 pt-1.5">People</span><div class="flex flex-wrap items-center gap-1.5 py-0.5 min-w-0"><button type="button" data-dim="people" data-val="Roger Dassen" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">Roger Dassen</button></div></div></div>
           </div>
           <div class="flex flex-wrap items-center gap-4 mt-3">
@@ -173,7 +199,6 @@
         <p id="follow-status" class="text-sm font-normal hidden" role="status" aria-live="polite"></p>
       </section>
 
-      <p class="mt-10 text-xs font-normal text-slate-500 tabular-nums">Roster added: 22 December 2026</p>
     </div>
   </main>
 
@@ -196,7 +221,7 @@
       </p>
       <p>
         Data is extracted from primary filings with AI assistance and may contain errors. Verify against linked source filings.
-      </p>
+      </p><p class="text-xs font-normal text-slate-500 tabular-nums">Roster added: 22 December 2026</p>
     </div>
   </footer>
 
@@ -285,6 +310,7 @@
       var active = {};
       DIMS.forEach(function (d) { active[d] = []; });
       if (PROFILE_SERIES && PROFILE_SERIES.length) active.series = [PROFILE_SERIES[0]];
+      if (CFG.home) active.metric = ['Revenue / Sales'];
       var showAll = false;
       var selectedStatement = null;
       var profilePage = root.closest('.profile-page');
@@ -320,6 +346,11 @@
       function inScope(it) { return !it.ng || ngPicked(); }
       function matches(it) {
         if (!inScope(it)) return false;
+        if (PROFILE_SERIES && active.series.length) {
+          if (active.quarter.indexOf('FY') !== -1) {
+            if (!it.annual || it.version !== 'first') return false;
+          } else if (!it.chart) return false;
+        }
         if (active.outcome.length && it.version !== 'first') return false;
         return DIMS.every(function (d) {
           if (!active[d].length) return true;
@@ -431,7 +462,9 @@
       function render() {
         var n = activeCount();
         var list = n ? ITEMS.filter(matches) : (DEFAULTS ? DEFAULTS.map(function (i) { return ITEMS[i]; }) : ITEMS.filter(inScope));
-        var shown = (MAX && n && !showAll) ? list.slice(0, MAX) : list;
+        if (CFG.home && !n) list = ITEMS.filter(inScope);
+        var shown = (MAX && (n || CFG.home) && !showAll) ? list.slice(0, MAX) : list;
+        if (CFG.home) root.classList.toggle('metric-filtered', active.metric.length > 0);
         if (PROFILE_SERIES && selectedStatement !== null) {
           shown = ITEMS.filter(function (it) { return it.id === selectedStatement; });
         }
@@ -451,7 +484,7 @@
           }
         }
         if (moreWrap && moreBtn) {
-          moreWrap.classList.toggle('hidden', !(MAX && n && list.length > MAX));
+          moreWrap.classList.toggle('hidden', !(MAX && (n || CFG.home) && list.length > MAX));
           moreBtn.textContent = showAll ? 'Show top ' + MAX : 'Show all ' + list.length + ' matches';
         }
         if (empty) empty.classList.toggle('hidden', !(n && list.length === 0));
@@ -461,9 +494,36 @@
           var chart = document.querySelector('[data-pts]');
           if (chart) {
             var selected = active.series.length ? PROFILE_SERIES.indexOf(active.series[0]) : -1;
-            chart.hidden = selected < 0;
+            var annualView = active.quarter.indexOf('FY') !== -1;
+            chart.hidden = selected < 0 || list.length === 0 || annualView;
+            if (selected >= 0 && !annualView) {
+              var seriesData = CFG.chart_data[selected];
+              var visibleIds = list.map(function (it) { return it.id; });
+              var subset = seriesData.rows.filter(function (row) { return visibleIds.indexOf(row.record_id) !== -1; });
+              var panelToUpdate = chart.querySelector('[data-pts-panel="' + selected + '"]');
+              var chartBox = panelToUpdate.querySelector('.pts-chart');
+              var chartKey = subset.map(function (row) { return row.record_id; }).join('|');
+              var fullKey = seriesData.rows.map(function (row) { return row.record_id; }).join('|');
+              var chartSummary = document.querySelector('[data-pts-summary="' + selected + '"]');
+              if (chartBox.getAttribute('data-chart-key') === null) {
+                chartBox.setAttribute('data-chart-key', fullKey);
+                chartBox.originalChart = chartBox.innerHTML;
+                chartBox.originalSummary = chartSummary.innerHTML;
+              }
+              if (chartBox.getAttribute('data-chart-key') !== chartKey) {
+                var filteredSeries = { label: seriesData.label, unit: seriesData.unit, rows: subset };
+                if (chartKey === fullKey) {
+                  chartBox.innerHTML = chartBox.originalChart;
+                  chartSummary.innerHTML = chartBox.originalSummary;
+                } else {
+                  chartBox.innerHTML = subset.length ? window.ProfileChart.render(filteredSeries) : '';
+                  chartSummary.innerHTML = window.ProfileChart.summary(filteredSeries);
+                }
+                chartBox.setAttribute('data-chart-key', chartKey);
+              }
+            }
             document.querySelectorAll('[data-pts-summary]').forEach(function (summary) {
-              summary.hidden = Number(summary.getAttribute('data-pts-summary')) !== selected;
+              summary.hidden = Number(summary.getAttribute('data-pts-summary')) !== selected || annualView;
             });
             chart.querySelectorAll('[data-pts-panel]').forEach(function (panel) {
               var hide = Number(panel.getAttribute('data-pts-panel')) !== selected;
@@ -474,13 +534,14 @@
             });
           }
         }
+        if (CFG.home) clearCount = n - active.metric.length;
         if (clearBtn) clearBtn.classList.toggle('hidden', clearCount === 0);
         root.querySelectorAll('#stmt-filter .topic-pill').forEach(function (b) {
           var tmp = document.createElement('div');
           tmp.innerHTML = pillHtml(b.getAttribute('data-dim'), b.getAttribute('data-val'), CFG.filter_neutral || 'bg-slate-100 hover:bg-slate-200 text-slate-600', b.getAttribute('data-label'));
           b.className = tmp.firstChild.className;
           b.innerHTML = tmp.firstChild.innerHTML;
-          if (PROFILE_SERIES) b.setAttribute('aria-pressed', String(isActive(b.getAttribute('data-dim'), b.getAttribute('data-val'))));
+          if (PROFILE_SERIES || CFG.home) b.setAttribute('aria-pressed', String(isActive(b.getAttribute('data-dim'), b.getAttribute('data-val'))));
         });
         if (extraRow) {
           var any = false;
@@ -489,7 +550,7 @@
         }
         updateTrack(n ? list : null);
       }
-      function clearAll() { selectedStatement = null; DIMS.forEach(function (d) { if (!(PROFILE_SERIES && d === 'series')) active[d] = []; }); showAll = false; render(); }
+      function clearAll() { selectedStatement = null; DIMS.forEach(function (d) { if (!(PROFILE_SERIES && d === 'series') && !(CFG.home && d === 'metric')) active[d] = []; }); showAll = false; render(); }
 
       if (PROFILE_SERIES) {
         var profileChart = document.querySelector('[data-pts]');
@@ -522,6 +583,7 @@
           });
           selectedStatement = id;
           render();
+          setExtra(false);
         };
         if (profileChart) {
           profileChart.addEventListener('click', function (e) {
@@ -571,7 +633,13 @@
             render();
             return;
           }
-          if (i === -1) active[d].push(v); else active[d].splice(i, 1);
+          if (CFG.home && d === 'metric') active.metric = i === -1 ? [v] : [];
+          else if (i === -1) {
+            if (profilePage && d === 'quarter') {
+              active.quarter = active.quarter.filter(function (q) { return v === 'FY' ? false : q !== 'FY'; });
+            }
+            active[d].push(v);
+          } else active[d].splice(i, 1);
           showAll = false;
           render();
           return;

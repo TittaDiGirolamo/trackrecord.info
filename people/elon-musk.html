@@ -72,6 +72,23 @@
     #stmt-filter.home-filters .topic-pill:focus-visible { outline: 2px solid #64748b; outline-offset: 2px; }
     #forecasts.metric-filtered #stmt-grid .stmt-card-title { display: none; }
     #forecasts.metric-filtered #stmt-grid .stmt-card-meta { margin-top: 0; }
+    #main-nav .site-logo { background-color: #334155; }
+    #main-nav .site-logo span { color: #ffffff; }
+    #main-nav a i { font-size: 16px; color: inherit; }
+    #main-nav a, #main-nav a span, #main-nav #mobile-menu-btn {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 26px;
+      letter-spacing: normal;
+      color: #475569;
+    }
+    #main-nav a:hover, #main-nav a[aria-current="page"],
+    #main-nav a:hover span, #main-nav a[aria-current="page"] span { color: #0f172a; }
+    #main-nav #mobile-menu-btn:hover { color: #0f172a; }
+    #main-nav .menu-icon { display: block; width: 24px; height: 24px; }
+    #main-nav .menu-icon-close, #main-nav #mobile-menu-btn[aria-expanded="true"] .menu-icon-open { display: none; }
+    #main-nav #mobile-menu-btn[aria-expanded="true"] .menu-icon-close { display: block; }
   </style>
   <script async src="https://plausible.io/js/pa-MQu87Y2WzO-sB_YzB2L-N.js"></script>
   <script>
@@ -85,29 +102,30 @@
     <div class="max-w-7xl mx-auto px-6">
       <div class="flex items-center justify-between h-16 md:h-20">
         <div class="flex items-center gap-x-2.5">
-          <div class="w-7 h-7 bg-slate-900 rounded-lg flex items-center justify-center flex-shrink-0">
+          <div class="site-logo w-7 h-7 bg-slate-700 rounded-lg flex items-center justify-center flex-shrink-0">
             <span class="text-white text-sm font-normal tracking-tight">T</span>
           </div>
-          <a href="/" class="text-lg font-normal tracking-tight text-slate-900">Trackrecord.info</a>
+          <a href="/" class="text-base font-normal text-slate-600">Trackrecord.info</a>
         </div>
         <div class="hidden md:flex items-center gap-x-8">
-          <a href="/forecasters.html" class="font-normal text-slate-900">Forecasters</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Methodology</a>
+          <a href="/forecasters.html" class="font-normal text-slate-900" aria-current="page">Forecasters</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors">Methodology</a>
         </div>
         <div class="flex items-center gap-x-3">
           <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="hidden sm:flex items-center gap-x-2 font-normal text-slate-600 hover:text-slate-900 transition-colors">
             <i class="fa-brands fa-x-twitter"></i>
             <span>Follow</span>
           </a>
-          <button id="mobile-menu-btn" type="button" class="md:hidden p-2 text-slate-700 hover:text-slate-900 focus:outline-none" aria-label="Toggle menu" aria-expanded="false">
-            <i class="fa-solid fa-bars text-2xl"></i>
+          <button id="mobile-menu-btn" type="button" class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none" aria-label="Toggle menu" aria-expanded="false">
+            <svg class="menu-icon menu-icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg class="menu-icon menu-icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
       </div>
       <div id="mobile-menu" class="hidden md:hidden py-4">
         <div class="flex flex-col gap-y-4">
-          <a href="/forecasters.html" class="font-normal text-slate-900 px-2 py-1">Forecasters</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors px-2 py-1">Methodology</a>
+          <a href="/forecasters.html" class="font-normal text-slate-900 px-2 py-1" aria-current="page">Forecasters</a><a href="/methodology.html" class="font-normal text-slate-600 hover:text-slate-900 transition-colors px-2 py-1">Methodology</a>
           <div class="pt-2 flex flex-col gap-y-3">
-            <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="flex items-center gap-x-2 px-2 py-1 text-slate-700 hover:text-slate-900">
+            <a href="https://x.com/titta_girolamo" target="_blank" rel="noopener noreferrer" class="flex items-center gap-x-2 px-2 py-1 font-normal text-slate-600 hover:text-slate-900">
               <i class="fa-brands fa-x-twitter"></i> Follow on X
             </a>
           </div>
@@ -124,7 +142,9 @@
 .profile-filters #stmt-filter>div{margin:0}
 .profile-filters #stmt-extra:not(.hidden){display:flex;flex-direction:column;gap:8px}
 .profile-filters #stmt-extra>div{margin:0}
-.profile-filters #stmt-extra > .pts-sum{margin:4px 0 0;padding:0}
+.profile-filters #stmt-extra > .pts-sum{display:flex;flex-wrap:wrap;align-items:center;align-self:flex-start;gap:2px 5px;width:fit-content;max-width:100%;box-sizing:border-box;margin:4px 0 0;padding:6px 16px;background:transparent;border:1px solid #64748b;border-radius:12px;color:#475569;line-height:20px}
+.pts-sum-part{white-space:nowrap}
+.pts-num{font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums}
 .profile-filters .pts-sum[hidden]{display:none!important}
 .profile-page.metric-filtered #stmt-grid .stmt-card-title{display:none}
 .profile-page.metric-filtered #stmt-grid .stmt-card-meta{margin-top:0}
@@ -144,7 +164,7 @@
           <div class="min-w-0 w-full">
             <h1 class="text-xl font-bold tracking-tight leading-7 text-slate-900">Elon Musk</h1>
             <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">SpaceX</span>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 company-pill bg-slate-100 text-slate-600">SpaceX</span>
               <span class="text-sm font-normal text-slate-500">Founder &amp; CEO</span>
             </div>
           </div>
@@ -154,8 +174,8 @@
         </div>
         <div class="border-t border-slate-200/80 pt-4 mt-5">
           <div id="stmt-filter" class="space-y-2">
-            <div class="pill-scroll no-scrollbar" role="group" aria-label="Metric"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">Revenue / Sales</button><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">Gross margin</button></div>
-            <div id="stmt-extra" class="hidden space-y-2"><div class="flex items-start gap-2"><span class="w-16 shrink-0 text-[11px] font-normal text-slate-400 pt-1.5">Year</span><div class="flex flex-wrap items-center gap-1.5 py-0.5 min-w-0"><button type="button" data-dim="year" data-val="2027" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">2027</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">2026</button></div></div><div class="flex items-start gap-2"><span class="w-16 shrink-0 text-[11px] font-normal text-slate-400 pt-1.5">Quarter</span><div class="flex flex-wrap items-center gap-1.5 py-0.5 min-w-0"><button type="button" data-dim="quarter" data-val="Q1" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">Q1</button><button type="button" data-dim="quarter" data-val="Q4" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">Q4</button></div></div><div class="flex items-start gap-2"><span class="w-16 shrink-0 text-[11px] font-normal text-slate-400 pt-1.5">People</span><div class="flex flex-wrap items-center gap-1.5 py-0.5 min-w-0"><button type="button" data-dim="people" data-val="Bret Johnsen" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">Bret Johnsen</button></div></div></div>
+            <div class="pill-scroll no-scrollbar" role="group" aria-label="Metric"><button type="button" data-dim="metric" data-val="Revenue / Sales" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Revenue / Sales</button><button type="button" data-dim="metric" data-val="Gross margin" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Gross margin</button></div>
+            <div id="stmt-extra" class="hidden space-y-2"><div class="flex items-start gap-2"><span class="w-16 shrink-0 text-[11px] font-normal text-slate-400 pt-1.5">Year</span><div class="flex flex-wrap items-center gap-1.5 py-0.5 min-w-0"><button type="button" data-dim="year" data-val="2027" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">2027</button><button type="button" data-dim="year" data-val="2026" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">2026</button></div></div><div class="flex items-start gap-2"><span class="w-16 shrink-0 text-[11px] font-normal text-slate-400 pt-1.5">Quarter</span><div class="flex flex-wrap items-center gap-1.5 py-0.5 min-w-0"><button type="button" data-dim="quarter" data-val="Q1" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Q1</button><button type="button" data-dim="quarter" data-val="Q4" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Q4</button></div></div><div class="flex items-start gap-2"><span class="w-16 shrink-0 text-[11px] font-normal text-slate-400 pt-1.5">People</span><div class="flex flex-wrap items-center gap-1.5 py-0.5 min-w-0"><button type="button" data-dim="people" data-val="Bret Johnsen" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Bret Johnsen</button></div></div></div>
           </div>
           <div class="flex flex-wrap items-center gap-4 mt-3">
             <button type="button" id="stmt-extra-toggle" data-label="More filters" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap" aria-expanded="false">+ More filters</button>
@@ -165,13 +185,13 @@
       </section>
 
       <section class="mt-10 profile-forecasts">
-        <h2 class="text-xl font-medium text-slate-900 mb-4">Forecasts</h2>
+        <h2 class="text-xl font-medium text-slate-900 mb-4">Forecasts <span id="stmt-count">(2)</span></h2>
         <div id="stmt-grid" class="grid md:grid-cols-2 gap-4">
-        <article class="stmt-card p-6 rounded-3xl bg-amber-50/70 flex flex-col justify-between gap-4"><div class="space-y-4"><div><a href="/statements/guid-spcx-fy27-q1-revenue.html" class="stmt-card-title block text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">Revenue</a><div class="stmt-card-meta flex items-center justify-between gap-2 mt-1.5"><div class="flex items-center gap-2 min-w-0"><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">SpaceX</span><span class="text-sm font-normal text-slate-500 whitespace-nowrap">FY2027 · Q1</span></div><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-amber-500 text-white">Pending</span></div></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="people" data-val="Bret Johnsen" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">Bret Johnsen</button><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-white text-slate-700">Elon Musk</span></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: 30.95%; width: 38.1%;"></div></div></div><div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">$33.0B–$37.0B</p></div><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">Pending</p></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-spcx-fy27-q1-revenue.html" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
-        <article class="stmt-card p-6 rounded-3xl bg-amber-50/70 flex flex-col justify-between gap-4"><div class="space-y-4"><div><a href="/statements/guid-spcx-fy26-q4-gross-margin.html" class="stmt-card-title block text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">GAAP gross margin</a><div class="stmt-card-meta flex items-center justify-between gap-2 mt-1.5"><div class="flex items-center gap-2 min-w-0"><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700">SpaceX</span><span class="text-sm font-normal text-slate-500 whitespace-nowrap">FY2026 · Q4</span></div><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-amber-500 text-white">Pending</span></div></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="people" data-val="Bret Johnsen" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-white hover:bg-slate-200 text-slate-700">Bret Johnsen</button><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-white text-slate-700">Elon Musk</span></div><div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">Consistent with Q2</p></div><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">Pending</p></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-spcx-fy26-q4-gross-margin.html" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-amber-50/70 flex flex-col justify-between gap-4"><div class="space-y-4"><div><a href="/statements/guid-spcx-fy27-q1-revenue.html" class="stmt-card-title block text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">Revenue</a><div class="stmt-card-meta flex items-center justify-between gap-2 mt-1.5"><div class="flex items-center gap-2 min-w-0"><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 company-pill bg-slate-100 text-slate-600">SpaceX</span><span class="text-sm font-normal text-slate-500 whitespace-nowrap">FY2027 · Q1</span></div><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-amber-500 text-white">Pending</span></div></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="people" data-val="Bret Johnsen" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Bret Johnsen</button><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-slate-100 text-slate-600">Elon Musk</span></div><div class="relative h-3.5 flex items-center"><div class="bg-slate-200 h-2.5 rounded-full relative w-full"><div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: 30.95%; width: 38.1%;"></div></div></div><div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">$33.0B–$37.0B</p></div><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">Pending</p></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-spcx-fy27-q1-revenue.html" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
+        <article class="stmt-card p-6 rounded-3xl bg-amber-50/70 flex flex-col justify-between gap-4"><div class="space-y-4"><div><a href="/statements/guid-spcx-fy26-q4-gross-margin.html" class="stmt-card-title block text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">GAAP gross margin</a><div class="stmt-card-meta flex items-center justify-between gap-2 mt-1.5"><div class="flex items-center gap-2 min-w-0"><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 company-pill bg-slate-100 text-slate-600">SpaceX</span><span class="text-sm font-normal text-slate-500 whitespace-nowrap">FY2026 · Q4</span></div><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-amber-500 text-white">Pending</span></div></div><div class="flex flex-wrap gap-1.5"><button type="button" data-dim="people" data-val="Bret Johnsen" class="topic-pill inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 gap-1 transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600">Bret Johnsen</button><span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-slate-100 text-slate-600">Elon Musk</span></div><div class="grid grid-cols-2 gap-2.5"><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Guidance</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">Consistent with Q2</p></div><div class="bg-white rounded-2xl px-3 py-3 min-w-0"><p class="text-xs font-normal text-slate-500">Result</p><p class="mt-0.5 text-[13px] sm:text-sm font-medium tracking-tight text-slate-900 tabular-nums whitespace-nowrap">Pending</p></div></div></div><div class="flex items-center justify-between gap-3"><div class="flex flex-wrap gap-1.5"></div><a href="/statements/guid-spcx-fy26-q4-gross-margin.html" class="text-sm font-normal text-slate-500 hover:text-slate-900 transition-colors whitespace-nowrap">Inspect statement →</a></div></article>
         </div>
         <p id="stmt-empty" class="hidden mt-4 text-sm font-normal text-slate-500">No forecasts match these filters. <button type="button" class="stmt-clear-inline text-slate-900 underline underline-offset-2 hover:text-emerald-700 transition-colors">Clear filters</button></p>
-        <script type="application/json" id="stmt-data">{"card_dims":["people"],"defaults":null,"filter_neutral":"bg-white hover:bg-slate-200 text-slate-700","home":false,"items":[{"attr":"Company Outlook (CFO + CEO)","bl":30.95,"bw":38.1,"company":"SpaceX","defchange":false,"defnote":"","devnum":null,"dl":null,"guidance":"$33.0B–$37.0B","id":"guid-spcx-fy27-q1-revenue","metric":"Revenue / Sales","metric_label":"Revenue","mtitle":"Revenue","ng":false,"outcome":"Pending","outcome_label":"Pending","people":["Bret Johnsen","Elon Musk"],"period":"FY2027 · Q1","quarter":"Q1","ranged":false,"result":"Pending","roles":["CFO","CEO"],"title":"SpaceX · FY2027 · Q1","unit":null,"version":"first","year":"2027"},{"attr":"Company Outlook (CFO + CEO)","bl":null,"bw":null,"company":"SpaceX","defchange":false,"defnote":"","devnum":null,"dl":null,"guidance":"Consistent with Q2","id":"guid-spcx-fy26-q4-gross-margin","metric":"Gross margin","metric_label":"GAAP gross margin","mtitle":"GAAP gross margin","ng":false,"outcome":"Pending","outcome_label":"Pending","people":["Bret Johnsen","Elon Musk"],"period":"FY2026 · Q4","quarter":"Q4","ranged":false,"result":"Pending","roles":["CFO","CEO"],"title":"SpaceX · FY2026 · Q4","unit":null,"version":"first","year":"2026"}],"max_shown":0,"outcome_boxes":true,"self":"Elon Musk","show_attr":true}</script>
+        <script type="application/json" id="stmt-data">{"card_dims":["people"],"defaults":null,"filter_neutral":"bg-slate-100 hover:bg-slate-200 text-slate-600","home":false,"items":[{"attr":"Company Outlook (CFO + CEO)","bl":30.95,"bw":38.1,"company":"SpaceX","defchange":false,"defnote":"","devnum":null,"dl":null,"guidance":"$33.0B–$37.0B","id":"guid-spcx-fy27-q1-revenue","metric":"Revenue / Sales","metric_label":"Revenue","mtitle":"Revenue","ng":false,"outcome":"Pending","outcome_label":"Pending","people":["Bret Johnsen","Elon Musk"],"period":"FY2027 · Q1","quarter":"Q1","ranged":false,"result":"Pending","roles":["CFO","CEO"],"title":"SpaceX · FY2027 · Q1","unit":null,"version":"first","year":"2027"},{"attr":"Company Outlook (CFO + CEO)","bl":null,"bw":null,"company":"SpaceX","defchange":false,"defnote":"","devnum":null,"dl":null,"guidance":"Consistent with Q2","id":"guid-spcx-fy26-q4-gross-margin","metric":"Gross margin","metric_label":"GAAP gross margin","mtitle":"GAAP gross margin","ng":false,"outcome":"Pending","outcome_label":"Pending","people":["Bret Johnsen","Elon Musk"],"period":"FY2026 · Q4","quarter":"Q4","ranged":false,"result":"Pending","roles":["CFO","CEO"],"title":"SpaceX · FY2026 · Q4","unit":null,"version":"first","year":"2026"}],"max_shown":0,"outcome_boxes":true,"self":"Elon Musk","show_attr":true}</script>
       </section>
       </div>
 
@@ -373,12 +393,12 @@
         return i === -1 ? esc(s) : esc(s.slice(0, i)) + ' <span class="whitespace-nowrap">' + esc(s.slice(i + 1)) + '</span>';
       }
       function card(it) {
-        var n = 'bg-white hover:bg-slate-200 text-slate-700', pills = [];
+        var n = 'bg-slate-100 hover:bg-slate-200 text-slate-600', pills = [];
         CARD_DIMS.forEach(function (d) {
           var v = it[d];
           (Array.isArray(v) ? v : [v]).forEach(function (x) {
             var lbl = (d === 'metric' && CFG.show_attr && /^(GAAP |Non-GAAP )/.test(it.metric_label || '')) ? it.metric_label : x;
-            if (d === 'people' && CFG.self && x === CFG.self) { pills.push('<span class="' + STATIC + 'bg-white text-slate-700">' + esc(x) + '</span>'); return; }
+            if (d === 'people' && CFG.self && x === CFG.self) { pills.push('<span class="' + STATIC + 'bg-slate-100 text-slate-600">' + esc(x) + '</span>'); return; }
             pills.push(pillHtml(d, x, n, lbl));
           });
         });
@@ -388,7 +408,7 @@
             '<div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
             (it.dl !== null && it.dl !== undefined ? '<div class="w-3.5 h-3.5 rounded-full ' + DOT[it.outcome] + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div>' : '') + '</div>'
           : '';
-        var flags = (it.version === 'last' ? '<span class="' + STATIC + 'bg-white text-slate-600">Revised (last)</span>' : '') +
+        var flags = (it.version === 'last' ? '<span class="' + STATIC + 'bg-slate-100 text-slate-600">Revised (last)</span>' : '') +
           '';
         var defbox = it.defnote ? '<details class="group bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2 text-xs leading-relaxed"><summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-2 font-medium select-none"><span>Note: Definition change</span><svg class="w-3.5 h-3.5 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg></summary><div class="pt-2 font-normal">' + esc(it.defnote) + '</div></details>' : '';
         var badge = '<span class="' + STATIC + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span>';
@@ -401,7 +421,7 @@
           '<div class="space-y-4"><div>' +
           '<a href="' + href + '" class="stmt-card-title block text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">' + esc(it.mtitle) + '</a>' +
           '<div class="stmt-card-meta flex items-center justify-between gap-2 mt-1.5">' +
-          '<div class="flex items-center gap-2 min-w-0"><span class="' + STATIC + 'bg-emerald-50 text-emerald-700">' + esc(it.company) + '</span>' +
+          '<div class="flex items-center gap-2 min-w-0"><span class="' + STATIC + 'company-pill bg-slate-100 text-slate-600">' + esc(it.company) + '</span>' +
           '<span class="text-sm font-normal text-slate-500 whitespace-nowrap">' + esc(it.period) + '</span></div>' +
           badge + '</div></div>' +
           (pills.length ? '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' : '') + bar +
@@ -473,6 +493,8 @@
           profilePage.classList.toggle('metric-filtered', PROFILE_SERIES ? active.series.length > 0 : active.metric.length > 0);
         }
         grid.innerHTML = shown.map(card).join('');
+        var countEl = byId('stmt-count');
+        if (countEl) countEl.textContent = '(' + ((PROFILE_SERIES && selectedStatement !== null) ? shown.length : list.length) + ')';
         if (note) {
           if (CFG.home) {
             note.textContent = n

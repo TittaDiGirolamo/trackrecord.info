@@ -318,8 +318,9 @@ def render_shell(
     mobile_links = []
     for href, label, key in nav_items:
         cls = "font-normal text-slate-900" if active_nav == key else "font-normal text-slate-600 hover:text-slate-900 transition-colors"
-        desktop_links.append(f'<a href="{href}" class="{cls}">{label}</a>')
-        mobile_links.append(f'<a href="{href}" class="{cls} px-2 py-1">{label}</a>')
+        current = ' aria-current="page"' if active_nav == key else ""
+        desktop_links.append(f'<a href="{href}" class="{cls}"{current}>{label}</a>')
+        mobile_links.append(f'<a href="{href}" class="{cls} px-2 py-1"{current}>{label}</a>')
 
     return f"""<!DOCTYPE html>
 <html lang="en" class="overflow-x-hidden">
@@ -395,6 +396,23 @@ def render_shell(
     #stmt-filter.home-filters .topic-pill:focus-visible {{ outline: 2px solid #64748b; outline-offset: 2px; }}
     #forecasts.metric-filtered #stmt-grid .stmt-card-title {{ display: none; }}
     #forecasts.metric-filtered #stmt-grid .stmt-card-meta {{ margin-top: 0; }}
+    #main-nav .site-logo {{ background-color: #334155; }}
+    #main-nav .site-logo span {{ color: #ffffff; }}
+    #main-nav a i {{ font-size: 16px; color: inherit; }}
+    #main-nav a, #main-nav a span, #main-nav #mobile-menu-btn {{
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 26px;
+      letter-spacing: normal;
+      color: #475569;
+    }}
+    #main-nav a:hover, #main-nav a[aria-current="page"],
+    #main-nav a:hover span, #main-nav a[aria-current="page"] span {{ color: #0f172a; }}
+    #main-nav #mobile-menu-btn:hover {{ color: #0f172a; }}
+    #main-nav .menu-icon {{ display: block; width: 24px; height: 24px; }}
+    #main-nav .menu-icon-close, #main-nav #mobile-menu-btn[aria-expanded="true"] .menu-icon-open {{ display: none; }}
+    #main-nav #mobile-menu-btn[aria-expanded="true"] .menu-icon-close {{ display: block; }}
   </style>
 {PLAUSIBLE_SNIPPET}
 {extra_head}
@@ -404,10 +422,10 @@ def render_shell(
     <div class="max-w-7xl mx-auto px-6">
       <div class="flex items-center justify-between h-16 md:h-20">
         <div class="flex items-center gap-x-2.5">
-          <div class="w-7 h-7 bg-slate-900 rounded-lg flex items-center justify-center flex-shrink-0">
+          <div class="site-logo w-7 h-7 bg-slate-700 rounded-lg flex items-center justify-center flex-shrink-0">
             <span class="text-white text-sm font-normal tracking-tight">T</span>
           </div>
-          <a href="/" class="text-lg font-normal tracking-tight text-slate-900">Trackrecord.info</a>
+          <a href="/" class="text-base font-normal text-slate-600">Trackrecord.info</a>
         </div>
         <div class="hidden md:flex items-center gap-x-8">
           {"".join(desktop_links)}
@@ -417,8 +435,9 @@ def render_shell(
             <i class="fa-brands fa-x-twitter"></i>
             <span>Follow</span>
           </a>
-          <button id="mobile-menu-btn" type="button" class="md:hidden p-2 text-slate-700 hover:text-slate-900 focus:outline-none" aria-label="Toggle menu" aria-expanded="false">
-            <i class="fa-solid fa-bars text-2xl"></i>
+          <button id="mobile-menu-btn" type="button" class="md:hidden p-2 text-slate-600 hover:text-slate-900 focus:outline-none" aria-label="Toggle menu" aria-expanded="false">
+            <svg class="menu-icon menu-icon-open" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg class="menu-icon menu-icon-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
       </div>
@@ -426,7 +445,7 @@ def render_shell(
         <div class="flex flex-col gap-y-4">
           {"".join(mobile_links)}
           <div class="pt-2 flex flex-col gap-y-3">
-            <a href="{esc(X_URL)}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-x-2 px-2 py-1 text-slate-700 hover:text-slate-900">
+            <a href="{esc(X_URL)}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-x-2 px-2 py-1 font-normal text-slate-600 hover:text-slate-900">
               <i class="fa-brands fa-x-twitter"></i> Follow on X
             </a>
           </div>
@@ -765,15 +784,15 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
         v = it[d]
         for x in (v if isinstance(v, list) else [v]):
             if d == "people" and self_name and x == self_name:
-                pills.append(f'<span class="{STATIC_PILL} bg-white text-slate-700">{esc(x)}</span>')
+                pills.append(f'<span class="{STATIC_PILL} bg-slate-100 text-slate-600">{esc(x)}</span>')
                 continue
             lbl = it["metric_label"] if (d == "metric" and show_attr and it["metric_label"].startswith(("GAAP ", "Non-GAAP "))) else x
-            pills.append(f'<button type="button" data-dim="{d}" data-val="{esc(x)}" class="{STMT_PILL_BASE} bg-white hover:bg-slate-200 text-slate-700">{esc(lbl)}</button>')
+            pills.append(f'<button type="button" data-dim="{d}" data-val="{esc(x)}" class="{STMT_PILL_BASE} bg-slate-100 hover:bg-slate-200 text-slate-600">{esc(lbl)}</button>')
     href = f'/statements/{esc(it["id"])}.html'
     bar = bar_html(it)
     flags = ""
     if it["version"] == "last":
-        flags += f'<span class="{STATIC_PILL} bg-white text-slate-600">Revised (last)</span>'
+        flags += f'<span class="{STATIC_PILL} bg-slate-100 text-slate-600">Revised (last)</span>'
     defbox = (f'<details class="group bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2 text-xs leading-relaxed"><summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-2 font-medium select-none"><span>Note: Definition change</span><svg class="w-3.5 h-3.5 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg></summary><div class="pt-2 font-normal">'
               f'{esc(it["defnote"])}</div></details>') if it.get("defnote") else ""
     return (
@@ -781,7 +800,7 @@ def render_statement_card(it: dict, card_dims: list[str], show_attr: bool = Fals
         f'<div class="space-y-4"><div>'
         f'<a href="{href}" class="stmt-card-title block text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">{esc(it["mtitle"])}</a>'
         f'<div class="stmt-card-meta flex items-center justify-between gap-2 mt-1.5">'
-        f'<div class="flex items-center gap-2 min-w-0"><span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(it["company"])}</span>'
+        f'<div class="flex items-center gap-2 min-w-0"><span class="{STATIC_PILL} company-pill bg-slate-100 text-slate-600">{esc(it["company"])}</span>'
         f'<span class="text-sm font-normal text-slate-500 whitespace-nowrap">{esc(it["period"])}</span></div>'
         f'<span class="{STATIC_PILL} {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span></div></div>'
         + (f'<div class="flex flex-wrap gap-1.5">{"".join(pills)}</div>' if pills else "") + f'{bar}'
@@ -847,7 +866,7 @@ def render_latest_section(records: list[dict]) -> str:
     revenue_items = [x for x in items if x["metric"] == "Revenue / Sales"]
     cards = "\n".join(render_statement_card(x, HOME_CARD_DIMS) for x in revenue_items[:6])
     return f"""      <div class="mb-6">
-        <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">Forecasts</h2>
+        <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">Forecasts <span id="stmt-count">({len(revenue_items)})</span></h2>
         <p class="mt-2 text-sm font-normal text-slate-500">Official GAAP revenue and margin guidance, compared against reported outcomes.</p>
       </div>
       <div id="stmt-filter" class="space-y-2 mb-3 home-filters">
@@ -945,12 +964,12 @@ STMT_JS = r"""  <script>
         return i === -1 ? esc(s) : esc(s.slice(0, i)) + ' <span class="whitespace-nowrap">' + esc(s.slice(i + 1)) + '</span>';
       }
       function card(it) {
-        var n = 'bg-white hover:bg-slate-200 text-slate-700', pills = [];
+        var n = 'bg-slate-100 hover:bg-slate-200 text-slate-600', pills = [];
         CARD_DIMS.forEach(function (d) {
           var v = it[d];
           (Array.isArray(v) ? v : [v]).forEach(function (x) {
             var lbl = (d === 'metric' && CFG.show_attr && /^(GAAP |Non-GAAP )/.test(it.metric_label || '')) ? it.metric_label : x;
-            if (d === 'people' && CFG.self && x === CFG.self) { pills.push('<span class="' + STATIC + 'bg-white text-slate-700">' + esc(x) + '</span>'); return; }
+            if (d === 'people' && CFG.self && x === CFG.self) { pills.push('<span class="' + STATIC + 'bg-slate-100 text-slate-600">' + esc(x) + '</span>'); return; }
             pills.push(pillHtml(d, x, n, lbl));
           });
         });
@@ -960,7 +979,7 @@ STMT_JS = r"""  <script>
             '<div class="bg-slate-400/60 h-2.5 rounded-full absolute top-0" style="left: ' + it.bl + '%; width: ' + it.bw + '%;"></div></div>' +
             (it.dl !== null && it.dl !== undefined ? '<div class="w-3.5 h-3.5 rounded-full ' + DOT[it.outcome] + ' absolute top-1/2 -translate-y-1/2 -translate-x-1/2 ring-2 ring-white shadow-sm" style="left: ' + it.dl + '%;"></div>' : '') + '</div>'
           : '';
-        var flags = (it.version === 'last' ? '<span class="' + STATIC + 'bg-white text-slate-600">Revised (last)</span>' : '') +
+        var flags = (it.version === 'last' ? '<span class="' + STATIC + 'bg-slate-100 text-slate-600">Revised (last)</span>' : '') +
           '';
         var defbox = it.defnote ? '<details class="group bg-amber-50 ring-1 ring-amber-200/70 text-amber-900 rounded-xl px-3.5 py-2 text-xs leading-relaxed"><summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer flex items-center justify-between gap-2 font-medium select-none"><span>Note: Definition change</span><svg class="w-3.5 h-3.5 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.06l3.71-3.83a.75.75 0 111.08 1.04l-4.25 4.39a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd"/></svg></summary><div class="pt-2 font-normal">' + esc(it.defnote) + '</div></details>' : '';
         var badge = '<span class="' + STATIC + BADGE[it.outcome] + '">' + esc(it.outcome_label) + '</span>';
@@ -973,7 +992,7 @@ STMT_JS = r"""  <script>
           '<div class="space-y-4"><div>' +
           '<a href="' + href + '" class="stmt-card-title block text-xl font-medium text-slate-900 leading-snug hover:text-emerald-700 transition-colors">' + esc(it.mtitle) + '</a>' +
           '<div class="stmt-card-meta flex items-center justify-between gap-2 mt-1.5">' +
-          '<div class="flex items-center gap-2 min-w-0"><span class="' + STATIC + 'bg-emerald-50 text-emerald-700">' + esc(it.company) + '</span>' +
+          '<div class="flex items-center gap-2 min-w-0"><span class="' + STATIC + 'company-pill bg-slate-100 text-slate-600">' + esc(it.company) + '</span>' +
           '<span class="text-sm font-normal text-slate-500 whitespace-nowrap">' + esc(it.period) + '</span></div>' +
           badge + '</div></div>' +
           (pills.length ? '<div class="flex flex-wrap gap-1.5">' + pills.join('') + '</div>' : '') + bar +
@@ -1045,6 +1064,8 @@ STMT_JS = r"""  <script>
           profilePage.classList.toggle('metric-filtered', PROFILE_SERIES ? active.series.length > 0 : active.metric.length > 0);
         }
         grid.innerHTML = shown.map(card).join('');
+        var countEl = byId('stmt-count');
+        if (countEl) countEl.textContent = '(' + ((PROFILE_SERIES && selectedStatement !== null) ? shown.length : list.length) + ')';
         if (note) {
           if (CFG.home) {
             note.textContent = n
@@ -1271,7 +1292,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">{esc(p["name"])}</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(p["current_company"])}</span>
+                  <span class="{STATIC_PILL} company-pill bg-slate-100 text-slate-600">{esc(p["current_company"])}</span>
                   <span class="text-sm font-normal text-slate-500">{esc(p["current_role"])}</span>
                 </div>
               </div>
@@ -1582,7 +1603,7 @@ def build_forecasters_page(people: list[dict], records: list[dict]) -> str:
               <div class="min-w-0 flex-1">
                 <div class="font-medium text-xl text-slate-900 leading-snug">{esc(p["name"])}</div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(p["current_company"])}</span>
+                  <span class="{STATIC_PILL} company-pill bg-slate-100 text-slate-600">{esc(p["current_company"])}</span>
                   <span class="text-sm font-normal text-slate-500">{esc(p["current_role"])}</span>
                 </div>
               </div>
@@ -1616,7 +1637,7 @@ def build_forecasters_page(people: list[dict], records: list[dict]) -> str:
           <h1 class="text-3xl md:text-4xl font-medium tracking-tight text-slate-900">Forecasters</h1>
           <p class="mt-2 text-sm font-normal text-slate-500">All tracked executives — first-guidance GAAP ranged outcomes.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by company">
+        <div class="pill-scroll no-scrollbar home-company-filters" role="group" aria-label="Filter by company">
           {"".join(filter_buttons)}
         </div>
       </div>
@@ -1715,7 +1736,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
         for it, record in zip(items, p_recs)
     )]
     card_people = sorted({n for it in items for n in it["people"]} - {person["name"]})
-    PN = "bg-white hover:bg-slate-200 text-slate-700"
+    PN = "bg-slate-100 hover:bg-slate-200 text-slate-600"
     primary_rows = [
         filter_dim_row("Metric", [filter_bar_pill("metric", g, PN) for g in metrics], wrap=True),
     ]
@@ -1729,7 +1750,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
             f'<div class="pill-scroll no-scrollbar" role="group" aria-label="Metric">{"".join(filter_bar_pill("metric", g, PN) for g in metrics)}</div>'
         ] if metrics else []
     extra_row = "".join(secondary_rows)
-    payload = {"items": items, "defaults": None, "card_dims": PROFILE_CARD_DIMS, "max_shown": 0, "show_attr": True, "home": False, "filter_neutral": "bg-white hover:bg-slate-200 text-slate-700", "outcome_boxes": True, "self": person["name"]}
+    payload = {"items": items, "defaults": None, "card_dims": PROFILE_CARD_DIMS, "max_shown": 0, "show_attr": True, "home": False, "filter_neutral": "bg-slate-100 hover:bg-slate-200 text-slate-600", "outcome_boxes": True, "self": person["name"]}
     cards = "\n".join(render_statement_card(it, PROFILE_CARD_DIMS, show_attr=True, self_name=person["name"]) for it in items if not it["ng"])
 
     summaries = []
@@ -1779,6 +1800,11 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
             for it in items if it["series"] == default_series and it["chart"]
         )
 
+    if time_series:
+        initial_count = sum(1 for it in items if it["series"] == default_series and it["chart"])
+    else:
+        initial_count = sum(1 for it in items if not it["ng"])
+
     body = f"""    <style>{PROFILE_CSS}</style>
     <div class="max-w-5xl mx-auto px-6 py-10 profile-page{' profile-chart-page metric-filtered' if time_series else ''}">
       <nav class="mb-8">
@@ -1794,7 +1820,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
           <div class="min-w-0 w-full">
             <h1 class="text-xl font-bold tracking-tight leading-7 text-slate-900">{esc(person["name"])}</h1>
             <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(person["current_company"])}</span>
+              <span class="{STATIC_PILL} company-pill bg-slate-100 text-slate-600">{esc(person["current_company"])}</span>
               <span class="text-sm font-normal text-slate-500">{esc(person["current_role"])}</span>
             </div>
           </div>
@@ -1815,7 +1841,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
       </section>
 
       <section class="mt-10 profile-forecasts">
-        <h2 class="text-xl font-medium text-slate-900 mb-4">Forecasts</h2>
+        <h2 class="text-xl font-medium text-slate-900 mb-4">Forecasts <span id="stmt-count">({initial_count})</span></h2>
         <div id="stmt-grid" class="grid md:grid-cols-2 gap-4">
 {cards}
         </div>
@@ -2039,7 +2065,7 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
     period = it["title"][len(company) + 3:] if it["title"].startswith(company + " · ") else it["title"]
     link_cls = "text-sm font-normal text-slate-600 hover:text-slate-900 underline decoration-slate-300 underline-offset-4 transition-colors inline-flex items-center"
     person_pills = "".join(
-        f'<a href="/people/{esc(ex["person_id"])}.html" class="{STATIC_PILL} bg-white text-slate-700 hover:text-slate-900 transition-colors">{esc(ex["name"])}</a>'
+        f'<a href="/people/{esc(ex["person_id"])}.html" class="{STATIC_PILL} bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors">{esc(ex["name"])}</a>'
         for ex in record["executives_at_issue"]
     )
     bar = bar_html(it, "mt-4 ")
@@ -2156,7 +2182,7 @@ def build_statement_page(record: dict, all_by_id: dict[str, dict], superseded_by
         <h1 class="text-xl font-medium text-slate-900 leading-snug">{esc(it["mtitle"])}</h1>
         <div class="flex items-center justify-between gap-2 mt-1.5">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="{STATIC_PILL} bg-emerald-50 text-emerald-700">{esc(company)}</span>
+            <span class="{STATIC_PILL} company-pill bg-slate-100 text-slate-600">{esc(company)}</span>
             <span class="text-sm font-normal text-slate-500 whitespace-nowrap">{esc(period)}</span>
           </div>
           <span class="{STATIC_PILL} {OUTCOME_BADGE[it["outcome"]]}">{esc(it["outcome_label"])}</span>
@@ -2352,6 +2378,49 @@ def write_sitemap(people: list[dict], records: list[dict]) -> None:
     (REPO_ROOT / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def sync_archive_headers(archive_dir: Path) -> None:
+    """Apply the current shared header to preserved archive pages."""
+    shell = render_shell(title="", description="", canonical_path="/archive/wc2026/", body_html="", active_nav="archive")
+    nav = re.search(r'<nav id="main-nav".*?</nav>', shell, re.S).group(0)
+    css_start = shell.index("    #main-nav .site-logo")
+    css_end = shell.index("  </style>", css_start)
+    css = shell[css_start:css_end]
+    script = next(m.group(0) for m in re.finditer(r"<script>.*?</script>", shell, re.S) if "mobile-menu-btn" in m.group(0))
+    script = script.replace("<script>", '<script id="shared-menu-script">', 1)
+    style = '<style id="shared-header-style">\n' + css + "  </style>"
+    breadcrumbs = (
+        '<div id="archive-links" class="max-w-7xl mx-auto px-6 pt-4 text-sm text-slate-600">'
+        '<a href="/archive/wc2026/" class="underline">World Cup 2026 archive</a> · '
+        '<a href="/archive/wc2026/predictions.html" class="underline">Archived predictions</a> · '
+        '<a href="/archive/wc2026/forecasters.html" class="underline">Archived forecasters</a></div>'
+    )
+    for path in sorted(archive_dir.rglob("*.html")):
+        if path == archive_dir / "index.html":
+            continue
+        original = path.read_text(encoding="utf-8")
+        text = original
+        if re.search(r'<nav id="main-nav".*?</nav>', text, re.S):
+            text = re.sub(r'<nav id="main-nav".*?</nav>', lambda m: nav, text, count=1, flags=re.S)
+        else:
+            text = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n  " + nav, text, count=1)
+        if 'id="archive-links"' not in text:
+            text = text.replace("</nav>", "</nav>\n  " + breadcrumbs, 1)
+        text = re.sub(r'<style id="shared-header-style">.*?</style>\s*', "", text, flags=re.S)
+        text = re.sub(r'<script(?: id="shared-menu-script")?>.*?</script>\n?', lambda m: "" if "mobile-menu-btn" in m.group(0) else m.group(0), text, flags=re.S)
+        assets = ""
+        if "cdn.tailwindcss.com" not in text:
+            assets += '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
+            assets += '<script src="https://cdn.tailwindcss.com"></script>\n'
+            assets += '<script>tailwind.config = { corePlugins: { preflight: false } };</script>' + chr(10)
+            assets += '<style>#main-nav, #main-nav *, #archive-links { box-sizing: border-box; } #main-nav a { text-decoration: none; } #main-nav button { background: transparent; border: 0; margin: 0; cursor: pointer; appearance: none; -webkit-appearance: none; -webkit-tap-highlight-color: transparent; outline: none; } #archive-links { color: #475569; font-family: Inter, system-ui, sans-serif; } #archive-links a { color: #475569; } #main-nav svg { display: block; } body { margin: 0; }</style>' + chr(10)
+            assets += '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">\n'
+            assets += '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">\n'
+        text = text.replace("</head>", assets + style + "\n</head>", 1)
+        text = text.replace("</body>", script + "\n</body>", 1)
+        if text != original:
+            path.write_text(text, encoding="utf-8")
+
+
 def main() -> None:
     people = load_jsonl(PEOPLE_PATH)
     records = load_jsonl(GUIDANCE_PATH)
@@ -2410,6 +2479,7 @@ def main() -> None:
             build_statement_page(r, all_by_id, superseded_by), encoding="utf-8"
         )
 
+    sync_archive_headers(archive_dir)
     write_sitemap(people, records)
     (REPO_ROOT / "robots.txt").write_text(ROBOTS_TXT, encoding="utf-8")
 

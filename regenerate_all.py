@@ -817,10 +817,12 @@ def filter_bar_pill(dim: str, val: str, neutral: str = "bg-slate-100 hover:bg-sl
     return f'<button type="button" data-dim="{dim}" data-val="{esc(val)}" class="{STMT_PILL_BASE} {neutral}">{esc(val)}</button>'
 
 
-def filter_dim_row(label: str, pills: list[str], wrap: bool = False) -> str:
+def filter_dim_row(label: str, pills: list[str], wrap: bool = False, scroll: bool = False) -> str:
     if not pills:
         return ""
     inner = "flex flex-wrap items-center gap-1.5 py-0.5 min-w-0" if wrap else "flex items-center gap-1.5 overflow-x-auto flex-nowrap no-scrollbar py-0.5 min-w-0"
+    if scroll:
+        inner = "pill-scroll no-scrollbar"
     return (
         f'<div class="flex {"items-start" if wrap else "items-center"} gap-2">'
         f'<span class="w-16 shrink-0 text-[11px] font-normal text-slate-400{" pt-1.5" if wrap else ""}">{esc(label)}</span>'
@@ -858,7 +860,7 @@ def render_latest_section(records: list[dict]) -> str:
         home_row("Company", [filter_bar_pill("company", c) for c in sorted({x["company"] for x in items})], scroll=True),
         home_row("Outcome", [filter_bar_pill("outcome", "Below range"), filter_bar_pill("outcome", "Within range"), filter_bar_pill("outcome", "Above range")]),
         home_row("Year", [filter_bar_pill("year", y) for y in years]),
-        home_row("People", [filter_bar_pill("people", n) for n in sorted(people)]),
+        home_row("People", [filter_bar_pill("people", n) for n in sorted(people)], scroll=True),
         home_row("Role", [filter_bar_pill("roles", "CEO"), filter_bar_pill("roles", "CFO")]),
         home_row("Quarter", [filter_bar_pill("quarter", q) for q in ("Q1", "Q2", "Q3", "Q4", "FY")]),
     ]
@@ -1344,7 +1346,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
     <div class="max-w-7xl mx-auto px-6 py-12" id="forecasters">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
         <div class="md:shrink-0">
-          <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">Forecasters</h2>
+          <h2 class="text-2xl md:text-3xl font-medium tracking-tight text-slate-900">Forecasters <span id="forecasters-count">({len(people)})</span></h2>
           <p class="mt-2 text-sm font-normal text-slate-500">First-guidance GAAP ranged outcomes; Non-GAAP and revised guidance are shown on each profile.</p>
         </div>
         <div class="pill-scroll no-scrollbar home-company-filters" role="group" aria-label="Filter by company">
@@ -1435,6 +1437,7 @@ def build_homepage(people: list[dict], records: list[dict]) -> str:
             ? 'company-filter-btn inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-slate-900 text-white transition-colors'
             : 'company-filter-btn inline-flex items-center px-3 py-1 rounded-full text-xs font-medium leading-4 whitespace-nowrap shrink-0 bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors';
         }});
+        document.getElementById('forecasters-count').textContent = '(' + matches + ')';
         if (emptyEl) emptyEl.classList.toggle('hidden', visiblePeople !== 0);
         var unfiltered = slug === 'all' && terms.length === 0;
         if (capWrap) capWrap.classList.toggle('hidden', !(unfiltered && cards.length > CAP));
@@ -1743,7 +1746,7 @@ def build_person_page(person: dict, records: list[dict], all_by_id: dict[str, di
     secondary_rows = [
         filter_dim_row("Year", [filter_bar_pill("year", y, PN) for y in years], wrap=True),
         filter_dim_row("Quarter", [filter_bar_pill("quarter", q, PN) for q in quarters], wrap=True),
-        filter_dim_row("People", [filter_bar_pill("people", n, PN) for n in card_people], wrap=True) if card_people else "",
+        filter_dim_row("People", [filter_bar_pill("people", n, PN) for n in card_people], wrap=True, scroll=True) if card_people else "",
     ]
     if not qualifying_series(p_recs):
         primary_rows = [
